@@ -30,6 +30,9 @@ const SHA = /^[a-f0-9]{40}$/;
 // How the verifier words a changed-files rule it enforced (a verdict on the pull request). Any other failure of that check is a tool failure.
 const CHANGED_FILES_VERDICTS = ['only TableGeneration/Submission/Policy.lean', 'a submission needs a policy'];
 
+// The verification step that applies the per-account admission limits (.github/workflows/table-generation-submission.yml).
+const QUOTA_STEP = 'Check submission quota before setup';
+
 // Checks whose failure says nothing about the policy: the environment or a tool failed.
 const NOT_A_VERDICT = new Set(['trees', 'verification', 'verifier exception']);
 // Mirror/intake stages that are a limit or an infrastructure fault, not a mathematical rejection.
@@ -136,6 +139,20 @@ async function progressOf(github, context, run) {
 }
 
 /**
+ * True when the run failed because the per-account submission quota step (submission_admission.js `wait`) refused it before any setup.
+ * Such a run uploads no result, so without this it reads as "ended without a result" and tells the author nothing needs changing.
+ * Decided from this attempt's job steps (API data) only; the refusal text itself is never read here.
+ */
+async function quotaStopped(github, context, run) {
+  if (run.status !== 'completed' || run.conclusion !== 'failure') return false;
+  const { data } = await github.rest.actions.listJobsForWorkflowRunAttempt({
+    ...context.repo, run_id: run.id, attempt_number: run.run_attempt, per_page: 100,
+  });
+  return data.jobs.some(j => j.name === 'Verify submission with Lean'
+    && Array.isArray(j.steps) && j.steps.some(s => s.name === QUOTA_STEP && s.conclusion === 'failure'));
+}
+
+/**
  * The comment for a rejected submission or a run that could not complete. Nothing here is taken from the artifact except the
  * sanitised stage label and reason (see neutralize); the run link is built from trusted identifiers.
  */
@@ -161,6 +178,13 @@ function buildComment({ outcome, login, headSha, runUrl, stage, reason, cause })
       + "We're working towards supporting submissions that need more memory.\n"
       + `${fenced}\nYou do not need to rewrite your policy solely because of this message. `
       + `A maintainer can retry verification when more capacity is available.\n\n[Verification run](${runUrl})\n`;
+  }
+  if (cause === 'quota') {
+    return `${marker}\n### Not started: submission limit reached\n\n`
+      + `${hello}commit \`${sha7(headSha)}\` was not checked: this GitHub account is at a submission limit (verifications running at once, or admitted attempts per hour or day). `
+      + 'Nothing was compiled, and **this is not a verdict on your policy.**\n\n'
+      + `The run's error message names the limit and, for an hourly or daily cap, when to retry. If it is the one-at-a-time limit, wait for your earlier verification to finish. `
+      + `Then push a new commit to this pull request, or ask a maintainer to re-run [this run](${runUrl}).\n`;
   }
   if (outcome === 'rejected') {
     const label = cleanName(stage);
@@ -242,12 +266,14 @@ async function inspect({ github, context, core }) {
     return;
   }
   const progress = refusal ? null : await progressOf(github, context, run);
+  const quota = refusal || progress ? false : await quotaStopped(github, context, run);
   fs.writeFileSync(SOURCE_FILE, JSON.stringify({
     run: { id: run.id, run_attempt: run.run_attempt, conclusion: run.conclusion }, pr, author: pull.user?.login ?? null, refusal,
     ...(progress ? { progress } : {}),
+    ...(quota ? { quota: true } : {}),
   }));
   core.setOutput('process', 'true');
-  core.setOutput('download', refusal || progress ? 'false' : 'true');
+  core.setOutput('download', refusal || progress || quota ? 'false' : 'true');
   core.setOutput('artifact', `table-generation-submission-${run.id}-${run.run_attempt}`);
 }
 
@@ -266,6 +292,7 @@ function compose({ source, result }) {
   const base = { login: source.author, headSha: source.pr.headSha, runUrl: attemptUrl(source.run) };
   if (source.refusal) return buildComment({ ...base, outcome: 'rejected', stage: 'changed files', reason: source.refusal });
   if (source.progress) return buildComment({ ...base, outcome: source.progress });
+  if (source.quota) return buildComment({ ...base, outcome: 'incomplete', cause: 'quota' });
   const verdict = classify({ conclusion: source.run.conclusion, result });
   return buildComment({ ...base, ...verdict });
 }
@@ -300,7 +327,7 @@ async function post({ github, context, core }) {
     return;
   }
   const marker = statusMarkerOf(source.pr.headSha);
-  const body = `${marker}\n${compose({ source, result: source.refusal || source.progress ? null : readResult(core) })}`;
+  const body = `${marker}\n${compose({ source, result: source.refusal || source.progress || source.quota ? null : readResult(core) })}`;
   const action = await upsert({ github, context, prNumber: source.pr.number, marker, body, existingOnly: pull.state !== 'open' });
   core.info(`Notification ${action} on pull request #${source.pr.number}.`);
 }

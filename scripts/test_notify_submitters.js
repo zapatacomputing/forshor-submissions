@@ -488,3 +488,33 @@ test('verified status can finish an existing comment after publication closes th
   await notify.inspect(closed); await notify.post(closed);
   assert.equal(closed.comments.calls.length, 0);
 }));
+
+// ---- a run stopped by the per-account submission limit (admission) is not a run that "ended without a result"
+const QUOTA_STEP = 'Check submission quota before setup';
+const verifyJob = (steps) => [{ name: 'Verify submission with Lean', status: 'completed', conclusion: 'failure', steps }];
+
+test('quota: the comment says nothing was checked, it is not a verdict, and what to do (wait, then push or re-run), not "nothing to change"', () => {
+  const b = notify.buildComment({ outcome: 'incomplete', login: 'contributor', headSha: HEAD, runUrl: RUN_URL, cause: 'quota' });
+  assert.ok(b.startsWith(`<!-- forshor-notify:${HEAD}:incomplete -->\n### Not started: submission limit reached`));
+  assert.match(b, /@contributor, commit `aaaaaaa` was not checked/); assert.match(b, /not a verdict on your policy/);
+  assert.match(b, /wait for .*earlier verification/i); assert.match(b, /push a new commit/);
+  assert.doesNotMatch(b, /You do not need to change anything|ended without a result|by a maintainer/);
+  assert.ok(b.includes(`(${RUN_URL})`));
+});
+
+test('inspect/post: a run whose quota step failed is reported as the submission limit, from job steps only (no artifact fetched)', () => inTemp(async () => {
+  const w = world({ jobs: verifyJob([{ name: QUOTA_STEP, status: 'completed', conclusion: 'failure' }, { name: 'Checkout submission', status: 'completed', conclusion: 'skipped' }]) });
+  await notify.inspect(w);
+  assert.equal(w.outputs.process, 'true'); assert.equal(w.outputs.download, 'false');
+  await notify.post(w);
+  assert.match(w.comments.comments[0].body, /### Not started: submission limit reached/);
+  assert.doesNotMatch(w.comments.comments[0].body, /ended without a result/);
+}));
+
+test('inspect/post: a failure after the quota step passed is unchanged (artifact fetched, generic wording)', () => inTemp(async () => {
+  const w = world({ jobs: verifyJob([{ name: QUOTA_STEP, status: 'completed', conclusion: 'success' }, { name: 'Run verifier', status: 'completed', conclusion: 'failure' }]) });
+  await notify.inspect(w);
+  assert.equal(w.outputs.download, 'true');
+  await notify.post(w);
+  assert.match(w.comments.comments[0].body, /### Verification could not complete/);
+}));
