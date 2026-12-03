@@ -186,6 +186,22 @@ function buildComment({ outcome, login, headSha, runUrl, stage, reason, cause })
       + `The run's error message names the limit and, for an hourly or daily cap, when to retry. If it is the one-at-a-time limit, wait for your earlier verification to finish. `
       + `Then push a new commit to this pull request, or ask a maintainer to re-run [this run](${runUrl}).\n`;
   }
+  if (cause === 'refused') {
+    const label = cleanName(stage);
+    return `${marker}\n### Publication refused\n\n`
+      + `${hello}Lean verification passed for commit \`${sha7(headSha)}\`, but the publisher refused to publish it${label === 'unknown' ? '' : ` (stage: ${label})`}. `
+      + '**This is not a verdict on your proofs.**\n'
+      + `${fenced}\nIf the reason names something in your policy, such as its error budget or format, fix it and push a new commit to this pull request. `
+      + `If it names the platform (a pin, evidence or the publisher), there is nothing for you to change: [the run](${runUrl}) can be re-run by a maintainer once that is fixed. `
+      + 'Published results are unchanged.\n';
+  }
+  if (cause === 'stale') {
+    return `${marker}\n### Verification out of date\n\n`
+      + `${hello}commit \`${sha7(headSha)}\` passed Lean verification, but the platform's verification rules changed on \`main\` while it was being checked, `
+      + 'so the result cannot be published as it stands. **This is not a verdict on your policy.**\n\n'
+      + 'A re-run will not help: it reuses the same starting point. To verify against the current `main`, close and reopen this pull request, or push a new commit. '
+      + `Nothing in your policy needs to change. Published results are unchanged.\n\n[Publication run](${runUrl})\n`;
+  }
   if (outcome === 'rejected') {
     const label = cleanName(stage);
     const what = STAGES[label] || `The check named "${neutralize(label, { chars: 60, lines: 1 })}" did not pass.`;

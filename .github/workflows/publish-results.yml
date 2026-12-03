@@ -250,6 +250,12 @@ jobs:
             echo 'This exact policy is already published (see the duplicate-policy refusal in publication-result.json). A rerun gives the same answer.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          if [ -f publication-stale.json ]; then
+            echo '::error::Not published: this verification was made under rules that have since changed on main. Rerunning this workflow cannot clear it; the author was told on the pull request.'
+            echo '## Verification out of date' >> "$GITHUB_STEP_SUMMARY"
+            echo 'main changed while this submission was verified (the verifier runs at the PR base commit, which a rerun keeps). The author needs to close and reopen the pull request, or push a new commit, to verify against current main.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           echo '::error::Publication failed. The last complete snapshot remains visible. Rerun this Publish Verified Results workflow to reuse verification; do not rerun Lean.'
           echo '## Recovery' >> "$GITHUB_STEP_SUMMARY"
           echo 'Rerun this publication workflow (or its failed job). The source run and attempt stay fixed, accepted verification is reused, and an already completed publication becomes a no-op.' >> "$GITHUB_STEP_SUMMARY"
@@ -262,5 +268,6 @@ jobs:
             publication-source.json
             evaluation-metadata.json
             publication-result.json
+            publication-stale.json
             publication-check.json
           retention-days: 14

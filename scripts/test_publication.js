@@ -274,3 +274,16 @@ test('recovery derives publication only from the trusted archive and never reads
   assert.equal(metadata.headSha, HEAD);
   assert.equal(metadata.evaluationKey, publication.evaluationKey(identity));
 });
+
+test('a verification made under older rules is refused, and a trusted marker records why for the pull request notice', async t => {
+  const written = new Map(), original = fs.readFileSync;
+  t.mock.method(fs, 'readFileSync', (name, ...args) => {
+    if (name === 'publication-source.json') return JSON.stringify({ run: { id: 123 }, pr: { headSha: HEAD, number: 1 } });
+    if (name === 'artifacts/verification-identity.json') return JSON.stringify({ ...publication.verificationIdentity(HEAD), fingerprint: 'f'.repeat(64) });
+    return original(name, ...args);
+  });
+  t.mock.method(fs, 'writeFileSync', (name, content) => written.set(name, content));
+  const github = { rest: { repos: { getContent: async () => { throw Object.assign(new Error('Not Found'), { status: 404 }); } } } };
+  await assert.rejects(publication.archive({ github, context, core: {} }), /Verification configuration changed/);
+  assert.deepEqual(JSON.parse(written.get('publication-stale.json')), { schema: 'forshor.publication-stale/v1' });
+});

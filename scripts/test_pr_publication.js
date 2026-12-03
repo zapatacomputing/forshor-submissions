@@ -186,13 +186,71 @@ test('a hostile duplicate refusal puts nothing of its text in a comment and fall
   }
 }));
 
-test('a failed publication with no duplicate refusal behaves as before', () => fixture(async f => {
-  f.write('publication-result.json', { refused: true, stage: 'mirror', reason: 'x' });
+test('a failed publication with no refusal or stale marker behaves as before', () => fixture(async f => {
+  fs.rmSync('publication-result.json');
   await f.begin(); await f.finish('failure');
   assert.match(f.comments[0].body, /Verification could not complete/);
-  fs.rmSync('publication-result.json'); f.comments.length = 0;
+  f.comments.length = 0;
+  f.write('publication-result.json', { failed: true, error: 'RuntimeError: Publisher rejected the request: HTTP 400' });
   await f.begin(); await f.finish('failure');
   assert.match(f.comments[0].body, /Verification could not complete/);
+}));
+
+// ---- a publisher refusal shows its reason; a stale verification says a re-run will not help
+const REFUSED = { refused: true, stage: 'format', reason: 'R:budget: the allowances 0.0022 leave no synthesis budget out of the pool 0.00015' };
+
+test('a publisher refusal shows its reason, says it is not a verdict on the proofs, and says who acts; once, in place on a retry', () => fixture(async f => {
+  f.write('publication-result.json', REFUSED);
+  await f.begin(); await f.finish('failure'); await f.begin(); await f.finish('failure');
+  assert.equal(f.comments.length, 1, 'one comment, found again by its marker');
+  const body = f.comments[0].body;
+  assert.match(body, /^<!-- forshor-notify:a{40}:incomplete -->\n### Publication refused/);
+  assert.match(body, /@contributor, /); assert.match(body, /not a verdict on your proofs/);
+  assert.match(body, /```text\nR:budget: the allowances 0\.0022 leave no synthesis budget/);
+  assert.match(body, /\(stage: format\)/); assert.match(body, /push a new commit/);
+  assert.doesNotMatch(body, /You do not need to change anything|ended without a result/);
+  assert.equal(f.checks[0].conclusion, 'failure'); assert.equal(f.checks[0].output.title, 'Publication refused');
+  assert.equal(f.pr.state, 'open'); assert.deepEqual(f.errors, []);
+}));
+
+test('a hostile refusal reason cannot ping anyone or break the fence; an unusable one falls back to the generic notice', () => fixture(async f => {
+  f.write('publication-result.json', { ...REFUSED, stage: '@victim', reason: '```\n### injected @victim @everyone [x](http://e.example) <script>' });
+  await f.begin(); await f.finish('failure');
+  const body = f.comments[0].body;
+  assert.equal((body.match(/@(?!\u200b)/g) || []).length, 1, 'the only live @ is the author\'s');
+  assert.doesNotMatch(body, /stage: /, 'a hostile stage label is shown as nothing, not as text');
+  assert.equal((body.match(/```/g) || []).length, 2, 'the reason stays inside exactly one fence');
+  for (const bad of [{ ...REFUSED, reason: '' }, { ...REFUSED, reason: 42 }, { ...REFUSED, reason: undefined }, { refused: 'yes', stage: 'format', reason: 'x' }, 'text', null]) {
+    f.comments.length = 0; f.write('publication-result.json', bad);
+    await f.begin(); await f.finish('failure');
+    assert.match(f.comments[0].body, /Verification could not complete/, JSON.stringify(bad));
+  }
+}));
+
+test('a duplicate refusal is still the duplicate notice, never the refusal notice', () => fixture(async f => {
+  f.write('publication-result.json', refusal(REPEAT));
+  await f.begin(); await f.finish('failure');
+  assert.match(f.comments[0].body, /### Not published: you already submitted this policy/);
+  assert.doesNotMatch(f.comments[0].body, /Publication refused/);
+}));
+
+test('a verification made under older rules says a re-run will not help and how to re-verify, in one comment', () => fixture(async f => {
+  fs.rmSync('publication-result.json'); f.write('publication-stale.json', { schema: 'forshor.publication-stale/v1' });
+  await f.begin(); await f.finish('failure'); await f.begin(); await f.finish('failure');
+  assert.equal(f.comments.length, 1);
+  const body = f.comments[0].body;
+  assert.match(body, /^<!-- forshor-notify:a{40}:incomplete -->\n### Verification out of date/);
+  assert.match(body, /@contributor, /); assert.match(body, /not a verdict on your policy/);
+  assert.match(body, /re-run will not help/i); assert.match(body, /close and reopen/i); assert.match(body, /push a new commit/i);
+  assert.doesNotMatch(body, /You do not need to change anything|by a maintainer/);
+  assert.equal(f.checks[0].conclusion, 'failure'); assert.equal(f.checks[0].output.title, 'Verification out of date');
+  assert.equal(f.pr.state, 'open'); assert.deepEqual(f.errors, []);
+}));
+
+test('a stale marker only counts for a failed publication of a verification that passed', () => fixture(async f => {
+  f.write('publication-stale.json', { schema: 'forshor.publication-stale/v1' });
+  await f.begin(); await f.finish('success');
+  assert.doesNotMatch(f.comments.map(c => c.body).join('\n'), /out of date/);
 }));
 
 test('the accepted comment mentions the author, and only a plain login', () => fixture(async f => {

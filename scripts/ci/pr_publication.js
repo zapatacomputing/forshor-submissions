@@ -113,10 +113,10 @@ async function comment(github, context, state, result, metadata, author) {
  * Lean passed but publication did not finish: tell the author it is not their policy's fault. Best effort: a failure to post must never
  * change the check or hide the original failure, and it never claims acceptance.
  */
-async function tellPublicationIncomplete({ github, context, core, state, author }) {
+async function tellPublicationIncomplete({ github, context, core, state, author, cause = 'publication', stage, reason }) {
   try {
     await notify.upsert({ github, context, prNumber: state.pr.number, marker: notify.markerOf(state.pr.headSha, 'incomplete'),
-      body: notify.buildComment({ outcome: 'incomplete', cause: 'publication', login: author, headSha: state.pr.headSha, runUrl: state.detailsUrl }) });
+      body: notify.buildComment({ outcome: 'incomplete', cause, stage, reason, login: author, headSha: state.pr.headSha, runUrl: state.detailsUrl }) });
   } catch (error) {
     core.warning?.(`Could not post the notification: ${error.message}`);
   }
@@ -132,6 +132,24 @@ function duplicateOf(result) {
 
 function readDuplicate() {
   try { return duplicateOf(JSON.parse(fs.readFileSync('publication-result.json', 'utf8'))); } catch { return null; }
+}
+
+/**
+ * A refusal other than a duplicate, from the trusted publisher's result: its stage label and its reason, both reduced to plain text by the
+ * notifier when the comment is built. Null unless the result is a refusal with a non-empty string reason. (A duplicate has its own notice.)
+ */
+function refusalOf(result) {
+  if (result?.refused !== true || result.stage === 'duplicate' || typeof result.reason !== 'string' || !result.reason.trim()) return null;
+  return { stage: result.stage, reason: result.reason };
+}
+
+function readRefusal() {
+  try { return refusalOf(JSON.parse(fs.readFileSync('publication-result.json', 'utf8'))); } catch { return null; }
+}
+
+/** The trusted archive step leaves this file when the verification was made under rules that have since changed on main (publication.js). */
+function readStale() {
+  try { return JSON.parse(fs.readFileSync('publication-stale.json', 'utf8')).schema === 'forshor.publication-stale/v1'; } catch { return false; }
 }
 
 const DUPLICATE_TITLE = { true: 'Not published: you already submitted this policy', false: 'Not published: this policy is already published' };
@@ -197,6 +215,19 @@ async function finalize({ github, context, core, outcome,
       } catch (error) {
         core.warning?.(`Could not post the notification: ${error.message}`);
       }
+      return;
+    }
+    if (outcome === 'failure' && readStale()) {
+      await finishCheck(github, context, state, 'failure', 'Verification out of date',
+        'The platform changed while this submission was verified. A re-run reuses the old starting point; close and reopen the PR, or push a new commit, to verify against current main.');
+      await tellPublicationIncomplete({ github, context, core, state, author: current.user?.login, cause: 'stale' });
+      return;
+    }
+    const refused = outcome === 'failure' ? readRefusal() : null;
+    if (refused) {
+      await finishCheck(github, context, state, 'failure', 'Publication refused',
+        `The publisher refused this submission; the reason is in the PR comment. [Inspect the run](${state.detailsUrl}). Published results are unchanged.`);
+      await tellPublicationIncomplete({ github, context, core, state, author: current.user?.login, cause: 'refused', ...refused });
       return;
     }
     if (outcome !== 'success') {
