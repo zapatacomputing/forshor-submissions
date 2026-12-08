@@ -364,7 +364,7 @@ jobs:
           exit 0
 
       # The Lean budget is what is left until JOB_DEADLINE_EPOCH (see "Record the job start"), not a constant: a cold environment build or a long admission
-      # wait that ate the time shrinks it, and the deadline already holds back the reporting reserve. At most 2400 s, and 600 s of that for the mirror. With
+      # wait that ate the time shrinks it, and the deadline already holds back the reporting reserve. At most 2400 s (4200 s for a source that names the HRS hybrid), and 600 s of that for the mirror. With
       # under 120 s left Lean is not started: `expired` makes the next step stop as a time limit. The tree route uses `stage` as ONE budget for all its
       # Lean stages and the band route applies it per stage; both also stop at JOB_DEADLINE_EPOCH.
       - name: Compute the Lean budget
@@ -374,6 +374,9 @@ jobs:
           now=$(date +%s)
           left=$(( JOB_DEADLINE_EPOCH - now ))
           stage=2400
+          # A source that names the HRS hybrid prints a census at the tree's own lowerer inside the document stage, which the other trees do not run;
+          # it gets a larger share of the job. Still at most what is left until the job deadline.
+          if grep -q 'hrsPPHybrid' submission/TableGeneration/Submission/Policy.lean 2>/dev/null; then stage=4200; fi
           if [ "$left" -lt "$stage" ]; then stage=$left; fi
           expired=false
           if [ "$stage" -lt 120 ]; then stage=0; expired=true; fi

@@ -90,6 +90,22 @@ class BudgetStepTests(unittest.TestCase):
         self.assertEqual(self.budget(4000), {"stage": "980", "mirror": "600", "expired": "false"})
         self.assertEqual(self.budget(600 + 2397), {"stage": "1983", "mirror": "600", "expired": "false"})   # a cold environment build after a long admission wait
 
+    def test_a_source_that_names_the_hybrid_gets_the_larger_stage_still_bounded_by_the_deadline(self):
+        for elapsed, expected in ((0, "4200"), (780, "4200"), (781, "4199"), (2000, "2980"), (4000, "980")):
+            with tempfile.TemporaryDirectory() as directory:
+                directory = Path(directory)
+                (directory / "submission/TableGeneration/Submission").mkdir(parents=True)
+                (directory / "submission/TableGeneration/Submission/Policy.lean").write_text("def submittedComparator : Shor.ComparatorChoice := .hrsPPHybrid\n")
+                env_file, output = directory / "env", directory / "output"
+                env_file.write_text("")
+                output.write_text("")
+                base = {"GITHUB_ENV": str(env_file), "GITHUB_OUTPUT": str(output)}
+                bash(run_text(WORKFLOW, "Record the job start"), {**base, "PATH": f"{stub_date(directory, NOW - elapsed)}:{os.environ['PATH']}"})
+                recorded = dict(line.split("=", 1) for line in env_file.read_text().split())
+                second = bash(run_text(WORKFLOW, "Compute the Lean budget"), {**base, **recorded, "PATH": f"{stub_date(directory, NOW)}:{os.environ['PATH']}"}, cwd=directory)
+                self.assertEqual(second.returncode, 0, second.stderr)
+                self.assertEqual(dict(line.split("=", 1) for line in output.read_text().split())["stage"], expected, elapsed)
+
     def test_the_mirror_never_exceeds_the_stage(self):
         self.assertEqual(self.budget(4700), {"stage": "280", "mirror": "280", "expired": "false"})
         self.assertEqual(self.budget(4860), {"stage": "120", "mirror": "120", "expired": "false"})
