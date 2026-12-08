@@ -3675,6 +3675,32 @@
     "form": "rotations",
     "method": "mixed_fallback"
    }
+  },
+  {
+   "policy_id": "36c68fed1c64eb68e54c3e8386b1c1ccd9128a4c",
+   "digest": "9b829b7cc5802bc95883ad5ebbc3fed67139f7ba562af3af46b1ce55e641d7eb",
+   "mode": "PhaseProduct",
+   "board": "pp",
+   "sha256": "e58786e39e743655bb1b20f3703eabde7648150950f3a22ad5955eb1792e7dc0",
+   "path": "results/policy-submissions/36c68fed1c64eb68e54c3e8386b1c1ccd9128a4c",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 286,
+    "github_login": "ZaMalik123",
+    "run_id": "48093299626",
+    "created_at": "2026-12-08T15:27:07+00:00"
+   },
+   "route": "tree",
+   "readout": "coherent",
+   "boards": [
+    "pp",
+    "full"
+   ],
+   "leaf": {
+    "schema": "forshor.phase-leaf/v1",
+    "form": "rotations",
+    "method": "mixed_fallback"
+   }
   }
  ]
 }
