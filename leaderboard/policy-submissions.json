@@ -3960,6 +3960,44 @@
     "method": "mixed_fallback"
    },
    "phaseProductEntry": "36c68fed1c64eb68e54c3e8386b1c1ccd9128a4c"
+  },
+  {
+   "policy_id": "a6c11c7e3091b1460646f4387327692e5f56453c",
+   "digest": "f2ee9b41aef77a859c91100049df3cd856c01b40b83129b8e7e7c408fe5a4c12",
+   "mode": "PhaseProduct",
+   "board": "pp",
+   "sha256": "874dd86893458ada6c7e1f327826b7508fbddd141de06a6a77a11f6d197e74a0",
+   "path": "results/policy-submissions/a6c11c7e3091b1460646f4387327692e5f56453c",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 306,
+    "github_login": "courtneyjzapata",
+    "run_id": "48414536239",
+    "created_at": "2026-12-09T21:58:31Z"
+   },
+   "readout": "semiclassical",
+   "boards": [
+    "full"
+   ],
+   "synthesis": {
+    "data": "fallback",
+    "rest": "fallback",
+    "scratch": "fallback",
+    "step1": "fallback",
+    "step2": "fallback",
+    "step4": "fallback",
+    "step5": "fallback",
+    "work": "fallback"
+   },
+   "tKind": "expected",
+   "aqft": {
+    "schema": "forshor.aqft-driver/v1",
+    "work": {
+     "choice": "directCT",
+     "t": 85
+    }
+   },
+   "phaseProductEntry": "ba92dd9d7e4bffeb72cc149faf6f9063b971e0b3"
   }
  ]
 }
