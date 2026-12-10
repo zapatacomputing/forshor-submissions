@@ -4062,6 +4062,30 @@
    "tKind": "deterministic",
    "fullPrimitive": "catalyticB2",
    "fullPrimitiveTKind": "deterministic"
+  },
+  {
+   "policy_id": "e90b15ac514107f15e7463a464c61355f1b0f334",
+   "digest": "1ca0b293e89dbec818466af35e9187c49eeee25878479dc537225039e1d9d11b",
+   "mode": "PhaseProduct",
+   "board": "pp",
+   "sha256": "28feb7be136e45e4348813e3f9432c49bf3a6f4556daf2791de115aafd44fbb5",
+   "path": "results/policy-submissions/e90b15ac514107f15e7463a464c61355f1b0f334",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 313,
+    "github_login": "courtneyjzapata",
+    "run_id": "48450372610",
+    "created_at": "2026-12-10T01:43:50Z"
+   },
+   "readout": "semiclassical",
+   "boards": [
+    "full"
+   ],
+   "primitive": "catalyticB2",
+   "tKind": "deterministic",
+   "fullPrimitive": "catalyticB2",
+   "fullPrimitiveTKind": "deterministic",
+   "phaseProductEntry": "9331f8d3f47485fb3bcc0115f69e8a979e8d5586"
   }
  ]
 }
