@@ -4127,6 +4127,26 @@
     "ptp"
    ],
    "adder": "sliced"
+  },
+  {
+   "policy_id": "897debef8792f16ab5f2dee15e77c19e999dbf59",
+   "digest": "1268f3ae7cd0fa8f7b1d4e4daf6578d553c982227250881a3b918e16ac082f40",
+   "mode": "PhaseTripleProduct",
+   "board": "ptp",
+   "sha256": "97c954ab00d3aff99d5fcca86aa93db7d9b708ead9c7a3674e0fe10844e607d7",
+   "path": "results/policy-submissions/897debef8792f16ab5f2dee15e77c19e999dbf59",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 315,
+    "github_login": "ssenge",
+    "run_id": "48643786394",
+    "created_at": "2026-12-10T20:50:36Z"
+   },
+   "readout": "coherent",
+   "boards": [
+    "ptp"
+   ],
+   "adder": "sliced"
   }
  ]
 }
