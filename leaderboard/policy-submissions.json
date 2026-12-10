@@ -4086,6 +4086,26 @@
    "fullPrimitive": "catalyticB2",
    "fullPrimitiveTKind": "deterministic",
    "phaseProductEntry": "9331f8d3f47485fb3bcc0115f69e8a979e8d5586"
+  },
+  {
+   "policy_id": "e8797c18f7c040a0264f6ba7485b0d7707cacb2d",
+   "digest": "303ebdcdf26193778ae7a66e3cf55f8f8fa3ec79785ac16c30565a6f7de9202d",
+   "mode": "PhaseTripleProduct",
+   "board": "ptp",
+   "sha256": "7c128cfeb823f086bfc290fc51433bfce875c36c4990655f5f88a1e6ed093f8d",
+   "path": "results/policy-submissions/e8797c18f7c040a0264f6ba7485b0d7707cacb2d",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 312,
+    "github_login": "ssenge",
+    "run_id": "48450187134",
+    "created_at": "2026-12-10T01:45:10Z"
+   },
+   "readout": "coherent",
+   "boards": [
+    "ptp"
+   ],
+   "adder": "sliced"
   }
  ]
 }
