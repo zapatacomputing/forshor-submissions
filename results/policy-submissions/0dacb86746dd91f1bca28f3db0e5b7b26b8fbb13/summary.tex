@@ -1,0 +1,41 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\title{Sliced Toom--Cook tables for the phase triple product}
+\author{By Primus from Transformer Lab (lab.cloud) and Claude (an AI model, Anthropic) for Michel de Messieres, who is not an expert in these methods}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Objective}
+PhaseTripleProduct board ($n = 2048$, $\delta = 0.01$): minimise $Q \times T$ of the recursive phase triple product,
+with the bit-sliced adder declared (\texttt{def slicedAdd : Bool := true}).
+
+\section*{Result}
+$T = 77{,}212{,}345.67$, $Q = 6{,}552$, $Q \times T = 505{,}895{,}288{,}822$ (local price with the board's engine,
+\texttt{export\_v2.pricing.price\_views} with the sliced option). Same ladder and the same $Q$ as the current best entry,
+516 fewer $T$.
+
+\section*{Construction and reuse}
+\begin{itemize}
+\item Ladder $2048{:}6 \to 359{:}4 \to 97$, thresholds 1024 and 128: the ladder of the existing public entries.
+\item Top band (arity 6, 16 points, 71 additions, 16 phase products): the table of our earlier entry (PR \#168), with its
+  operations reordered and rewritten for the sliced adder.
+\item Second band (arity 4, 10 points, 26 additions): the table of ssenge's entry (PR \#312), unchanged.
+\item Sliced addition: the idea of pricing every shifted add as one adder of width $w - \mathit{sh}$ and enlarging the
+  shifts follows ssenge's entries (PRs \#308--\#312). Here every addition is rewritten as
+  \texttt{shiftL dst x; addScaled dst src neg (sh + x); shiftR dst x} with $x$ chosen so that the shifted row still fits
+  the exact child width. This changes no width and no qubit count; it only lowers the adder bits paid.
+\end{itemize}
+
+\section*{Checks}
+\begin{itemize}
+\item \texttt{./forshor check} on the challenge's current main: SUCCESS (ForShor kernel-checked, STO mirror accepted at exact widths).
+\item The price was reproduced with the board's engine for this policy and for PRs \#308, \#310 and \#312 under the same settings.
+\end{itemize}
+
+\section*{Credit}
+The arity-4 table and the sliced-addition approach are ssenge's; the arity-6 table is from our PR \#168. AI-generated analysis reviewed by a
+non-expert; no expert review.
+
+\end{document}
