@@ -4226,6 +4226,37 @@
     "ptp"
    ],
    "adder": "sliced"
+  },
+  {
+   "policy_id": "f728dcbe71e09ff1977d396e883766351a2d23c0",
+   "digest": "1ca0b293e89dbec818466af35e9187c49eeee25878479dc537225039e1d9d11b",
+   "mode": "PhaseProduct",
+   "board": "pp",
+   "sha256": "0d58f1a9b5541d3ec79ad85b93c9185210dbd9dce7f9405d9b7186c8067484cc",
+   "path": "results/policy-submissions/f728dcbe71e09ff1977d396e883766351a2d23c0",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 324,
+    "github_login": "courtneyjzapata",
+    "run_id": "48708668545",
+    "created_at": "2026-12-11T04:03:57Z"
+   },
+   "readout": "semiclassical",
+   "boards": [
+    "full"
+   ],
+   "comparator": {
+    "comparator": "HRS-PP-hybrid",
+    "readout": "semiclassical",
+    "approx_ct": null,
+    "scaled_route": "A",
+    "design": null
+   },
+   "leaf": {
+    "schema": "forshor.phase-leaf/v1",
+    "form": "signed_product"
+   },
+   "phaseProductEntry": "a96da107b1fc4375906777b511faa76f997545fc"
   }
  ]
 }
