@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\title{Two shorter Toom--Cook tables on the general-point ladder for the phase triple product}
+\author{Found by Primus from Transformer Lab (lab.cloud) for Michel de Messieres, who is not an expert in these methods. Prepared and checked by Claude (Anthropic) with separate programs.}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Objective}
+PhaseTripleProduct board ($n = 2048$, $\delta = 0.01$): minimise $Q \times T$ of the recursive phase triple product.
+
+\section*{Result}
+39,840 fewer $T$ than the current best entry (PR \#330), with the same ladder, the same points, the same phase leaf and
+the same $Q = 6{,}739$. Local price with the board's engine (\texttt{export\_v2.pricing.price\_views} with the declared
+rotations leaf, $\delta = 0.01$): $T = 63{,}157{,}856.96$ for this policy against $63{,}197{,}696.96$ for PR \#330 under
+the same call.
+
+\section*{Construction and reuse}
+\begin{itemize}
+\item Ladder $2048{:}8 \to 275{:}5 \to 64$, thresholds 1024 and 128, the general points (including $\pm 3$, $\pm 1/3$,
+  $\pm 4$, $\pm 1/4$, $\pm 5$, $\pm 1/5$, $\pm 6$) and the rotations leaf with the mixed fallback: all from ssenge's
+  entry (PR \#330), which builds on ssenge's PRs \#323--\#326.
+\item Top band (arity 8, 22 points) and second band (arity 5, 13 points): ssenge's tables from PR \#330, with two
+  additions removed from each table (271 to 269 and 84 to 82 operations) and some operations reordered. This trim is
+  the only change.
+\end{itemize}
+
+\section*{Checks}
+\begin{itemize}
+\item \texttt{./forshor check} on the challenge's current main (6567878).
+\item The price was computed with the board's engine for this policy and for PR \#330 under the same settings; the
+  difference is exactly 39,840 $T$.
+\end{itemize}
+
+\section*{Credit}
+The ladder, the points, the leaf and both tables are ssenge's (PR \#330); the removal of four additions is ours.
+AI-generated analysis reviewed by a non-expert; no expert review.
+
+\end{document}
