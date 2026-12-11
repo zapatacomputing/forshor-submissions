@@ -1,0 +1,364 @@
+{
+ "schema": "forshor.policy-verification/v1",
+ "digest": "ae5191eec86598b4c2f34da4351ef1d0ed53bad54c18a073fb80263a25dc617e",
+ "mode": "PhaseTripleProduct",
+ "board": "ptp",
+ "policy": {
+  "name": "forshor-printed-ptp",
+  "mode": "PhaseTripleProduct",
+  "bands": [
+   {
+    "threshold": 80,
+    "mode": "PhaseTripleProduct",
+    "k": 2,
+    "point_order": [
+     "0",
+     "inf",
+     "1",
+     "3"
+    ],
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ "printed": {
+  "schema": "forshor.ptp-policy-submission/v1",
+  "negation": "oneQubit",
+  "checks": {
+   "threshold_rule": "kernel-checked at build time (PTPPolicySubmission.chain_exact): the exact-width threshold rule from 2048",
+   "not_proved": "the T count and the qubit count are counted by the boards' engine and are not proved in Lean (the correctness, the threshold rule and the peak bound are theorems at this policy)",
+   "check": "kernel-checked at build time (PTPPolicySubmission.check): thresholds strictly decrease and every table passes the PTP contract",
+   "axioms": "propext, Classical.choice, Quot.sound only (#assert_axioms)"
+  },
+  "board_check": {
+   "width": 2048,
+   "theorem": "PTPPolicySubmission.check",
+   "statement": "PTPPolicySubmission.policy.check = true",
+   "point_rule": "general-kernel",
+   "checks": "PTPPolicySubmission.check and PTPPolicySubmission.chain_exact, by decide +kernel: every table passes the PhaseTripleProduct contract, which names no point (3 k - 2 pairwise distinct points, ordered consumption, no addScaled onto itself, the program returns to the start), and the exact-width threshold rule holds from 2048"
+  },
+  "benchmark": {
+   "bits": 2048
+  },
+  "bands": [
+   {
+    "threshold": 80,
+    "points": [
+     {
+      "z": 0,
+      "kind": "int"
+     },
+     {
+      "m": 0,
+      "kind": "frac"
+     },
+     {
+      "z": 1,
+      "kind": "int"
+     },
+     {
+      "z": 3,
+      "kind": "int"
+     }
+    ],
+    "ops": [
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 1
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 1,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     }
+    ],
+    "k": 2,
+    "index": 0
+   }
+  ]
+ },
+ "envelope": {
+  "schema": "forshor.mirror-evidence/v1",
+  "policyDigest": "ae5191eec86598b4c2f34da4351ef1d0ed53bad54c18a073fb80263a25dc617e",
+  "policyFile": {
+   "name": "ae5191eec86598b4.policy.json",
+   "sha256": "e4cb4553eff8f651c0ff30f494a06cc3e993c94081f8e4ceb5ffcdaef185317e"
+  },
+  "harness": "forshor_ptp_board_check",
+  "record": {
+   "tool": "forshor_ptp_board_check",
+   "pointRule": "general-kernel",
+   "policy_sha256": "e4cb4553eff8f651c0ff30f494a06cc3e993c94081f8e4ceb5ffcdaef185317e",
+   "target_width": 2048,
+   "widths_rule": "exact",
+   "verdict": "accepted",
+   "mode": "PhaseTripleProduct",
+   "bands": [
+    {
+     "threshold": 80,
+     "k": 2
+    }
+   ],
+   "exact_ladder": [
+    {
+     "width": 2048,
+     "k": 2
+    },
+    {
+     "width": 1027,
+     "k": 2
+    },
+    {
+     "width": 516,
+     "k": 2
+    },
+    {
+     "width": 261,
+     "k": 2
+    },
+    {
+     "width": 133,
+     "k": 2
+    },
+    {
+     "width": 69,
+     "k": null
+    }
+   ],
+   "kernel": {
+    "forshorCommit": "ef6ae76d97062a3e91202e2aa4d1173ac68892d0",
+    "theorems": [
+     "PTPPolicySubmission.check",
+     "PTPPolicySubmission.chain_exact",
+     "PTPPolicySubmission.board_ladder"
+    ],
+    "statement": "PTPPolicySubmission.policy.check = true",
+    "width": 2048,
+    "exactLadder": [
+     {
+      "width": 2048,
+      "k": 2
+     },
+     {
+      "width": 1027,
+      "k": 2
+     },
+     {
+      "width": 516,
+      "k": 2
+     },
+     {
+      "width": 261,
+      "k": 2
+     },
+     {
+      "width": 133,
+      "k": 2
+     },
+     {
+      "width": 69,
+      "k": null
+     }
+    ],
+    "ladderModuleSha256": "6d42dfb50fc02605e88f057f78e94af5c3f6eebc611874daec19f2db23d2fbea"
+   },
+   "crossCheck": {
+    "tool": "export_v2/point_rule.py",
+    "pointRule": "general-kernel",
+    "policy_sha256": "e4cb4553eff8f651c0ff30f494a06cc3e993c94081f8e4ceb5ffcdaef185317e",
+    "target_width": 2048,
+    "widths_rule": "exact",
+    "verdict": "accepted",
+    "mode": "PhaseTripleProduct",
+    "bands": [
+     {
+      "threshold": 80,
+      "k": 2
+     }
+    ],
+    "pointRules": [
+     {
+      "band": 0,
+      "pointRule": "general-kernel"
+     }
+    ],
+    "exact_ladder": [
+     {
+      "width": 2048,
+      "k": 2
+     },
+     {
+      "width": 1027,
+      "k": 2
+     },
+     {
+      "width": 516,
+      "k": 2
+     },
+     {
+      "width": 261,
+      "k": 2
+     },
+     {
+      "width": 133,
+      "k": 2
+     },
+     {
+      "width": 69,
+      "k": null
+     }
+    ]
+   }
+  },
+  "tree": {
+   "lean": "leanprover/lean4:v4.36.0-rc1",
+   "forshorPin": "21e129aeefc0fd1bbb8fa63402f5799af2490788",
+   "stoBase": "361e81e"
+  }
+ },
+ "forshor": null,
+ "model": {
+  "id": "sto-site-v3",
+  "dataFingerprint": "176ce4047f5957f1",
+  "engineRevision": "677cc2e05ab178afff8dc632ff56058a8196a116",
+  "qualtran": {
+   "version": "0.8.0.dev0",
+   "source": "vendored"
+  },
+  "forshor": {
+   "pin": "21e129aeefc0fd1bbb8fa63402f5799af2490788"
+  },
+  "sto": {
+   "commit": "361e81e25965506423d169530a7decb5b27973d4"
+  },
+  "lean": "leanprover/lean4:v4.36.0-rc1",
+  "widthRule": "exact",
+  "negation": "incrementer",
+  "n": 2048,
+  "rotation": {
+   "synthesis": "Ross-Selinger measured mean, 3.075*log2(1/eps) + 0.86",
+   "fraction": 0.5
+  }
+ },
+ "login": "courtneyjzapata",
+ "createdAt": "2026-12-11T03:17:01Z",
+ "pointRule": "general-kernel",
+ "leanSha256": "26ca48e72caff7f69e63babe1769544beac98c9c60e00810bd564c0eba8c1c6a",
+ "ciVerification": {
+  "schema": "forshor-verification/v1",
+  "key": "978b7021e0d053a27160e188aeb80d2d5d162bb48a6c7e5a61bab810e56efc7b",
+  "headSha": "da980ba765b9d0d680e49a10240df426cc31de4e",
+  "fingerprint": "071cad57e518882b421910fc4c46ae48b7651b8ce62ea2e14a6271162316cab2",
+  "runId": "48704175632",
+  "runAttempt": 1,
+  "pullRequest": 320
+ }
+}
