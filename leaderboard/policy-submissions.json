@@ -4277,6 +4277,30 @@
     "ptp"
    ],
    "adder": "sliced"
+  },
+  {
+   "policy_id": "5cf1c44a723d12b54c95f5798b2ee12f3be08a77",
+   "digest": "3242bccc9488767a9b432531150141ad685441a36329ec26f2cc32671411c7e1",
+   "mode": "PhaseProduct",
+   "board": "pp",
+   "sha256": "eadb1265e02de503f3ae3a4e25b4b37fb3f0bd598862de8006d5a0baee8063e8",
+   "path": "results/policy-submissions/5cf1c44a723d12b54c95f5798b2ee12f3be08a77",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 328,
+    "github_login": "ssenge",
+    "run_id": "48714393101",
+    "created_at": "2026-12-11T04:41:28Z"
+   },
+   "readout": "coherent",
+   "boards": [
+    "pp",
+    "full"
+   ],
+   "leaf": {
+    "schema": "forshor.phase-leaf/v1",
+    "form": "signed_product"
+   }
   }
  ]
 }
