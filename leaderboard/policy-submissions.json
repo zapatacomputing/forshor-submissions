@@ -4508,6 +4508,31 @@
    }
   },
   {
+   "policy_id": "10bf8f6236a640bc2b64aed90e063f508946833a",
+   "digest": "c7eb5b7749c616537ddb275427ff05e2091a927ec7c875af7c2541a1298446df",
+   "mode": "PhaseTripleProduct",
+   "board": "ptp",
+   "sha256": "fe59f45fe6981835301ee4431e0f55781e241074494442091cef1f7f5ccc1e8a",
+   "path": "results/policy-submissions/10bf8f6236a640bc2b64aed90e063f508946833a",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 336,
+    "github_login": "MicheldeMessieres",
+    "run_id": "48774579521",
+    "created_at": "2026-12-11T11:39:13Z"
+   },
+   "summarySha256": "40f80092f7df454017d132c63559e0b0d92f23ab6a7d513f430beab3d4ec2daa",
+   "readout": "coherent",
+   "boards": [
+    "ptp"
+   ],
+   "leaf": {
+    "schema": "forshor.phase-leaf/v1",
+    "form": "rotations",
+    "method": "mixed_fallback"
+   }
+  },
+  {
    "policy_id": "b889b62a29e56f981aa6e4c879b1bc7c82dfd180",
    "digest": "e521a96fb599cf8866f2cfa9f1cef847fcd1099b6cf68f06b3bdc6bf779834f6",
    "mode": "PhaseProduct",
