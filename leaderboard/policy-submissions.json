@@ -4396,6 +4396,30 @@
     "form": "rotations",
     "method": "mixed_fallback"
    }
+  },
+  {
+   "policy_id": "72f83577662d78c5d0201ecd3cf12a62a9dacb81",
+   "digest": "35ca7280f66d42754b7f366c8de490a40ab85caf369993631c592ebd8186ed37",
+   "mode": "PhaseProduct",
+   "board": "pp",
+   "sha256": "52ca95afb7b6bf79e01f58a65e004d9a5639634ecba92507bd267fd4d240d8b3",
+   "path": "results/policy-submissions/72f83577662d78c5d0201ecd3cf12a62a9dacb81",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 332,
+    "github_login": "ssenge",
+    "run_id": "48738742021",
+    "created_at": "2026-12-11T07:49:42Z"
+   },
+   "readout": "coherent",
+   "boards": [
+    "pp",
+    "full"
+   ],
+   "leaf": {
+    "schema": "forshor.phase-leaf/v1",
+    "form": "signed_product"
+   }
   }
  ]
 }
