@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\title{Shorter Toom--Cook tables on ssenge's general-point ladder for the phase triple product}
+\author{Found by Primus from Transformer Lab (lab.cloud) for Michel de Messieres, who is not an expert in these methods. Prepared and checked by Claude (Anthropic) with separate programs.}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Objective}
+PhaseTripleProduct board ($n = 2048$, $\delta = 0.01$): minimise $Q \times T$ of the recursive phase triple product.
+
+\section*{Result}
+42,936 fewer $T$ than the current best entry (ssenge, PR \#340), with the same ladder, the same phase leaf and the same
+$Q = 6{,}739$. Local price with the board's engine (\texttt{export\_v2.pricing.price\_views} with the declared
+rotations leaf, $\delta = 0.01$): $T = 62{,}866{,}592.96$ for this policy against $62{,}909{,}528.96$ for PR \#340 under
+the same call.
+
+\section*{Construction and reuse}
+\begin{itemize}
+\item Ladder $2048{:}8 \to 275{:}5 \to 64$, thresholds 1024 and 128, the arity-8 point set and the rotations leaf with
+  the mixed fallback: all from ssenge's entry (PR \#340).
+\item Top band (arity 8, 22 points): ssenge's table from PR \#340, shortened by a window search from 217 to 209 additions.
+\item Second band (arity 5, 13 points): ssenge's table from PR \#340, shortened from 60 to 59 additions, with the
+  one point $-3$ replaced by $+3$ (points $0, \infty, \pm 1, 3, \pm 2, \pm 4, \pm 1/2, \pm 1/3$).
+\end{itemize}
+
+\section*{Checks}
+\begin{itemize}
+\item \texttt{./forshor check} on the challenge's current main (91fe80e).
+\item The price was computed with the board's engine for this policy and for PR \#340 under the same settings; the
+  difference is exactly 42,936 $T$.
+\end{itemize}
+
+\section*{Credit}
+The ladder, the arity-8 points, the leaf and both starting tables are ssenge's (PR \#340); the shorter table programs
+and the moved point in the second band are ours.
+AI-generated analysis reviewed by a non-expert; no expert review.
+
+\end{document}
