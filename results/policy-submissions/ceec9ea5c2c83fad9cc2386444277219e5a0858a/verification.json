@@ -1,0 +1,4227 @@
+{
+ "schema": "forshor.policy-verification/v1",
+ "digest": "2e908d00cb9c5ce79c26743986d07f26fe1d5413af9533848e493758865c6695",
+ "mode": "PhaseTripleProduct",
+ "board": "ptp",
+ "policy": {
+  "name": "forshor-printed-ptp",
+  "mode": "PhaseTripleProduct",
+  "bands": [
+   {
+    "threshold": 1024,
+    "mode": "PhaseTripleProduct",
+    "k": 8,
+    "point_order": [
+     "0",
+     "inf",
+     "1",
+     "-1",
+     "3",
+     "-3",
+     "5",
+     "-5",
+     "2",
+     "-2",
+     "6",
+     "-6",
+     "4",
+     "-4",
+     "1/2",
+     "-1/2",
+     "1/3",
+     "-1/3",
+     "1/5",
+     "-1/5",
+     "1/4",
+     "-1/4"
+    ],
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      7
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      5,
+      7,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      3,
+      5,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      5,
+      7,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      1
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      4,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      3,
+      7,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      3,
+      5,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      1,
+      7,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      1,
+      5,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      2
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      0,
+      4,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      4,
+      1,
+      7
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      -1,
+      3
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      1,
+      7,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      5,
+      7,
+      1,
+      5
+     ],
+     [
+      "addScaled",
+      1,
+      5,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      5,
+      7,
+      -1,
+      3
+     ],
+     [
+      "addScaled",
+      3,
+      5,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      1,
+      5,
+      1,
+      7
+     ],
+     [
+      "addScaled",
+      5,
+      7,
+      -1,
+      3
+     ],
+     [
+      "addScaled",
+      3,
+      7,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      3
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      6,
+      -1,
+      9
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      3,
+      5,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      3,
+      5,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      3,
+      5,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      5,
+      7,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      5,
+      7,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      5,
+      7,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      3,
+      5,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      5,
+      7,
+      1,
+      5
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      2
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      6,
+      1,
+      9
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      1,
+      5
+     ],
+     [
+      "addScaled",
+      0,
+      4,
+      1,
+      7
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      5
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      7,
+      1,
+      9
+     ],
+     [
+      "addScaled",
+      3,
+      7,
+      1,
+      7
+     ],
+     [
+      "addScaled",
+      1,
+      5,
+      1,
+      7
+     ],
+     [
+      "addScaled",
+      3,
+      5,
+      1,
+      5
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      5
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      3
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      3
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      3,
+      5,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      3,
+      5,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      5,
+      7,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      5,
+      7,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      3,
+      5,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      3
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      6,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      3,
+      5,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      5,
+      7,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      6,
+      4,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      5,
+      3,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      7,
+      5,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      7
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      -1,
+      2
+     ],
+     [
+      "phaseProduct",
+      7
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      6,
+      4,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      6,
+      4,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      6,
+      4,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      7,
+      5,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      5,
+      3,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      5,
+      3,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      5,
+      3,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      7,
+      5,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      7,
+      5,
+      1,
+      3
+     ],
+     [
+      "phaseProduct",
+      7
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      -1,
+      1
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      -1,
+      2
+     ],
+     [
+      "phaseProduct",
+      7
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      6,
+      4,
+      -1,
+      3
+     ],
+     [
+      "addScaled",
+      4,
+      0,
+      1,
+      7
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      6,
+      4,
+      -1,
+      3
+     ],
+     [
+      "addScaled",
+      4,
+      0,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      6,
+      4,
+      1,
+      5
+     ],
+     [
+      "addScaled",
+      6,
+      2,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      6,
+      0,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      -1,
+      3
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      1,
+      5
+     ],
+     [
+      "addScaled",
+      7,
+      3,
+      1,
+      7
+     ],
+     [
+      "addScaled",
+      7,
+      3,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      5,
+      3,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      -1,
+      3
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      7,
+      5,
+      1,
+      4
+     ],
+     [
+      "phaseProduct",
+      7
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      -1,
+      3
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      -1,
+      1
+     ],
+     [
+      "phaseProduct",
+      7
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      6,
+      4,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      6,
+      4,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      6,
+      4,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      3
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      6,
+      4,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      7,
+      5,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      7,
+      5,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      7,
+      5,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      5,
+      3,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      5,
+      3,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      5,
+      3,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      -1,
+      3
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      5,
+      3,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      7,
+      5,
+      1,
+      4
+     ],
+     [
+      "phaseProduct",
+      7
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      -1,
+      3
+     ],
+     [
+      "phaseProduct",
+      7
+     ],
+     [
+      "addScaled",
+      7,
+      6,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      6,
+      4,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      7,
+      5,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      5,
+      3,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      -1,
+      4
+     ]
+    ]
+   },
+   {
+    "threshold": 128,
+    "mode": "PhaseTripleProduct",
+    "k": 5,
+    "point_order": [
+     "0",
+     "inf",
+     "-2",
+     "2",
+     "3",
+     "4",
+     "-4",
+     "1",
+     "-1",
+     "1/3",
+     "-1/3",
+     "-1/2",
+     "1/2"
+    ],
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      4,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      1
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      4,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      3,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      0,
+      4,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      4,
+      1,
+      6
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      3,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      3,
+      1,
+      4
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      3
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      2,
+      4,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      0,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      4,
+      3,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      3,
+      -1,
+      1
+     ],
+     [
+      "phaseProduct",
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      0,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      0,
+      1,
+      6
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      4,
+      1,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      4,
+      1,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      3,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      1,
+      -1,
+      5
+     ],
+     [
+      "addScaled",
+      4,
+      3,
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      4,
+      3,
+      -1,
+      3
+     ],
+     [
+      "phaseProduct",
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      0,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      4,
+      0,
+      -1,
+      6
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      4,
+      1,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      3,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      4
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      4,
+      3,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      0,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      4,
+      2,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      4,
+      3,
+      -1,
+      1
+     ],
+     [
+      "addScaled",
+      3,
+      1,
+      -1,
+      2
+     ]
+    ]
+   }
+  ]
+ },
+ "printed": {
+  "submitted_phase_leaf": {
+   "schema": "forshor.phase-leaf/v1",
+   "method": "mixed_fallback",
+   "form": "rotations"
+  },
+  "schema": "forshor.ptp-policy-submission/v1",
+  "negation": "oneQubit",
+  "checks": {
+   "threshold_rule": "kernel-checked at build time (PTPPolicySubmission.chain_exact): the exact-width threshold rule from 2048",
+   "not_proved": "the T count and the qubit count are counted by the boards' engine and are not proved in Lean (the correctness, the threshold rule and the peak bound are theorems at this policy)",
+   "check": "kernel-checked at build time (PTPPolicySubmission.check): thresholds strictly decrease and every table passes the PTP contract",
+   "axioms": "propext, Classical.choice, Quot.sound only (#assert_axioms)"
+  },
+  "board_check": {
+   "width": 2048,
+   "theorem": "PTPPolicySubmission.check",
+   "statement": "PTPPolicySubmission.policy.check = true",
+   "point_rule": "general-kernel",
+   "checks": "PTPPolicySubmission.check and PTPPolicySubmission.chain_exact, by decide +kernel: every table passes the PhaseTripleProduct contract, which names no point (3 k - 2 pairwise distinct points, ordered consumption, no addScaled onto itself, the program returns to the start), and the exact-width threshold rule holds from 2048"
+  },
+  "benchmark": {
+   "bits": 2048
+  },
+  "bands": [
+   {
+    "threshold": 1024,
+    "points": [
+     {
+      "z": 0,
+      "kind": "int"
+     },
+     {
+      "m": 0,
+      "kind": "frac"
+     },
+     {
+      "z": 1,
+      "kind": "int"
+     },
+     {
+      "z": -1,
+      "kind": "int"
+     },
+     {
+      "z": 3,
+      "kind": "int"
+     },
+     {
+      "z": -3,
+      "kind": "int"
+     },
+     {
+      "z": 5,
+      "kind": "int"
+     },
+     {
+      "z": -5,
+      "kind": "int"
+     },
+     {
+      "z": 2,
+      "kind": "int"
+     },
+     {
+      "z": -2,
+      "kind": "int"
+     },
+     {
+      "z": 6,
+      "kind": "int"
+     },
+     {
+      "z": -6,
+      "kind": "int"
+     },
+     {
+      "z": 4,
+      "kind": "int"
+     },
+     {
+      "z": -4,
+      "kind": "int"
+     },
+     {
+      "m": 2,
+      "kind": "frac"
+     },
+     {
+      "m": -2,
+      "kind": "frac"
+     },
+     {
+      "m": 3,
+      "kind": "frac"
+     },
+     {
+      "m": -3,
+      "kind": "frac"
+     },
+     {
+      "m": 5,
+      "kind": "frac"
+     },
+     {
+      "m": -5,
+      "kind": "frac"
+     },
+     {
+      "m": 4,
+      "kind": "frac"
+     },
+     {
+      "m": -4,
+      "kind": "frac"
+     }
+    ],
+    "ops": [
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 7
+     },
+     {
+      "src": 6,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 4,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 2
+     },
+     {
+      "src": 2,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 6,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 7,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 5
+     },
+     {
+      "src": 5,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 3,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 7,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 5
+     },
+     {
+      "src": 1,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 6,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 4,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 2
+     },
+     {
+      "src": 6,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 2,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 7,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 5,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 7,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 5,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 3,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 1,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 6,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 4,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 7,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 2
+     },
+     {
+      "src": 6,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 6,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 2,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 7,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 7,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 5
+     },
+     {
+      "src": 5,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 7,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 5
+     },
+     {
+      "src": 5,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 5,
+      "shift": 7,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 7,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 5
+     },
+     {
+      "src": 7,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 3,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 1,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 2,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 2,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 2,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 2
+     },
+     {
+      "src": 4,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 2
+     },
+     {
+      "src": 4,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 2
+     },
+     {
+      "src": 6,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 6,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 6,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 6,
+      "shift": 9,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 2
+     },
+     {
+      "src": 2,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 3,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 1
+     },
+     {
+      "src": 3,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 3,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 1
+     },
+     {
+      "src": 5,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 3
+     },
+     {
+      "src": 5,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 5,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 3
+     },
+     {
+      "src": 7,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 5
+     },
+     {
+      "src": 7,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 5
+     },
+     {
+      "src": 7,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 5
+     },
+     {
+      "src": 5,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 3,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 1,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 7,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 5
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 6,
+      "shift": 9,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 2
+     },
+     {
+      "src": 4,
+      "shift": 7,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 2,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 7,
+      "shift": 9,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 7,
+      "shift": 7,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 5,
+      "shift": 7,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 5,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 3,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 1,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 2,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 2,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 2
+     },
+     {
+      "src": 4,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 2
+     },
+     {
+      "src": 6,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 6,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 4,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 2
+     },
+     {
+      "src": 2,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 3,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 1
+     },
+     {
+      "src": 3,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 1
+     },
+     {
+      "src": 5,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 3
+     },
+     {
+      "src": 5,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 3
+     },
+     {
+      "src": 7,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 5
+     },
+     {
+      "src": 7,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 5
+     },
+     {
+      "src": 5,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 3,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 1,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 2,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 2
+     },
+     {
+      "src": 6,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 3,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 1
+     },
+     {
+      "src": 5,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 3
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 7,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 5
+     },
+     {
+      "src": 0,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 2
+     },
+     {
+      "src": 2,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 4,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 6
+     },
+     {
+      "src": 6,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 3,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 5
+     },
+     {
+      "src": 5,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "op": "phaseProduct",
+      "i": 7
+     },
+     {
+      "src": 6,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 7
+     },
+     {
+      "op": "phaseProduct",
+      "i": 7
+     },
+     {
+      "src": 6,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 4,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 6
+     },
+     {
+      "src": 2,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 0,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 2
+     },
+     {
+      "src": 0,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 2
+     },
+     {
+      "src": 2,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 2,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 4,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 6
+     },
+     {
+      "src": 4,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 6
+     },
+     {
+      "src": 6,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 7
+     },
+     {
+      "src": 6,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 5,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 7
+     },
+     {
+      "src": 3,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 5
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 3,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 5
+     },
+     {
+      "src": 3,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 5
+     },
+     {
+      "src": 5,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 5,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "op": "phaseProduct",
+      "i": 7
+     },
+     {
+      "src": 6,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 7
+     },
+     {
+      "src": 6,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 7
+     },
+     {
+      "op": "phaseProduct",
+      "i": 7
+     },
+     {
+      "src": 6,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 0,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 2
+     },
+     {
+      "src": 6,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 7
+     },
+     {
+      "src": 4,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 6
+     },
+     {
+      "src": 0,
+      "shift": 7,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 2,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 4,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 6
+     },
+     {
+      "src": 0,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 4,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 6
+     },
+     {
+      "src": 2,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 6
+     },
+     {
+      "src": 0,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 6
+     },
+     {
+      "src": 6,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 6,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 1,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 3
+     },
+     {
+      "src": 1,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 3,
+      "shift": 7,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 3,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 3,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 5
+     },
+     {
+      "src": 1,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 3
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 3
+     },
+     {
+      "src": 5,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "op": "phaseProduct",
+      "i": 7
+     },
+     {
+      "src": 6,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 7
+     },
+     {
+      "src": 6,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 7
+     },
+     {
+      "op": "phaseProduct",
+      "i": 7
+     },
+     {
+      "src": 6,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 6,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 4,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 6
+     },
+     {
+      "src": 4,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 6
+     },
+     {
+      "src": 4,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 6
+     },
+     {
+      "src": 2,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 2,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 2,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 0,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 2
+     },
+     {
+      "src": 0,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 2
+     },
+     {
+      "src": 2,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 4,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 6
+     },
+     {
+      "src": 6,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 5,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 7
+     },
+     {
+      "src": 5,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 5,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 7
+     },
+     {
+      "src": 3,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 5
+     },
+     {
+      "src": 3,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 5
+     },
+     {
+      "src": 3,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 5
+     },
+     {
+      "src": 1,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 3
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 3
+     },
+     {
+      "src": 3,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 5
+     },
+     {
+      "src": 5,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "op": "phaseProduct",
+      "i": 7
+     },
+     {
+      "src": 6,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 7
+     },
+     {
+      "op": "phaseProduct",
+      "i": 7
+     },
+     {
+      "src": 6,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 7
+     },
+     {
+      "src": 4,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 6
+     },
+     {
+      "src": 2,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 0,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 2
+     },
+     {
+      "src": 5,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 7
+     },
+     {
+      "src": 3,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 5
+     },
+     {
+      "src": 1,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 3
+     }
+    ],
+    "k": 8,
+    "index": 0
+   },
+   {
+    "threshold": 128,
+    "points": [
+     {
+      "z": 0,
+      "kind": "int"
+     },
+     {
+      "m": 0,
+      "kind": "frac"
+     },
+     {
+      "z": -2,
+      "kind": "int"
+     },
+     {
+      "z": 2,
+      "kind": "int"
+     },
+     {
+      "z": 3,
+      "kind": "int"
+     },
+     {
+      "z": 4,
+      "kind": "int"
+     },
+     {
+      "z": -4,
+      "kind": "int"
+     },
+     {
+      "z": 1,
+      "kind": "int"
+     },
+     {
+      "z": -1,
+      "kind": "int"
+     },
+     {
+      "m": 3,
+      "kind": "frac"
+     },
+     {
+      "m": -3,
+      "kind": "frac"
+     },
+     {
+      "m": -2,
+      "kind": "frac"
+     },
+     {
+      "m": 2,
+      "kind": "frac"
+     }
+    ],
+    "ops": [
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 4
+     },
+     {
+      "src": 2,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 3,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 1,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 2,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 2
+     },
+     {
+      "src": 2,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 3,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 3,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 1
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 2,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 2,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 6,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 3,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 3,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 3,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 1
+     },
+     {
+      "src": 1,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "op": "phaseProduct",
+      "i": 0
+     },
+     {
+      "src": 2,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 0
+     },
+     {
+      "src": 4,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 2
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 0
+     },
+     {
+      "src": 3,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 1
+     },
+     {
+      "src": 0,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 2,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 3,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "op": "phaseProduct",
+      "i": 4
+     },
+     {
+      "src": 3,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "op": "phaseProduct",
+      "i": 4
+     },
+     {
+      "src": 0,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 0,
+      "shift": 6,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 2,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 1,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 1,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 3,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "op": "phaseProduct",
+      "i": 4
+     },
+     {
+      "src": 1,
+      "shift": 5,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 3,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 1,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 3,
+      "shift": 3,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "op": "phaseProduct",
+      "i": 4
+     },
+     {
+      "src": 0,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 0,
+      "shift": 6,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 2,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 2,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 1,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "src": 3,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "op": "phaseProduct",
+      "i": 4
+     },
+     {
+      "src": 1,
+      "shift": 0,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 3
+     },
+     {
+      "src": 3,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": false,
+      "dst": 4
+     },
+     {
+      "op": "phaseProduct",
+      "i": 4
+     },
+     {
+      "src": 0,
+      "shift": 4,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 2,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 3,
+      "shift": 1,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 4
+     },
+     {
+      "src": 1,
+      "shift": 2,
+      "op": "addScaled",
+      "negSrc": true,
+      "dst": 3
+     }
+    ],
+    "k": 5,
+    "index": 1
+   }
+  ]
+ },
+ "envelope": {
+  "schema": "forshor.mirror-evidence/v1",
+  "policyDigest": "2e908d00cb9c5ce79c26743986d07f26fe1d5413af9533848e493758865c6695",
+  "policyFile": {
+   "name": "2e908d00cb9c5ce7.policy.json",
+   "sha256": "812665c37596b267f42c37db5a64eb81fb5f3127785acef9d1bea71cff57a75a"
+  },
+  "harness": "forshor_ptp_board_check",
+  "record": {
+   "tool": "forshor_ptp_board_check",
+   "pointRule": "general-kernel",
+   "policy_sha256": "812665c37596b267f42c37db5a64eb81fb5f3127785acef9d1bea71cff57a75a",
+   "target_width": 2048,
+   "widths_rule": "exact",
+   "verdict": "accepted",
+   "mode": "PhaseTripleProduct",
+   "bands": [
+    {
+     "threshold": 1024,
+     "k": 8
+    },
+    {
+     "threshold": 128,
+     "k": 5
+    }
+   ],
+   "exact_ladder": [
+    {
+     "width": 2048,
+     "k": 8
+    },
+    {
+     "width": 275,
+     "k": 5
+    },
+    {
+     "width": 64,
+     "k": null
+    }
+   ],
+   "kernel": {
+    "forshorCommit": "ef6ae76d97062a3e91202e2aa4d1173ac68892d0",
+    "theorems": [
+     "PTPPolicySubmission.check",
+     "PTPPolicySubmission.chain_exact",
+     "PTPPolicySubmission.board_ladder"
+    ],
+    "statement": "PTPPolicySubmission.policy.check = true",
+    "width": 2048,
+    "exactLadder": [
+     {
+      "width": 2048,
+      "k": 8
+     },
+     {
+      "width": 275,
+      "k": 5
+     },
+     {
+      "width": 64,
+      "k": null
+     }
+    ],
+    "ladderModuleSha256": "68d2f200eede6b938876893d33a89d6e4ae70b542657916cfade325fdda81795"
+   },
+   "crossCheck": {
+    "tool": "export_v2/point_rule.py",
+    "pointRule": "general-kernel",
+    "policy_sha256": "812665c37596b267f42c37db5a64eb81fb5f3127785acef9d1bea71cff57a75a",
+    "target_width": 2048,
+    "widths_rule": "exact",
+    "verdict": "accepted",
+    "mode": "PhaseTripleProduct",
+    "bands": [
+     {
+      "threshold": 1024,
+      "k": 8
+     },
+     {
+      "threshold": 128,
+      "k": 5
+     }
+    ],
+    "pointRules": [
+     {
+      "band": 0,
+      "pointRule": "general-kernel"
+     },
+     {
+      "band": 1,
+      "pointRule": "general-kernel"
+     }
+    ],
+    "exact_ladder": [
+     {
+      "width": 2048,
+      "k": 8
+     },
+     {
+      "width": 275,
+      "k": 5
+     },
+     {
+      "width": 64,
+      "k": null
+     }
+    ]
+   }
+  },
+  "tree": {
+   "lean": "leanprover/lean4:v4.36.0-rc1",
+   "forshorPin": "21e129aeefc0fd1bbb8fa63402f5799af2490788",
+   "stoBase": "361e81e"
+  }
+ },
+ "forshor": null,
+ "model": {
+  "id": "sto-site-v3",
+  "dataFingerprint": "176ce4047f5957f1",
+  "engineRevision": "677cc2e05ab178afff8dc632ff56058a8196a116",
+  "qualtran": {
+   "version": "0.8.0.dev0",
+   "source": "vendored"
+  },
+  "forshor": {
+   "pin": "21e129aeefc0fd1bbb8fa63402f5799af2490788"
+  },
+  "sto": {
+   "commit": "361e81e25965506423d169530a7decb5b27973d4"
+  },
+  "lean": "leanprover/lean4:v4.36.0-rc1",
+  "widthRule": "exact",
+  "negation": "incrementer",
+  "n": 2048,
+  "rotation": {
+   "synthesis": "Ross-Selinger measured mean, 3.075*log2(1/eps) + 0.86",
+   "fraction": 0.5
+  }
+ },
+ "login": "ssenge",
+ "createdAt": "2026-12-12T09:36:53Z",
+ "pointRule": "general-kernel",
+ "localReadoutQualification": {
+  "mode": "coherent",
+  "evidence": null
+ },
+ "localPhaseLeafQualification": {
+  "leaf": {
+   "schema": "forshor.phase-leaf/v1",
+   "form": "rotations",
+   "method": "mixed_fallback"
+  },
+  "form": "rotations",
+  "board": "ptp",
+  "paramsSha256": "474167d3487f1eeb68ba3c2040222fef622582f459cb430d60c31b60419f37ff",
+  "pricingRule": "ptp-phase-leaf-v1",
+  "ruleSha256": "a0fe57e976f78e9b959f95525ca1809ce1bb76cf81df64600692f01a47707c9f",
+  "publishable": true
+ },
+ "leanSha256": "697ffec3bdb9f311d5d522ed338a0180db13a405b63623a534f8111316d2547f",
+ "ciVerification": {
+  "schema": "forshor-verification/v1",
+  "key": "5221c58d40dedc1f2f7c0844cd13c37f10a4f4caec57f31f8f439e5a591ff8fd",
+  "headSha": "ceec9ea5c2c83fad9cc2386444277219e5a0858a",
+  "fingerprint": "071cad57e518882b421910fc4c46ae48b7651b8ce62ea2e14a6271162316cab2",
+  "runId": "48958358390",
+  "runAttempt": 1,
+  "pullRequest": 354
+ }
+}
