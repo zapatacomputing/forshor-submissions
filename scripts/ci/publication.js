@@ -9,6 +9,7 @@ const { parseExact } = require('./exact_json.js');
 const prPublication = require('./pr_publication.js');
 const { retrying } = require('./github_retry.js');
 const policyPublication = require('./policy_publication.js');
+const { assertNotWebAccount, submitterOf } = require('./submitter.js');
 const REPOSITORY = 'zapatacomputing/forshor-submissions';
 const sha = value => /^[a-f0-9]{40}$/.test(value);
 const WINDOWED_RESULT_SCHEMA = 'forshor.windowed-submission-result/v1';
@@ -225,7 +226,7 @@ function validateWindowedResult(doc, pr) {
   };
 }
 
-async function archive({ github: client, context, core, identitiesOf = acceptedIdentities }) {
+async function archive({ github: client, context, core, identitiesOf = acceptedIdentities, webAccountId }) {
   const github = retrying(client, core);
   const { run, pr } = JSON.parse(fs.readFileSync('publication-source.json', 'utf8'));
   const identities = identitiesOf(pr.headSha);
@@ -301,9 +302,12 @@ async function archive({ github: client, context, core, identitiesOf = acceptedI
     await reporting.persistBenchmarkResults({ github, context, core });
   }
   const { data: details } = await github.rest.pulls.get({ ...context.repo, pull_number: receipt.pullRequest });
+  const submitterOpts = webAccountId === undefined ? undefined : { webAccountId };
+  assertNotWebAccount(details, submitterOpts);
+  const login = submitterOf(details, submitterOpts);
   fs.writeFileSync('evaluation-metadata.json', JSON.stringify({
     repository: REPOSITORY, headSha: identity.headSha, runId: receipt.runId,
-    githubLogin: details.user.login, pullRequestUrl: details.html_url,
+    githubLogin: login, pullRequestUrl: details.html_url,
     submittedAt: details.created_at, evaluationKey: evaluationKey(identity),
   }));
   core.setOutput('kind', 'table');

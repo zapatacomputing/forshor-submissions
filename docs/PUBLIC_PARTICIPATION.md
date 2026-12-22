@@ -27,10 +27,15 @@ the shared cached JSON data flow.
 
 GitHub has no numeric repository-wide four-job setting. New CLI branch names
 are randomly assigned to `submission/q0/` through `submission/q3/`. The trusted
-verification workflow maps those prefixes to exactly four fixed concurrency
-groups, each with one active job and `queue: max` (100 waiting jobs). All other
-branch names use q0. Arbitrary branch names cannot create extra queues. A busy
-queue can wait while another is idle; this is not a shared work-stealing queue.
+verification workflow maps those prefixes to four fixed concurrency groups, plus
+one separate fixed `web` concurrency group for `submission/web/` pull requests
+opened by the dedicated web-submission machine-user account, each with one
+active job and `queue: max` (100 waiting jobs). All other branch names use q0.
+Arbitrary branch names cannot create extra queues. Putting all web-submission
+pull requests into the single `web` queue keeps that shared account at one
+active verification and prevents web submissions from occupying the four
+standard participant queues. A busy queue can wait while another is idle; this
+is not a shared work-stealing queue.
 Publication has its own single queue with 100 waiting jobs. Organization-wide
 runner limits can further reduce available capacity.
 

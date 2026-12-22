@@ -655,3 +655,45 @@ for (const [label, mutator, pattern] of [
     assert.ok(!writes.has('evaluation-metadata.json'));
   });
 }
+
+test('legacy table route refuses pull requests from the web-submission account', async t => {
+  const webId = 987654321;
+  const identity = publication.verificationIdentity(HEAD);
+  const writes = new Map(), outputs = {}, original = fs.readFileSync;
+  t.mock.method(fs, 'existsSync', () => false);
+  t.mock.method(fs, 'readFileSync', (name, ...args) => {
+    if (name === 'publication-source.json') return JSON.stringify({ run: { id: 123 }, pr: { headSha: HEAD, number: 1 } });
+    if (name === 'artifacts/verification-identity.json') return JSON.stringify(identity);
+    if (name === 'artifacts/table-generation-submission-result.json') return JSON.stringify({
+      phase: 'full', status: 'success', kind: 'table',
+      metadata: { head_sha: HEAD, run_id: '123', repository: 'zapatacomputing/forshor-submissions', pr_number: '1', run_attempt: '1' },
+    });
+    return original(name, ...args);
+  });
+  t.mock.method(fs, 'writeFileSync', (name, content) => writes.set(name, content));
+  t.mock.method(reporting, 'persistBenchmarkResults', async () => {});
+  process.env.SOURCE_RUN_ATTEMPT = '1';
+  t.after(() => { delete process.env.SOURCE_RUN_ATTEMPT; });
+  const github = {
+    rest: {
+      repos: { getContent: async () => { throw Object.assign(new Error('Not Found'), { status: 404 }); } },
+      pulls: {
+        get: async () => ({
+          data: {
+            user: { id: webId, login: 'forshor-web-relay' },
+            head: { ref: 'submission/web/web--abcdefgh23/0123456789ab' },
+            html_url: 'https://github.com/zapatacomputing/forshor-submissions/pull/1',
+            created_at: '2026-12-21T00:00:00Z',
+          },
+        }),
+      },
+    },
+  };
+  const summary = { addHeading() { return this; }, addLink() { return this; }, addRaw() { return this; }, async write() {} };
+  await assert.rejects(
+    publication.archive({ github, context, core: { summary, setOutput(k, v) { outputs[k] = v; } }, identitiesOf: () => [identity], webAccountId: webId }),
+    /Legacy table submissions/,
+  );
+  assert.equal(outputs.kind, undefined);
+  assert.ok(!writes.has('evaluation-metadata.json'));
+});

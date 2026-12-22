@@ -533,3 +533,47 @@ test('prepare writes the printed tree of PR 243 back with every integer exact', 
   assert.ok(written.includes(`"printed":{"raw":${rawText}}`), 'the printed tree is byte for byte what the verifier wrote');
   assert.ok(!/e\+\d/.test(written), 'no integer was rewritten in exponent form');
 }));
+
+test('web-submission account binds policy attribution to the opaque branch handle, never the bot login', () => fixture(async f => {
+  const webId = 987654321;
+  const webHandle = 'web--abcdefgh23';
+  f.input.github.rest.pulls.get = async () => ({
+    data: {
+      user: { id: webId, login: 'forshor-web-relay' },
+      head: { ref: `submission/web/${webHandle}/0123456789ab` },
+      created_at: '2026-12-21T00:00:00Z',
+    },
+  });
+  f.verification.login = webHandle;
+  f.write();
+  await policy.prepare({ ...f.input, webAccountId: webId });
+  const metadata = JSON.parse(fs.readFileSync('evaluation-metadata.json', 'utf8'));
+  assert.equal(metadata.githubLogin, webHandle);
+  const v = JSON.parse(fs.readFileSync('artifacts/verification.json', 'utf8'));
+  assert.equal(v.login, webHandle);
+}));
+
+test('web-submission account with a bad branch or non-web login starting with web-- is refused at policy prepare', () => fixture(async f => {
+  const webId = 987654321;
+  f.input.github.rest.pulls.get = async () => ({
+    data: {
+      user: { id: webId, login: 'forshor-web-relay' },
+      head: { ref: 'submission/q0/not-a-web-branch' },
+      created_at: '2026-12-21T00:00:00Z',
+    },
+  });
+  await assert.rejects(policy.prepare({ ...f.input, webAccountId: webId }), /submission\/web\//);
+  assert.ok(!fs.existsSync('evaluation-metadata.json'));
+
+  f.input.github.rest.pulls.get = async () => ({
+    data: {
+      user: { id: 42, login: 'web--spoofed123' },
+      head: { ref: 'submission/q0/test' },
+      created_at: '2026-12-21T00:00:00Z',
+    },
+  });
+  f.verification.login = 'web--spoofed123';
+  f.write();
+  await assert.rejects(policy.prepare({ ...f.input, webAccountId: webId }), /reserved for web submissions/);
+  assert.ok(!fs.existsSync('evaluation-metadata.json'));
+}));

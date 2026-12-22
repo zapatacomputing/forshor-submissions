@@ -39,8 +39,16 @@ trusted main control, not a copy of the control from the submission branch.
 
 The global admission lock makes each decision see the preceding reservation.
 The next decision checks whether previously admitted verifications are still
-active. The four global queues, the 90-minute verification job limit,
+active. The four standard global queues, the dedicated `web` queue for
+site-submitted pull requests, the 90-minute verification job limit,
 cancellation of superseded PR commits, and separate trusted publication remain.
+Site-submitted pull requests come from one dedicated web-submission machine-user
+account and therefore share that single account's admission quota (one active,
+six per hour, twenty per day) inside the `web` queue, keeping them isolated from
+the four queues used by ordinary GitHub accounts. Trusted `main` code
+(`scripts/ci/submitter.js`) binds each web pull request to its opaque
+`web--<10 chars>` handle from the head branch name `submission/web/<handle>/<12-hex>`
+only when the pull request author matches that account's numeric GitHub ID.
 There are no added Google credentials, databases, mutable quota branches, keys,
 or write tokens in either the verification or admission job.
 

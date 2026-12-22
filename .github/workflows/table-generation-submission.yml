@@ -24,12 +24,13 @@ jobs:
     name: Verify submission with Lean
     runs-on: ${{ vars.POLICY_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 90
-    # Four fixed queues, one active verifier and up to 100 pending in each.
-    # The CLI distributes new branches across q0..q3. Existing/manual branch
-    # names use q0. Never derive an unbounded group from untrusted branch text.
+    # Four fixed queues for standard submissions (`q0`..`q3`) plus one dedicated
+    # queue (`web`) for site-submitted branches (`submission/web/...`), each with
+    # one active verifier and up to 100 pending. Existing/manual branch names use
+    # q0. Never derive an unbounded group from untrusted branch text.
     # PR-level concurrency above still replaces older commits of the same PR.
     concurrency:
-      group: forshor-verification-${{ startsWith(github.head_ref, 'submission/q1/') && '1' || startsWith(github.head_ref, 'submission/q2/') && '2' || startsWith(github.head_ref, 'submission/q3/') && '3' || '0' }}
+      group: forshor-verification-${{ startsWith(github.head_ref, 'submission/web/') && 'web' || startsWith(github.head_ref, 'submission/q1/') && '1' || startsWith(github.head_ref, 'submission/q2/') && '2' || startsWith(github.head_ref, 'submission/q3/') && '3' || '0' }}
       cancel-in-progress: false
       queue: max
     permissions:
@@ -60,6 +61,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             scripts/ci/submission_admission.js
+            scripts/ci/submitter.js
             scripts/ci/github_retry.js
             scripts/ci/intake-state.json
       - name: Check submission quota before setup
@@ -73,6 +75,15 @@ jobs:
             await admission.wait({
               github, context, core, attempt: Number(process.env.GITHUB_RUN_ATTEMPT), intake,
             });
+      - name: Resolve trusted submitter handle
+        id: submitter
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        with:
+          script: |
+            const { submitterOf } = require('./admission-controls/scripts/ci/submitter.js');
+            const login = submitterOf(context.payload.pull_request);
+            core.setOutput('login', login);
       - name: Checkout submission
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -114,7 +125,7 @@ jobs:
         working-directory: submission
         env:
           FORSHOR_INTAKE_STATE: ${{ github.event_name == 'pull_request' && format('{0}/admission-controls/scripts/ci/intake-state.json', github.workspace) || format('{0}/verifier/scripts/ci/intake-state.json', github.workspace) }}
-          TABLE_GEN_LOGIN: ${{ github.event.pull_request.user.login || 'local-check' }}
+          TABLE_GEN_LOGIN: ${{ steps.submitter.outputs.login || 'local-check' }}
           TABLE_GEN_PR_NUMBER: ${{ github.event.pull_request.number || '' }}
           TABLE_GEN_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           TABLE_GEN_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -433,7 +444,7 @@ jobs:
           POLICY_MIRROR_TIMEOUT: ${{ steps.budget.outputs.mirror || '600' }}
           BUDGET_EXPIRED: ${{ steps.budget.outputs.expired }}
           PP_ENTRY_DIR: ${{ runner.temp }}/pp-entry
-          TABLE_GEN_LOGIN: ${{ github.event.pull_request.user.login || 'local-check' }}
+          TABLE_GEN_LOGIN: ${{ steps.submitter.outputs.login || 'local-check' }}
           TABLE_GEN_PR_NUMBER: ${{ github.event.pull_request.number || '' }}
           TABLE_GEN_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           TABLE_GEN_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

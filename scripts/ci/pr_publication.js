@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const notify = require('./notify_submitters.js');
 const { retrying, withRetry } = require('./github_retry.js');
 const { citation } = require('./submission_citation.js');
+const { mentionLoginOf } = require('./submitter.js');
 const NAME = 'Estimate resources with Qualtran and publish results';
 const CHECK_NAMES = new Set([NAME, 'Qualtran estimation and publication']);
 const STATE = 'publication-check.json';
@@ -288,7 +289,7 @@ async function finalize({ github: client, context, core, outcome,
         `This policy repeats pull request #${found.pull}, so it is not published again. The PR remains open.`);
       try {
         await notify.upsert({ github, context, prNumber: state.pr.number, marker: notify.markerOf(state.pr.headSha, 'duplicate'),
-          body: duplicateBody(state.pr.headSha, found, current.user?.login) });
+          body: duplicateBody(state.pr.headSha, found, mentionLoginOf(current)) });
       } catch (error) {
         core.warning?.(`Could not post the notification: ${error.message}`);
       }
@@ -297,14 +298,14 @@ async function finalize({ github: client, context, core, outcome,
     if (outcome === 'failure' && readStale()) {
       await finishCheck(github, context, state, 'failure', 'Verification out of date',
         'The verification rules changed on main while this submission was verified (not a verdict on your policy). A re-run of this verification reuses the old starting point and cannot clear it; open a new submission pull request from the current main (a new commit on this PR is checked with the rules of the main it was opened from, so it would be out of date again).');
-      await tellPublicationIncomplete({ github, context, core, state, author: current.user?.login, cause: 'stale' });
+      await tellPublicationIncomplete({ github, context, core, state, author: mentionLoginOf(current), cause: 'stale' });
       return;
     }
     const refused = outcome === 'failure' ? readRefusal() : null;
     if (refused) {
       await finishCheck(github, context, state, 'failure', 'Publication refused',
         `The publisher refused this submission; the reason is in the PR comment. [Inspect the run](${state.detailsUrl}). Published results are unchanged.`);
-      await tellPublicationIncomplete({ github, context, core, state, author: current.user?.login, cause: 'refused', ...refused });
+      await tellPublicationIncomplete({ github, context, core, state, author: mentionLoginOf(current), cause: 'refused', ...refused });
       return;
     }
     if (outcome !== 'success') {
@@ -312,12 +313,12 @@ async function finalize({ github: client, context, core, outcome,
         'Resource estimation or publication did not finish',
         `Publication could not complete (not a verdict on your policy). The PR remains open and published results are unchanged. A maintainer can [inspect and re-run the publisher](${state.detailsUrl}); the accepted verification is reused, so Lean does not run again.`);
       // A cancelled job (the 40-minute job limit, a lost runner, a maintainer's cancel) is told to the author as well: the verification comment sent them here.
-      await tellPublicationIncomplete({ github, context, core, state, author: current.user?.login, reason: outcome === 'cancelled' ? incompleteReason(outcome) : undefined });
+      await tellPublicationIncomplete({ github, context, core, state, author: mentionLoginOf(current), reason: outcome === 'cancelled' ? incompleteReason(outcome) : undefined });
       return;
     }
     if (fs.existsSync(WINDOWED_SUMMARY_FILE)) {
       const summary = windowedSummary(source, JSON.parse(fs.readFileSync(WINDOWED_SUMMARY_FILE, 'utf8')));
-      await commentWindowed(github, context, state, summary, current.user?.login);
+      await commentWindowed(github, context, state, summary, mentionLoginOf(current));
       const pr = await currentPullRequest(github, context, state);
       if (!sameHead(pr, state)) {
         await finishCheck(github, context, state, 'cancelled', 'Superseded submission', 'A newer commit needs its own checks. The PR remains open.');
@@ -333,7 +334,7 @@ async function finalize({ github: client, context, core, outcome,
     }
     const metadata = JSON.parse(fs.readFileSync('evaluation-metadata.json', 'utf8'));
     const result = receipt(source, metadata, JSON.parse(fs.readFileSync('publication-result.json', 'utf8')));
-    await comment(github, context, state, result, metadata, current.user?.login);
+    await comment(github, context, state, result, metadata, mentionLoginOf(current));
     // Recheck after network operations. GitHub's close endpoint has no expected
     // SHA guard, so inspect its response too and restore open if a push raced it.
     const pr = await currentPullRequest(github, context, state);

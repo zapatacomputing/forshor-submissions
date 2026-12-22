@@ -155,8 +155,25 @@ class StoSkipTests(unittest.TestCase):
 
 class NoIdentityOrCacheKeyInputTests(unittest.TestCase):
     CHANGED = ["scripts/ci/prepare_policy_runner.sh", "scripts/ci/prefetch_toolchain.sh", "scripts/ci/policy_environment.py",
+               "scripts/ci/submitter.js", "scripts/ci/policy_publication.js", "scripts/ci/publication.js",
+               "scripts/ci/notify_submitters.js", "scripts/ci/pr_publication.js",
                ".github/actions/policy-lean-environment/action.yml", ".github/workflows/table-generation-submission.yml",
-               ".github/workflows/policy-build-cache.yml", "AGENTS.md", "docs/POLICY_CI.md"]
+               ".github/workflows/policy-build-cache.yml", "AGENTS.md", "docs/POLICY_CI.md",
+               "docs/SUBMISSION_LIMITS.md", "docs/PUBLIC_PARTICIPATION.md"]
+
+    def test_web_submission_queue_and_submitter_resolution_are_pinned(self):
+        self.assertIn(
+            "group: forshor-verification-${{ startsWith(github.head_ref, 'submission/web/') && 'web' || "
+            "startsWith(github.head_ref, 'submission/q1/') && '1' || "
+            "startsWith(github.head_ref, 'submission/q2/') && '2' || "
+            "startsWith(github.head_ref, 'submission/q3/') && '3' || '0' }}",
+            SUBMISSION,
+        )
+        admission_checkout = SUBMISSION.split("name: Checkout trusted admission controls")[1].split("- name:")[0]
+        self.assertIn("scripts/ci/submitter.js", admission_checkout)
+        self.assertIn("require('./admission-controls/scripts/ci/submitter.js')", SUBMISSION)
+        self.assertEqual(SUBMISSION.count("TABLE_GEN_LOGIN: ${{ steps.submitter.outputs.login || 'local-check' }}"), 2)
+        self.assertNotIn("TABLE_GEN_LOGIN: ${{ github.event.pull_request.user.login", SUBMISSION)
 
     def test_none_of_the_changed_files_is_a_verification_identity_input(self):
         for path in self.CHANGED:

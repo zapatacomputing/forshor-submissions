@@ -15,6 +15,7 @@
 const fs = require('node:fs');
 const reporting = require('./table_generation_report.js');
 const { retrying, withRetry } = require('./github_retry.js');
+const { isWebHandle, mentionLoginOf } = require('./submitter.js');
 
 const REPOSITORY = 'zapatacomputing/forshor-submissions';
 const SOURCE_WORKFLOW = '.github/workflows/table-generation-submission.yml';
@@ -83,9 +84,9 @@ const STAGES = {
 
 const sha7 = value => String(value).slice(0, 7);
 
-/** The author's login as a mention, or null when it is not a plain GitHub user login (a bot, an empty or odd value). */
+/** The author's login as a mention, or null when it is not a plain GitHub user login (a bot, a web handle, an empty or odd value). */
 function mention(login) {
-  return typeof login === 'string' && LOGIN.test(login) ? `@${login}` : null;
+  return typeof login === 'string' && LOGIN.test(login) && !isWebHandle(login) ? `@${login}` : null;
 }
 
 /** Untrusted text made safe to show inside a fenced block: no backticks to break the fence, no mention, no control or bidi characters, bounded. */
@@ -442,7 +443,7 @@ async function inspect({ github: client, context, core, sleep = ms => new Promis
   const progress = refusal ? null : await progressOf(github, context, run);
   const admission = refusal || progress ? null : await admissionStop(github, context, core, run, sleep);
   fs.writeFileSync(SOURCE_FILE, JSON.stringify({
-    run: { id: run.id, run_attempt: run.run_attempt, conclusion: run.conclusion }, pr, author: pull.user?.login ?? null, refusal, staleBase,
+    run: { id: run.id, run_attempt: run.run_attempt, conclusion: run.conclusion }, pr, author: mentionLoginOf(pull), refusal, staleBase,
     ...(progress ? { progress } : {}),
     ...(admission ? { admission } : {}),
   }));

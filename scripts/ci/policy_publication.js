@@ -5,6 +5,7 @@ const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const { parseExact, stringifyExact } = require('./exact_json.js');
+const { submitterOf } = require('./submitter.js');
 const REPOSITORY = 'zapatacomputing/forshor-submissions';
 const SOURCE = 'TableGeneration/Submission/Policy.lean';
 // The optional LaTeX summary: text for people, never compiled or run. It is bound to the exact file at the head commit exactly as the policy is.
@@ -79,9 +80,9 @@ async function accepted({ github, context, identity, readJson }) {
   return { receipt, verification, base };
 }
 
-async function prepare({ github, context, core, run, pr, identity, result, recovered }) {
+async function prepare({ github, context, core, run, pr, identity, result, recovered, webAccountId }) {
   const { data: details } = await github.rest.pulls.get({ ...context.repo, pull_number: pr.number });
-  const login = details.user.login;
+  const login = submitterOf(details, webAccountId === undefined ? undefined : { webAccountId });
   const files = await github.paginate(github.rest.pulls.listFiles, { ...context.repo, pull_number: pr.number });
   // Exactly the policy, or the policy and its optional summary.tex: nothing else, no rename, no copy, and a summary alone is not a submission.
   const names = files.map(f => f.filename);
