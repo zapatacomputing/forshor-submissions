@@ -1,0 +1,718 @@
+{
+ "bills": {
+  "full/1e-2": {
+   "Q": 6100,
+   "Q_disjoint": 11840,
+   "T": 2752838787236.436,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "compose",
+   "cost_basis": "FIT",
+   "state": "composition_evaluation"
+  },
+  "full/1e-4": {
+   "Q": 6100,
+   "Q_disjoint": 11840,
+   "T": 3093867152783.409,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "compose",
+   "cost_basis": "FIT",
+   "state": "composition_evaluation"
+  },
+  "full/1e-6": {
+   "Q": 6100,
+   "Q_disjoint": 11840,
+   "T": 3434895518330.3833,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "compose",
+   "cost_basis": "FIT",
+   "state": "composition_evaluation"
+  },
+  "full/3e-4": {
+   "Q": 6100,
+   "Q_disjoint": 11840,
+   "T": 3012511211951.0254,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "compose",
+   "cost_basis": "FIT",
+   "state": "composition_evaluation"
+  }
+ },
+ "board": "compose",
+ "boards": [
+  "full"
+ ],
+ "canonicalSubmission": {
+  "board": "compose",
+  "contract_version": 1,
+  "fourier": {
+   "data": {
+    "backend": "ross_selinger",
+    "max_error": "2e-7",
+    "target": "approximate"
+   },
+   "work": {
+    "backend": "catalytic",
+    "max_error": "2e-7",
+    "target": "approximate"
+   }
+  },
+  "leaf": {
+   "form": "hwp",
+   "measured_uncompute": false,
+   "r_cap": 16,
+   "schema": "forshor.phase-leaf/v1"
+  },
+  "modules": {
+   "tree": {
+    "bands": [
+     {
+      "k": 3,
+      "ops": [
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        1,
+        0
+       ],
+       [
+        3,
+        0,
+        2,
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        0,
+        2,
+        1,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        0,
+        2,
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        0,
+        2,
+        1,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        1,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        1,
+        1
+       ],
+       [
+        3,
+        0,
+        2,
+        0,
+        2
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        0,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        3,
+        0,
+        2,
+        0,
+        2
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        0,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        0,
+        1,
+        1,
+        1
+       ]
+      ],
+      "points": [
+       [
+        false,
+        0
+       ],
+       [
+        false,
+        -1
+       ],
+       [
+        false,
+        1
+       ],
+       [
+        false,
+        -2
+       ],
+       [
+        false,
+        2
+       ]
+      ],
+      "threshold": 40
+     },
+     {
+      "k": 2,
+      "ops": [
+       [
+        4,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        1,
+        0
+       ]
+      ],
+      "points": [
+       [
+        false,
+        0
+       ],
+       [
+        false,
+        -1
+       ],
+       [
+        false,
+        1
+       ]
+      ],
+      "threshold": 14
+     }
+    ],
+    "exact_widths": true,
+    "mode": "PhaseProduct",
+    "overflow": "grow",
+    "scratch_negation": false,
+    "tree": [
+     2,
+     0,
+     5,
+     1,
+     2,
+     1,
+     3,
+     1,
+     0,
+     1,
+     1,
+     0,
+     2,
+     0,
+     5,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "multiplier": "quotient_stream",
+  "phaseProductEntry": "8b148c44cfb775e85a647be93f7337ebad78d9cc",
+  "power_order": "descending",
+  "readout": "semiclassical",
+  "schema": "forshor-rust.submission/v1",
+  "sizes": [
+   {
+    "n": 2048,
+    "rounds": 4095,
+    "work": 2347
+   }
+  ],
+  "use": {
+   "default": "tree"
+  }
+ },
+ "canonicalSubmissionSha256": "b5d2d58bec7c2239b6e3eb600446c7a0b4b261426ef1e0a035a9363e36049a40",
+ "createdAt": "2026-12-24T01:16:00Z",
+ "digest": "b40fb657364087505aa4d76a8f28ef126a980080b1cf8838288bf7c19a0f6542",
+ "forshorRust": {
+  "assuranceGrade": "S5",
+  "binarySha256": "803f318a03a8d175281583a4bf3335907d91ad9d41ff614f9b1b35688529966b",
+  "c_post": "UNPRICED",
+  "commit": "12a507a103063997f080e00c4a586956327f2e08",
+  "costBasis": "FIT",
+  "edition": "e32af4eb4d66c5dc9081cac87b869becfed6818fb9fca5022f75a55a95dcca8c",
+  "inputSha256": "289608f57a0485c670a588fc15dbce8a071d97c03b08ed1eedf4fa06606b5863",
+  "repo": "https://github.com/zapatacomputing/ForShor-Rust",
+  "s5Modules": [
+   "OrderFindingS5",
+   "GadgetDagCore",
+   "F2PhaseVerus",
+   "RnsArithS5Core",
+   "SFCheck_1cfce483",
+   "SFCheck_7af78413"
+  ],
+  "version": "1.0.1"
+ },
+ "login": "courtneyjzapata",
+ "mode": "Compose",
+ "policy": {
+  "mode": "Compose",
+  "modules": {
+   "tree": {
+    "bands": [
+     {
+      "k": 3,
+      "ops": [
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        1,
+        0
+       ],
+       [
+        3,
+        0,
+        2,
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        0,
+        2,
+        1,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        0,
+        2,
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        0,
+        2,
+        1,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        1,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        1,
+        1
+       ],
+       [
+        3,
+        0,
+        2,
+        0,
+        2
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        0,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        1
+       ],
+       [
+        3,
+        0,
+        2,
+        0,
+        2
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        0,
+        2,
+        1,
+        2
+       ],
+       [
+        3,
+        0,
+        1,
+        1,
+        1
+       ]
+      ],
+      "points": [
+       [
+        false,
+        0
+       ],
+       [
+        false,
+        -1
+       ],
+       [
+        false,
+        1
+       ],
+       [
+        false,
+        -2
+       ],
+       [
+        false,
+        2
+       ]
+      ],
+      "threshold": 40
+     },
+     {
+      "k": 2,
+      "ops": [
+       [
+        4,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        0,
+        1,
+        1,
+        0
+       ]
+      ],
+      "points": [
+       [
+        false,
+        0
+       ],
+       [
+        false,
+        -1
+       ],
+       [
+        false,
+        1
+       ]
+      ],
+      "threshold": 14
+     }
+    ],
+    "exact_widths": true,
+    "mode": "PhaseProduct",
+    "overflow": "grow",
+    "scratch_negation": false,
+    "tree": [
+     2,
+     0,
+     5,
+     1,
+     2,
+     1,
+     3,
+     1,
+     0,
+     1,
+     1,
+     0,
+     2,
+     0,
+     5,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "name": "ForShor-Rust Compose submission",
+  "use": {
+   "default": "tree"
+  }
+ },
+ "qualtranCheck": {
+  "agree": true,
+  "checked": true,
+  "circuitIr": {
+   "circuit_ir_sha256": "db371e62f2fe937e6350fb2be181dd977aaf83342728d540fa748f27385026ee",
+   "engine_id": "forshor_rust_compose",
+   "live_qubits": 6100,
+   "ops": [
+    {
+     "ctrl0_reg": 0,
+     "ctrl1_reg": 1,
+     "label": "compose_modmul_phase_product",
+     "live_ancilla_peak": 2004,
+     "op_code": 11,
+     "op_kind": "ordered_two_ctrl_mod_step",
+     "ordered_ctrl_sense": 1,
+     "repeat_count": 1,
+     "rotations_each": 16692645106,
+     "target_reg": 2,
+     "toffoli_and_each": 150759834907,
+     "under_coherent_control": false,
+     "width_bits": 2048
+    },
+    {
+     "ctrl0_reg": 0,
+     "ctrl1_reg": 0,
+     "label": "compose_semiclassical_iqft",
+     "live_ancilla_peak": 0,
+     "op_code": 8,
+     "op_kind": "semiclassical_qft",
+     "ordered_ctrl_sense": 0,
+     "repeat_count": 1,
+     "rotations_each": 0,
+     "target_reg": 3,
+     "toffoli_and_each": 0,
+     "under_coherent_control": false,
+     "width_bits": 2048
+    }
+   ],
+   "peak_ancilla_qubits": 2004,
+   "persistent_qubits": 4096,
+   "schema_version": "forshor.circuit_ir/v1",
+   "t_per_rot": 129,
+   "toffoli_to_t": 4,
+   "total_rotations": 16692645106,
+   "total_t_per_shot": 2756390558302,
+   "total_toffoli_and": 150759834907
+  },
+  "circuitIrSha256": "db371e62f2fe937e6350fb2be181dd977aaf83342728d540fa748f27385026ee",
+  "deltaQ": 0,
+  "deltaRot": 0,
+  "deltaT": 0,
+  "deltaToffoliAnd": 0,
+  "verifierBackend": "structural-cost-verifier"
+ },
+ "route": "rust_v2",
+ "schema": "forshor.rust-policy-verification/v1",
+ "seal": {
+  "method": "sha256-content",
+  "payloadSha256": "3d1d02357af7b9c707b746a479b07ceb13f0a8f0f1165598bb733faec290e74a",
+  "sha256": "3d1d02357af7b9c707b746a479b07ceb13f0a8f0f1165598bb733faec290e74a"
+ },
+ "sourceFormat": "policy.json",
+ "sourcePath": "Submission/policy.json",
+ "sourceSha256": "816929e950eeb0ca7ab148d59cde4a709c8326863db9d6e730c0cd968f716fc6",
+ "ciVerification": {
+  "schema": "forshor-verification/v1",
+  "key": "4552565ed168c6d3a5589e74ca7c6cefe3d27d70fe14accaa9281ca1111e5445",
+  "headSha": "b1f30a8acaac066f839dc156b33ed9dc3a3fa4b4",
+  "fingerprint": "d30e614131d55ef89175a062ed91663ba40f85016a919dbab20b1361be9389a3",
+  "runId": "51480672364",
+  "runAttempt": 1,
+  "pullRequest": 435
+ }
+}
