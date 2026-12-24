@@ -1,0 +1,1156 @@
+{
+ "bills": {
+  "ptp/1e-2": {
+   "Q": 6362,
+   "T": 97740583.0,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "ptp",
+   "cost_basis": "FIT",
+   "state": "native_synthesis"
+  },
+  "ptp/1e-4": {
+   "Q": 6369,
+   "T": 98894908.0,
+   "T_den": "1",
+   "T_num": "98894908",
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "ptp",
+   "cost_basis": "FIT",
+   "state": "native_synthesis"
+  },
+  "ptp/1e-6": {
+   "Q": 6375,
+   "T": 99884754.0,
+   "T_den": "1",
+   "T_num": "99884754",
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "ptp",
+   "cost_basis": "FIT",
+   "state": "native_synthesis"
+  },
+  "ptp/3e-4": {
+   "Q": 6367,
+   "T": 98565159.0,
+   "T_den": "1",
+   "T_num": "98565159",
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "ptp",
+   "cost_basis": "FIT",
+   "state": "native_synthesis"
+  }
+ },
+ "board": "ptp",
+ "boards": [
+  "ptp"
+ ],
+ "canonicalSubmission": {
+  "board": "ptp",
+  "request": {
+   "bands": [
+    {
+     "inv_cert": {
+      "inv_t_flat": [
+       362880,
+       0,
+       -1927800,
+       0,
+       2024190,
+       0,
+       -481950,
+       0,
+       22680,
+       0,
+       0,
+       -86016,
+       -86016,
+       370944,
+       370944,
+       -108864,
+       -108864,
+       5376,
+       5376,
+       0,
+       0,
+       86016,
+       -86016,
+       -370944,
+       370944,
+       108864,
+       -108864,
+       -5376,
+       5376,
+       0,
+       0,
+       5806080,
+       0,
+       -30844800,
+       0,
+       32387040,
+       0,
+       -7711200,
+       0,
+       362880,
+       0,
+       1024,
+       2048,
+       -1344,
+       -2688,
+       336,
+       672,
+       -16,
+       -32,
+       0,
+       0,
+       1024,
+       -2048,
+       -1344,
+       2688,
+       336,
+       -672,
+       -16,
+       32,
+       0,
+       0,
+       2688,
+       1344,
+       -13608,
+       -6804,
+       11592,
+       5796,
+       -672,
+       -336,
+       0,
+       0,
+       -2688,
+       1344,
+       13608,
+       -6804,
+       -11592,
+       5796,
+       672,
+       -336,
+       0,
+       0,
+       16,
+       -4,
+       -84,
+       21,
+       84,
+       -21,
+       -16,
+       4,
+       0,
+       0,
+       -16,
+       -4,
+       84,
+       21,
+       -84,
+       -21,
+       16,
+       4,
+       0
+      ],
+      "scale_d": 362880
+     },
+     "k": 4,
+     "ops": [
+      [
+       3,
+       2,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       1,
+       3,
+       0,
+       0
+      ],
+      [
+       3,
+       1,
+       2,
+       0,
+       0
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       0
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       0
+      ],
+      [
+       3,
+       2,
+       3,
+       1,
+       2
+      ],
+      [
+       3,
+       2,
+       3,
+       0,
+       0
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       3,
+       1,
+       2,
+       0,
+       0
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       3,
+       2,
+       3,
+       0,
+       1
+      ],
+      [
+       3,
+       2,
+       3,
+       0,
+       0
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       3,
+       2,
+       1,
+       1,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       2,
+       2
+      ],
+      [
+       3,
+       1,
+       2,
+       0,
+       2
+      ],
+      [
+       3,
+       1,
+       2,
+       0,
+       1
+      ],
+      [
+       0,
+       2,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       1,
+       4
+      ],
+      [
+       3,
+       2,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       1,
+       3,
+       0,
+       4
+      ],
+      [
+       3,
+       1,
+       3,
+       1,
+       0
+      ],
+      [
+       1,
+       1,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       4
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       3,
+       2,
+       1,
+       1,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       1
+      ],
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       3,
+       1,
+       2,
+       1,
+       2
+      ],
+      [
+       3,
+       1,
+       2,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       2,
+       3,
+       0,
+       3
+      ],
+      [
+       3,
+       2,
+       3,
+       0,
+       2
+      ],
+      [
+       0,
+       2,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       1,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       1,
+       3,
+       0,
+       5
+      ],
+      [
+       3,
+       1,
+       3,
+       0,
+       4
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1,
+       2,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       3
+      ],
+      [
+       3,
+       2,
+       1,
+       1,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       1,
+       0
+      ],
+      [
+       1,
+       2,
+       4
+      ],
+      [
+       3,
+       1,
+       3,
+       1,
+       4
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       false,
+       1
+      ],
+      [
+       false,
+       -1
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ],
+      [
+       true,
+       -2
+      ],
+      [
+       false,
+       2
+      ],
+      [
+       false,
+       -2
+      ],
+      [
+       false,
+       -4
+      ],
+      [
+       false,
+       4
+      ]
+     ],
+     "threshold": 520
+    }
+   ],
+   "exact_widths": true,
+   "mode": "PhaseTripleProduct",
+   "overflow": "grow",
+   "scratch_negation": false,
+   "sliced_add": true
+  },
+  "schema": "forshor-rust.submission/v1",
+  "submitted": {
+   "submitted_phase_leaf": {
+    "form": "uniform",
+    "schema": "forshor.phase-leaf/v1"
+   }
+  }
+ },
+ "canonicalSubmissionSha256": "b3c1556fa7d4d09c4205c8aafbf6ebb4db335ec87ed1adf84b7437571a902e35",
+ "createdAt": "2026-12-24T01:14:53Z",
+ "digest": "4c4fca51df8acc6dfe0fdcd4d69cf9303a1b90376c7503ff2bfdcb857a6434d7",
+ "forshorRust": {
+  "assuranceGrade": "S5",
+  "binarySha256": "803f318a03a8d175281583a4bf3335907d91ad9d41ff614f9b1b35688529966b",
+  "c_post": "UNPRICED",
+  "commit": "12a507a103063997f080e00c4a586956327f2e08",
+  "costBasis": "FIT",
+  "edition": "e32af4eb4d66c5dc9081cac87b869becfed6818fb9fca5022f75a55a95dcca8c",
+  "inputSha256": "5aebf2b2cf918cf31bad8d867fbaa063421ab4f3ae25be973387b049a6941538",
+  "repo": "https://github.com/zapatacomputing/ForShor-Rust",
+  "s5Modules": [
+   "OrderFindingS5",
+   "GadgetDagCore",
+   "F2PhaseVerus",
+   "RnsArithS5Core",
+   "SFCheck_1cfce483",
+   "SFCheck_7af78413"
+  ],
+  "version": "1.0.1"
+ },
+ "login": "courtneyjzapata",
+ "mode": "PhaseTripleProduct",
+ "policy": {
+  "bands": [
+   {
+    "k": 4,
+    "mode": "PhaseTripleProduct",
+    "operations": [
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      1,
+      2,
+      1,
+      0
+     ],
+     [
+      "negate",
+      2
+     ],
+     [
+      "shiftL",
+      2,
+      1
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      0
+     ],
+     [
+      "negate",
+      2
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "phaseProduct",
+      3
+     ],
+     [
+      "negate",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      3,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      3,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      "shiftL",
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      2,
+      1,
+      0
+     ],
+     [
+      "shiftL",
+      2,
+      1
+     ],
+     [
+      "addScaled",
+      2,
+      3,
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      2,
+      3,
+      1,
+      0
+     ],
+     [
+      "shiftL",
+      2,
+      1
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      -1,
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "negate",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      0
+     ],
+     [
+      "shiftR",
+      2,
+      2
+     ],
+     [
+      "addScaled",
+      1,
+      2,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      1,
+      2,
+      1,
+      1
+     ],
+     [
+      "shiftL",
+      2,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      4
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      -1,
+      0
+     ],
+     [
+      "shiftR",
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      "shiftL",
+      2,
+      1
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      -1,
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "shiftL",
+      2,
+      1
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      1
+     ],
+     [
+      "shiftR",
+      2,
+      3
+     ],
+     [
+      "shiftL",
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      2,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      1,
+      2,
+      1,
+      0
+     ],
+     [
+      "shiftL",
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      3,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      2,
+      3,
+      1,
+      2
+     ],
+     [
+      "shiftL",
+      2,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      5
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      1,
+      4
+     ],
+     [
+      "negate",
+      1
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "negate",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      2,
+      1,
+      0
+     ],
+     [
+      "shiftR",
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      0
+     ],
+     [
+      "shiftR",
+      2,
+      4
+     ],
+     [
+      "addScaled",
+      1,
+      3,
+      -1,
+      4
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "1",
+     "-1",
+     "inf",
+     "1/2",
+     "-1/2",
+     "2",
+     "-2",
+     "-4",
+     "4"
+    ],
+    "threshold": 520
+   }
+  ],
+  "mode": "PhaseTripleProduct",
+  "name": "ForShor-Rust PhaseTripleProduct submission"
+ },
+ "qualtranCheck": {
+  "agree": true,
+  "checked": true,
+  "circuitIr": {
+   "circuit_ir_sha256": "6437a7de88728a4cc5952fe3cc4598777ae206d370b0f46b5ee96e8123357783",
+   "engine_id": "forshor_rust_ptp",
+   "live_qubits": 6362,
+   "ops": [
+    {
+     "ctrl0_reg": 0,
+     "ctrl1_reg": 1,
+     "label": "ptp_ordered_two_ctrl_core",
+     "live_ancilla_peak": 2266,
+     "op_code": 11,
+     "op_kind": "ordered_two_ctrl_mod_step",
+     "ordered_ctrl_sense": 1,
+     "repeat_count": 1,
+     "rotations_each": 0,
+     "target_reg": 2,
+     "toffoli_and_each": 0,
+     "under_coherent_control": false,
+     "width_bits": 2048
+    }
+   ],
+   "peak_ancilla_qubits": 2266,
+   "persistent_qubits": 4096,
+   "schema_version": "forshor.circuit_ir/v1",
+   "t_per_rot": 0,
+   "toffoli_to_t": 4,
+   "total_rotations": 0,
+   "total_t_per_shot": 0,
+   "total_toffoli_and": 0
+  },
+  "circuitIrSha256": "6437a7de88728a4cc5952fe3cc4598777ae206d370b0f46b5ee96e8123357783",
+  "deltaQ": 0,
+  "deltaRot": 0,
+  "deltaT": 0,
+  "deltaToffoliAnd": 0,
+  "verifierBackend": "structural-cost-verifier"
+ },
+ "route": "rust_v2",
+ "schema": "forshor.rust-policy-verification/v1",
+ "seal": {
+  "method": "sha256-content",
+  "payloadSha256": "e50f78ef19f9cf713e68c5447528c70a6c88b35d5f133b1b8b18232512b8a2cf",
+  "sha256": "e50f78ef19f9cf713e68c5447528c70a6c88b35d5f133b1b8b18232512b8a2cf"
+ },
+ "sourceFormat": "policy.json",
+ "sourcePath": "Submission/policy.json",
+ "sourceSha256": "d65be59229d15f4155fb447bcb49bf5a17d27db66056405f8fad0c24a4f609b2",
+ "ciVerification": {
+  "schema": "forshor-verification/v1",
+  "key": "77a7f8e3a8a0bf7f3487d714722902ee8c1027c5887acd8dc4971fd11d7761e7",
+  "headSha": "177642bd84e54c6fae789510c17f080f9777c69a",
+  "fingerprint": "d30e614131d55ef89175a062ed91663ba40f85016a919dbab20b1361be9389a3",
+  "runId": "51480511101",
+  "runAttempt": 1,
+  "pullRequest": 434
+ }
+}

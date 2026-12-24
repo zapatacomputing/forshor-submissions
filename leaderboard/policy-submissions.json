@@ -7031,6 +7031,26 @@
    ]
   },
   {
+   "policy_id": "177642bd84e54c6fae789510c17f080f9777c69a",
+   "digest": "4c4fca51df8acc6dfe0fdcd4d69cf9303a1b90376c7503ff2bfdcb857a6434d7",
+   "mode": "PhaseTripleProduct",
+   "board": "ptp",
+   "sha256": "d65be59229d15f4155fb447bcb49bf5a17d27db66056405f8fad0c24a4f609b2",
+   "path": "results/policy-submissions/177642bd84e54c6fae789510c17f080f9777c69a",
+   "sourceFormat": "policy.json",
+   "forshorRustVersion": "1.0.1",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 434,
+    "github_login": "courtneyjzapata",
+    "run_id": "51480511101",
+    "created_at": "2026-12-24T01:14:53Z"
+   },
+   "boards": [
+    "ptp"
+   ]
+  },
+  {
    "policy_id": "b1f30a8acaac066f839dc156b33ed9dc3a3fa4b4",
    "digest": "b40fb657364087505aa4d76a8f28ef126a980080b1cf8838288bf7c19a0f6542",
    "mode": "Compose",
