@@ -1,0 +1,656 @@
+{
+ "bills": {
+  "pp/1e-2": {
+   "Q": 4213,
+   "T": 28107206.05210931,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "pp",
+   "cost_basis": "FIT",
+   "state": "native_product"
+  },
+  "pp/1e-4": {
+   "Q": 4213,
+   "T": 29865440.472677816,
+   "T_den": "28147497671065600",
+   "T_num": "840637416150047164384437",
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "pp",
+   "cost_basis": "FIT",
+   "state": "native_product"
+  },
+  "pp/1e-6": {
+   "Q": 4213,
+   "T": 31623674.893246323,
+   "T_den": "28147497671065600",
+   "T_num": "890127315408186566592657",
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "pp",
+   "cost_basis": "FIT",
+   "state": "native_product"
+  },
+  "pp/3e-4": {
+   "Q": 4213,
+   "T": 29445994.966261346,
+   "T_den": "14073748835532800",
+   "T_num": "414415537367525284183311",
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "pp",
+   "cost_basis": "FIT",
+   "state": "native_product"
+  }
+ },
+ "board": "pp",
+ "boards": [
+  "pp"
+ ],
+ "canonicalSubmission": {
+  "board": "pp",
+  "request": {
+   "bands": [
+    {
+     "inv_cert": {
+      "inv_t_flat": [
+       24,
+       0,
+       -30,
+       0,
+       6,
+       0,
+       -16,
+       16,
+       4,
+       -4,
+       0,
+       16,
+       16,
+       -4,
+       -4,
+       0,
+       2,
+       -1,
+       -2,
+       1,
+       0,
+       -2,
+       -1,
+       2,
+       1
+      ],
+      "scale_d": 24
+     },
+     "k": 3,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ],
+      [
+       3,
+       0,
+       2,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       2,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       1
+      ],
+      [
+       3,
+       0,
+       2,
+       0,
+       2
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       2,
+       1,
+       2
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       1
+      ],
+      [
+       3,
+       0,
+       2,
+       0,
+       2
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       2,
+       1,
+       2
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       1
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       false,
+       -1
+      ],
+      [
+       false,
+       1
+      ],
+      [
+       false,
+       -2
+      ],
+      [
+       false,
+       2
+      ]
+     ],
+     "threshold": 40
+    },
+    {
+     "inv_cert": {
+      "inv_t_flat": [
+       2,
+       0,
+       -2,
+       0,
+       -1,
+       1,
+       0,
+       1,
+       1
+      ],
+      "scale_d": 2
+     },
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       false,
+       -1
+      ],
+      [
+       false,
+       1
+      ]
+     ],
+     "threshold": 14
+    }
+   ],
+   "exact_widths": true,
+   "mode": "PhaseProduct",
+   "overflow": "grow",
+   "pp_modmul_score": true,
+   "scratch_negation": false,
+   "sliced_add": true,
+   "tree": [
+    2,
+    0,
+    5,
+    1,
+    2,
+    1,
+    3,
+    1,
+    0,
+    1,
+    1,
+    0,
+    2,
+    0,
+    5,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "schema": "forshor-rust.submission/v1",
+  "submitted": {}
+ },
+ "canonicalSubmissionSha256": "d8ec56b77eba9c1f52cea53c2c2d3731e86a85921d73a2f721d057d55bda723a",
+ "createdAt": "2026-12-24T01:10:08Z",
+ "digest": "1ca0b293e89dbec818466af35e9187c49eeee25878479dc537225039e1d9d11b",
+ "forshorRust": {
+  "assuranceGrade": "S5",
+  "binarySha256": "803f318a03a8d175281583a4bf3335907d91ad9d41ff614f9b1b35688529966b",
+  "c_post": "UNPRICED",
+  "commit": "12a507a103063997f080e00c4a586956327f2e08",
+  "costBasis": "FIT",
+  "edition": "e32af4eb4d66c5dc9081cac87b869becfed6818fb9fca5022f75a55a95dcca8c",
+  "inputSha256": "5d9bd133687659d7a2c7e7469eacec7bcdcc8a392dc0c8ce13f6489dbacb7f17",
+  "repo": "https://github.com/zapatacomputing/ForShor-Rust",
+  "s5Modules": [
+   "OrderFindingS5",
+   "GadgetDagCore",
+   "F2PhaseVerus",
+   "RnsArithS5Core",
+   "SFCheck_1cfce483",
+   "SFCheck_7af78413"
+  ],
+  "version": "1.0.1"
+ },
+ "login": "courtneyjzapata",
+ "mode": "PhaseProduct",
+ "policy": {
+  "bands": [
+   {
+    "k": 3,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      1
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "-1",
+     "1",
+     "-2",
+     "2"
+    ],
+    "threshold": 40
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "negate",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "negate",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "-1",
+     "1"
+    ],
+    "threshold": 14
+   }
+  ],
+  "mode": "PhaseProduct",
+  "name": "ForShor-Rust PhaseProduct submission"
+ },
+ "qualtranCheck": {
+  "agree": true,
+  "checked": true,
+  "circuitIr": {
+   "circuit_ir_sha256": "9f87485167309a72d3e1690151e6d34ee9fdae0b0a69ee1a9dd6f4e972ef1aa8",
+   "engine_id": "forshor_rust_pp",
+   "live_qubits": 4213,
+   "ops": [
+    {
+     "ctrl0_reg": 0,
+     "ctrl1_reg": 0,
+     "label": "pp_phase_product_core",
+     "live_ancilla_peak": 117,
+     "op_code": 2,
+     "op_kind": "windowed_lookup_add",
+     "ordered_ctrl_sense": 0,
+     "repeat_count": 1,
+     "rotations_each": 86062,
+     "target_reg": 1,
+     "toffoli_and_each": 5418010,
+     "under_coherent_control": false,
+     "width_bits": 2048
+    }
+   ],
+   "peak_ancilla_qubits": 117,
+   "persistent_qubits": 4096,
+   "schema_version": "forshor.circuit_ir/v1",
+   "t_per_rot": 75,
+   "toffoli_to_t": 4,
+   "total_rotations": 86062,
+   "total_t_per_shot": 28126690,
+   "total_toffoli_and": 5418010
+  },
+  "circuitIrSha256": "9f87485167309a72d3e1690151e6d34ee9fdae0b0a69ee1a9dd6f4e972ef1aa8",
+  "deltaQ": 0,
+  "deltaRot": 0,
+  "deltaT": 0,
+  "deltaToffoliAnd": 0,
+  "verifierBackend": "structural-cost-verifier"
+ },
+ "route": "rust_v2",
+ "schema": "forshor.rust-policy-verification/v1",
+ "seal": {
+  "method": "sha256-content",
+  "payloadSha256": "b435b89491b7918f6b2622272c68029dc4e9bf93aabed5cdb1997025982a7fc8",
+  "sha256": "b435b89491b7918f6b2622272c68029dc4e9bf93aabed5cdb1997025982a7fc8"
+ },
+ "sourceFormat": "policy.json",
+ "sourcePath": "Submission/policy.json",
+ "sourceSha256": "ac31a68fcab45288b77642bb4e13279f43a6272526abce1c48522ca43e1ffe4e",
+ "ciVerification": {
+  "schema": "forshor-verification/v1",
+  "key": "3f902be4a4f6b31d3904216be4609000a375f6a19b923ca72cae85f0cb5cda6c",
+  "headSha": "b4e01b635c0e8807400556cb0a44662a196a5d50",
+  "fingerprint": "d30e614131d55ef89175a062ed91663ba40f85016a919dbab20b1361be9389a3",
+  "runId": "51479738552",
+  "runAttempt": 1,
+  "pullRequest": 433
+ }
+}
