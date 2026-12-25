@@ -4154,6 +4154,60 @@ def _bill_t_value(bill: dict[str, Any]) -> Optional[float]:
     return None
 
 
+def _leaf_bill_attribution(bill: dict[str, Any]) -> dict[str, Any]:
+    """A leaf_overlay bill's attribution as one record: `rotations`, `base_T`, `per_rotation_epsilon`, `rate` and `sites`.
+
+    A plain run's bill carries a record already. An HRS-hybrid run's bill (`allocation.accounting = hybrid_partition`)
+    carries one row per slot instead (calls, per_call_base, per_call_rotations, rotations, rate, owner); the bill's own
+    `rotations` and `base_T` are those rows summed, and its T is base_T + rotations * rate + prep_T. The record built here
+    is that sum, held to the bill's totals, with one site per slot that keeps rotations: an `owner: leaf` slot is a leaf
+    site (`source: leaf`, as a plain run's bill marks them); the run's gradient and semiclassical feedback are not.
+    """
+    raw = bill.get("attribution")
+    if raw is None:
+        return {}
+    if isinstance(raw, dict):
+        return raw
+    if not isinstance(raw, list) or not all(isinstance(r, dict) for r in raw):
+        raise RuntimeError(f"leaf_overlay bill attribution is neither a record nor per-slot rows: {type(raw).__name__}")
+    rots_total = 0
+    base_total = 0
+    sites: dict[str, dict[str, Any]] = {}
+    for row in raw:
+        calls = int(row.get("calls", 0))
+        row_rots = int(row.get("rotations", 0))
+        if "per_call_rotations" in row and calls * int(row["per_call_rotations"]) != row_rots:
+            raise RuntimeError(f"leaf_overlay bill slot {row.get('slot')!r}: {calls} calls x "
+                               f"{row['per_call_rotations']} rotations is not its {row_rots} rotations")
+        rots_total += row_rots
+        base_total += calls * int(row.get("per_call_base", 0))
+        if row_rots <= 0:
+            continue
+        slot = str(row.get("slot") or row.get("role") or "")
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,39}", slot):
+            raise RuntimeError(f"leaf_overlay bill slot name {slot!r} is not a site name")
+        rate = float(row["rate"]) if row.get("rate") is not None else float(bill.get("rate") or 0.0)
+        source = "leaf" if row.get("owner") == "leaf" else str(row.get("owner") or row.get("role") or "rest")
+        site = sites.get(slot)
+        if site is None:
+            sites[slot] = {"rotations": row_rots, "rate": rate, "source": source}
+        elif site["rate"] == rate and site["source"] == source:
+            site["rotations"] += row_rots
+        else:
+            raise RuntimeError(f"leaf_overlay bill slot {slot!r} appears twice at different rates or owners")
+    if bill.get("rotations") is not None and int(bill["rotations"]) != rots_total:
+        raise RuntimeError(f"leaf_overlay bill rotations {bill['rotations']} are not its slots' {rots_total}")
+    if bill.get("base_T") is not None and int(bill["base_T"]) != base_total:
+        raise RuntimeError(f"leaf_overlay bill base_T {bill['base_T']} is not its slots' {base_total}")
+    out: dict[str, Any] = {"rotations": rots_total, "base_T": base_total, "sites": sites}
+    eps = bill.get("eps") if bill.get("eps") is not None else bill.get("RS_model_epsilon")
+    if eps is not None:
+        out["per_rotation_epsilon"] = float(eps)
+    if bill.get("rate") is not None:
+        out["rate"] = float(bill["rate"])
+    return out
+
+
 def _build_leaf_block(
     leaf_decl: dict[str, Any],
     board: str,
@@ -4479,7 +4533,7 @@ def _build_leaf_block(
 
     if form == "rotations":
         method = leaf_decl["method"]
-        attr = leaf_bill.get("attribution") or {}
+        attr = _leaf_bill_attribution(leaf_bill)
         if shave_ctx is not None:
             # Ancilla-free shave rotation leaf.
             af_eps = float(shave_ctx["eps"])
@@ -4622,7 +4676,7 @@ def _build_leaf_block(
             "qubits": qubits,
         }
         if board == "full":
-            block["sites"] = {"leaf": {"rotations": int((leaf_bill.get("attribution") or {}).get("rotations", 0))}}
+            block["sites"] = {"leaf": {"rotations": int(_leaf_bill_attribution(leaf_bill).get("rotations", 0))}}
         return block
 
     raise ValueError(f"unsupported leaf form for site v2 export: {form!r}")
@@ -8642,7 +8696,7 @@ def export_publish_request(
                     l_env, l_res = call_cli(binary, leaf_req, catalog_path)
                     sidecar_entries.append(_sidecar_entry(b, delta, "leaf_overlay", l_env, l_res))
                     if is_shave and lf_decl["form"] == "signed_product":
-                        shave_signed_shapes = (l_res["bill"].get("attribution") or {}).get("shapes") or {}
+                        shave_signed_shapes = _leaf_bill_attribution(l_res["bill"]).get("shapes") or {}
                         w_max = max(int(k) for k in shave_signed_shapes)
                         row_q = 2 * 2048 + (2 * w_max + 1)
                     elif is_shave and lf_decl["form"] == "rotations":
