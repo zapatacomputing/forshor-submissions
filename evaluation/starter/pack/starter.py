@@ -544,6 +544,22 @@ def _delta_to_fraction(val: str) -> Fraction:
     raise StarterError(f"unsupported delta {val!r}")
 
 
+def _check_declared_delta(value: Any, where: str) -> str:
+    """A submission's declared `delta`: one of the boards' presets (the hosted intake's rule: the boards show exactly these). An
+    exact spelling of a preset's value is that preset; any other value is refused (`--delta` still prices any value locally)."""
+    value = _check_delta_str(value, where)
+    if value in DELTA_PRESETS:
+        return value
+    exact = _delta_to_fraction(value)
+    for preset in DELTA_PRESETS:
+        if _delta_to_fraction(preset) == exact:
+            return preset
+    raise StarterError(
+        f"delta_not_preset: {where} {value!r} is not one of the boards' error budgets; declare one of "
+        f"{', '.join(DELTA_PRESETS)} (or omit it for 1e-2). Every design is priced and published at those presets only"
+    )
+
+
 def _delta_to_pool_ppb(delta: str) -> int:
     ppb = int(_delta_to_fraction(delta) * Fraction(_BILLION, 2))
     if not (1 <= ppb < _BILLION):
@@ -1444,7 +1460,7 @@ def _validate_compose_submission(doc: Dict[str, Any], *, allow_experiment: bool)
     if "legacyCompat" in doc:
         out["legacyCompat"] = dict(_check_keys(doc["legacyCompat"], ALLOWED_LEGACY_COMPAT_KEYS, "legacyCompat"))
     if "delta" in doc:
-        out["delta"] = _check_delta_str(doc["delta"], "delta")
+        out["delta"] = _check_declared_delta(doc["delta"], "delta")
     if "experiment" in doc:
         if type(doc["experiment"]) is not bool or not doc["experiment"]:
             raise StarterError("experiment: may only be set to true")
@@ -1717,7 +1733,7 @@ def validate_native_submission(doc: Any, *, allow_high_k: bool = True, allow_exp
         out["legacyCompat"] = dict(lc)
 
     if "delta" in doc:
-        out["delta"] = _check_delta_str(doc["delta"], "delta")
+        out["delta"] = _check_declared_delta(doc["delta"], "delta")
 
     if "experiment" in doc:
         if type(doc["experiment"]) is not bool or not doc["experiment"]:

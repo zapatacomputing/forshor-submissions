@@ -418,6 +418,25 @@ def _check_delta_str(val: Any, field: str) -> str:
     )
 
 
+DELTA_NOT_PRESET_CODE = "delta_not_preset"
+
+
+def _check_declared_delta(val: Any, field: str) -> str:
+    """A submission's declared `delta`: one of the boards' presets (the boards show exactly these). An exact spelling of a
+    preset's value ("1/100", "10e-3") is that preset; any other value is refused, never accepted and silently ignored."""
+    val = _check_delta_str(val, field)
+    if val in DELTA_PRESETS:
+        return val
+    exact = _delta_to_fraction(val)
+    for preset in DELTA_PRESETS:
+        if _delta_to_fraction(preset) == exact:
+            return preset
+    raise StrictSubmissionError(
+        f"{DELTA_NOT_PRESET_CODE}: {field} {val!r} is not one of the boards' error budgets; declare one of "
+        f"{', '.join(DELTA_PRESETS)} (or omit it for 1e-2). Every design is priced and published at those presets only"
+    )
+
+
 def _require_strict_int(val: Any, field: str) -> int:
     if type(val) is not int:
         raise StrictSubmissionError(f"{field} must be an integer (got {type(val).__name__}: {val!r})")
@@ -1705,7 +1724,7 @@ def _validate_compose_submission(doc: Dict[str, Any], *, allow_experiment: bool)
             raise StrictSubmissionError("title must be a non-empty string of at most 120 characters")
         out["title"] = doc["title"]
     if "delta" in doc:
-        out["delta"] = _check_delta_str(doc["delta"], "delta")
+        out["delta"] = _check_declared_delta(doc["delta"], "delta")
     if "legacyCompat" in doc:
         lc = doc["legacyCompat"]
         if not isinstance(lc, dict) or set(lc.keys()) - ALLOWED_LEGACY_COMPAT_KEYS:
@@ -1981,7 +2000,7 @@ def validate_submission_doc(doc: Any, *, allow_experiment: bool = True) -> Dict[
             raise StrictSubmissionError("title must be a non-empty string of at most 120 characters")
 
     if "delta" in doc:
-        norm_delta: Optional[str] = _check_delta_str(doc["delta"], "delta")
+        norm_delta: Optional[str] = _check_declared_delta(doc["delta"], "delta")
     else:
         norm_delta = None
 
