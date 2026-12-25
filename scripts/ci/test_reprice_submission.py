@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -67,8 +68,8 @@ class Archive(unittest.TestCase):
         self.assertEqual((record["pull"], record["login"], record["runId"], record["createdAt"]), (PULL, "someone", RUN, "2026-12-24T01:40:41Z"))
         self.assertIsNone(record["summaryFile"])
 
-    def test_an_archive_that_does_not_match_its_index_or_is_not_a_rust_entry_is_refused(self):
-        for kwargs, why in (({"source": "changed"}, "source does not match"), ({"rust": False}, "ForShor-Rust"), ({"entries": 2}, "2 entries")):
+    def test_an_archive_that_does_not_match_its_index_is_refused(self):
+        for kwargs, why in (({"source": "changed"}, "source does not match"), ({"entries": 2}, "2 entries")):
             with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(rp.RepriceRefused, why):
                 rp.archived(archive(Path(tmp), **kwargs), HEAD)
         with tempfile.TemporaryDirectory() as tmp:
@@ -76,6 +77,64 @@ class Archive(unittest.TestCase):
             (root / "results/policy-submissions" / HEAD / "summary.tex").write_bytes(b"other")
             with self.assertRaisesRegex(rp.RepriceRefused, "summary does not match"):
                 rp.archived(root, HEAD)
+
+
+def legacy_archive(root: Path, source="namespace Policy\n"):
+    """An entry archived from Policy.lean before the ForShor-Rust epoch: no sourceFormat, no forshorRustVersion, a Lean record."""
+    from archive_policy import DIR, INDEX_PATH
+    folder = root / DIR / HEAD
+    folder.mkdir(parents=True)
+    (folder / "Policy.lean").write_text(source, encoding="utf-8")
+    (folder / "policy.json").write_text("{}")
+    (folder / "verification.json").write_text(json.dumps({"schema": "forshor.policy-verification/v1", "createdAt": "2026-12-23T17:56:00Z"}))
+    entry = {"policy_id": HEAD, "sha256": hashlib.sha256(source.encode()).hexdigest(), "board": "ptp",
+             "source": {"pr_number": PULL, "github_login": "someone", "run_id": RUN, "created_at": "2026-12-23T17:56:00Z"}}
+    (root / INDEX_PATH).parent.mkdir(parents=True, exist_ok=True)
+    (root / INDEX_PATH).write_text(json.dumps({"policies": [entry]}))
+    return root
+
+
+class Legacy(unittest.TestCase):
+    def test_an_entry_archived_before_the_rust_epoch_is_read_as_its_policy_lean(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            record = rp.archived(legacy_archive(Path(tmp)), HEAD)
+        self.assertEqual((record["format"], record["sourceFile"].name, record["native"]), ("Policy.lean", "Policy.lean", False))
+
+    def test_a_legacy_entry_is_verified_through_the_legacy_bridge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            record = rp.archived(legacy_archive(work / "a"), HEAD)
+
+            def verify(cmd, **_):
+                self.assertIn("--legacy-compat", cmd)
+                self.assertTrue(cmd[cmd.index("--policy") + 1].endswith("Policy.lean"))
+                (work / "verification.json").write_text("{}")
+                (work / "verify-result.json").write_text(json.dumps({"verified": True}))
+            rp.verify_again(record, Path("/bin/forshor"), work, None, run=verify)
+
+    def test_the_submission_time_is_the_ledgers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            legacy = rp.archived(legacy_archive(Path(tmp) / "l"), HEAD)
+            native = rp.archived(archive(Path(tmp) / "n"), HEAD)
+        reported = state(submittedAtOf={HEAD: "2026-12-23T18:03:08Z"})
+        self.assertEqual(rp.submission_time(legacy, reported, HEAD), "2026-12-23T18:03:08Z")
+        self.assertEqual(rp.submission_time(native, reported, HEAD), "2026-12-23T18:03:08Z")
+        self.assertEqual(rp.submission_time(native, state(), HEAD), "2026-12-24T01:40:41Z")
+        with self.assertRaisesRegex(rp.RepriceRefused, "submittedAtOf"):
+            rp.submission_time(legacy, state(), HEAD)
+
+    def test_a_legacy_entry_is_priced_with_the_ledgers_time(self):
+        seen = {}
+
+        def publish_from(**kw):
+            seen.update(kw)
+            kw["send_request"]({"evaluationKey": KEY, "evaluation": {"headSha": HEAD}, "priced": []})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = legacy_archive(Path(tmp) / "a")
+            record = rp.archived(root, HEAD)
+            rp.priced_request(record, state(submittedAtOf={HEAD: "2026-12-23T18:03:08Z"}), KEY, HEAD, Path(tmp) / "v.json",
+                              Path("/bin/forshor"), root, Path(tmp), None, publish_from=publish_from)
+        self.assertEqual(seen["submitted_at"], "2026-12-23T18:03:08Z")
 
 
 class Verify(unittest.TestCase):
@@ -149,6 +208,58 @@ class Run(unittest.TestCase):
         self.assertEqual([c[:2] for c in calls], [("GET", "/v2/release"), ("GET", "/v2/state"), ("POST", "/v2/reprice")])
         self.assertEqual(request, {"schema": "forshor.reprice/v2", "publisherCommit": "c" * 40, "baseGeneration": "7", "submissionId": HEAD,
                                    "reason": "why", "dryRun": True, "publish": {"built": True}})
+
+    def test_an_entry_with_dependents_is_re_priced_with_them_in_one_request(self):
+        dep, dep2 = "d" * 40, "e" * 40
+        live = state(submissionIds=[HEAD, OTHER, dep, dep2])
+        live["completedEvaluations"].update({"1" * 64: {"headSha": dep, "runId": "5"}, "2" * 64: {"headSha": dep2, "runId": "6"}})
+        posts, priced = [], []
+
+        def call(url, token, method, path, body=None):
+            if path == "/v2/release":
+                return 200, {"publisherCommit": "c" * 40}
+            if path == "/v2/state":
+                return 200, live
+            posts.append(body)
+            named = {c["submissionId"] for c in body.get("cascade", [])}
+            if dep not in named:
+                return 400, {"reason": "Published entries depend on this submission", "dependents": [
+                    {"submissionId": dep, "dependsOn": HEAD, "via": "primitiveFrom"}]}
+            if dep2 not in named:   # a dependent of the dependent: named on the next round
+                return 400, {"reason": "Published entries depend on this submission", "dependents": [
+                    {"submissionId": dep2, "dependsOn": dep, "via": "primitiveFrom"}]}
+            return 200, {"repriced": False}
+
+        def price_member(sid, *a):
+            priced.append(sid)
+            return {"for": sid}
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(rp, "price_member", price_member):
+            status, request, _ = rp.run(HEAD, "why", True, url="u", token="t", binary=Path("/bin/forshor"), archive=Path(tmp),
+                                        work=Path(tmp), caller=call)
+        self.assertEqual(status, 200)
+        self.assertEqual(priced, [HEAD, dep, dep2])                                   # each member priced once
+        self.assertEqual(len(posts), 3)
+        self.assertEqual(request["publish"], {"for": HEAD})
+        self.assertEqual(request["cascade"], [{"submissionId": dep, "publish": {"for": dep}}, {"submissionId": dep2, "publish": {"for": dep2}}])
+        self.assertNotIn("cascade", posts[0])                                         # a submission with no dependents is sent as before
+
+    def test_a_dependent_that_cannot_be_priced_stops_the_closure_with_nothing_changed(self):
+        dep = "d" * 40
+
+        def call(url, token, method, path, body=None):
+            return {"/v2/release": (200, {"publisherCommit": "c" * 40}), "/v2/state": (200, state())}.get(
+                path, (400, {"dependents": [{"submissionId": dep, "dependsOn": HEAD, "via": "primitiveFrom"}]}))
+
+        def price_member(sid, *a):
+            if sid == dep:
+                raise rp.RepriceRefused(f"not a currently published submission: {dep}")
+            return {"for": sid}
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(rp, "price_member", price_member):
+            status, _request, result = rp.run(HEAD, "why", False, url="u", token="t", binary=Path("/bin/forshor"), archive=Path(tmp),
+                                              work=Path(tmp), caller=call)
+        self.assertEqual(status, 400)
+        self.assertIn(f"dependent {dep}", result["reason"])
+        self.assertEqual(result["dependents"][0]["submissionId"], dep)
 
     def test_a_failure_before_the_call_sends_nothing_and_is_reported(self):
         calls = []
