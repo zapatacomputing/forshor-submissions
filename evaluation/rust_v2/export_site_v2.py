@@ -4208,6 +4208,17 @@ def _leaf_bill_attribution(bill: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+# Leaf forms whose price already carries the declared synthesis method (see the full-run overlays in `export_publish_request`).
+LEAF_FORMS_CARRYING_SYNTHESIS = frozenset({"rotations", "cma"})
+
+
+def _separate_synthesis_price(submitted: dict[str, Any]) -> bool:
+    """Whether the full run publishes the declared synthesis method as its own price: not when a rotations or CMA leaf
+    already prices that method on the rotations it covers."""
+    leaf = submitted.get("submitted_phase_leaf")
+    return not (isinstance(leaf, dict) and leaf.get("form") in LEAF_FORMS_CARRYING_SYNTHESIS)
+
+
 def _build_leaf_block(
     leaf_decl: dict[str, Any],
     board: str,
@@ -9157,7 +9168,11 @@ def export_publish_request(
                     row_t = float(kick_blk["rankedT"])
                     row_q = int(kick_blk["qubits"])
 
-                if has_synth:
+                # A rotations or CMA leaf prices the declared synthesis method on the rotations it covers itself (its bill is the run's
+                # with that method), so the design's separate synthesis price would state the same rotations twice; the results
+                # contract takes the leaf alone. A signed-product leaf and the ForShor-Rust leaf forms leave the run's rotations as
+                # they are, so the synthesis price stays beside them.
+                if has_synth and _separate_synthesis_price(submitted):
                     syn_sub = (
                         {k: v for k, v in submitted.items() if k != "submitted_phase_leaf"}
                         if has_leaf and submitted["submitted_phase_leaf"].get("form") == "signed_product"
