@@ -15,7 +15,7 @@ import json
 from pathlib import Path
 import re
 import sys
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 sys.dont_write_bytecode = True
 
@@ -279,25 +279,40 @@ def parity_covered_rows(pin: Optional[Dict[str, Any]] = None, *, pin_path: Optio
     return [] if ver is None else _validate_parity_report(p, ver, path.parent)["rows"]
 
 
-def require_parity_covers(pin: Dict[str, Any], state: Dict[str, Any], *, pin_path: Optional[Path] = None) -> None:
-    """Refuse (ValueError) unless every row of the live epoch priced by the epoch's own release is covered by the compatible
-    verifier's parity report. `state` is the publisher's `GET /v2/state`, whose `rustReleaseOf` maps every row id to the
-    `<commit>:<edition>` that priced it. Rows the compatible release priced itself need no parity. Fail-closed: a row the
-    battery has not seen (published after it ran), or a publisher that does not report `rustReleaseOf`, stops the
-    compatible release until the battery is re-run over every row and its report re-pinned."""
+class ParityNotCovered(ValueError):
+    """The compatible release's parity over the live epoch could not be established. A condition of the pipeline (the
+    battery ran before a row existed, or the publisher did not report which release priced each row), never a verdict on
+    the submission being published: it is reported as "could not complete", and nothing is archived (it is raised
+    before the archive write), so the submission stays recoverable once parity is established."""
+
+
+def require_parity_covers(pin: Dict[str, Any], state: Dict[str, Any], *, pin_path: Optional[Path] = None,
+                          witness: Optional[Callable[[str], bool]] = None) -> List[str]:
+    """Raise `ParityNotCovered` unless every row of the live epoch priced by the epoch's own release is covered by the
+    compatible verifier's parity: the pinned report, or else `witness(row_id)`, a verified re-price showing that the
+    compatible release reproduces that row's archived bills exactly (`intake_rust.publish_from` supplies it from the
+    archive). So the covered set grows with the board without a re-pin (which would move the verification fingerprint).
+    `state` is the publisher's `GET /v2/state`, whose `rustReleaseOf` maps every row id to the `<commit>:<edition>` that
+    priced it. Rows a compatible release priced itself need no parity. Fail-closed: a row neither the report nor a
+    witness covers, or a publisher that does not report `rustReleaseOf`, stops the compatible release. Returns the row
+    ids the witness covered."""
     covered = set(parity_covered_rows(pin, pin_path=pin_path))
     rel_of = state.get("rustReleaseOf")
     ids = state.get("submissionIds")
     if not isinstance(rel_of, dict) or not isinstance(ids, list) or set(rel_of) != set(ids):
-        raise ValueError("Rejected: compatible_release_parity: the publisher state does not say which ForShor-Rust release "
-                         "priced each row, so the compatible release's parity cannot be checked")
+        raise ParityNotCovered("compatible_release_parity: the publisher state does not say which ForShor-Rust release "
+                               "priced each row, so the compatible release's parity cannot be checked")
     own = f"{pin['commit']}:{pin['edition']}"
     missing = sorted(str(i) for i in ids if rel_of.get(i) == own and i not in covered)
+    witnessed = [i for i in missing if witness is not None and witness(i)]
+    missing = [i for i in missing if i not in witnessed]
     if missing:
-        raise ValueError(f"Rejected: compatible_release_parity: ForShor-Rust {pin.get('verifier', {}).get('version')} has no "
-                         f"zero-difference parity for {len(missing)} row(s) of epoch {rust_epoch_of(forshor_rust_model(pin))} "
-                         f"priced by its own release (first {missing[0]}); re-run the parity battery over every row and "
-                         "re-pin its report before this release prices a published row")
+        raise ParityNotCovered(
+            f"compatible_release_parity: ForShor-Rust {pin.get('verifier', {}).get('version')} has no zero-difference "
+            f"parity for {len(missing)} row(s) of epoch {rust_epoch_of(forshor_rust_model(pin))} priced by its own release "
+            f"(first {missing[0]}), and re-pricing their archived bills did not reproduce them; re-run the parity battery "
+            "over every row and re-pin its report before this release prices a published row")
+    return witnessed
 
 
 def _validate_verifier(pin: Dict[str, Any], base: Optional[Path] = None) -> Optional[Dict[str, Any]]:
@@ -372,6 +387,21 @@ def accepted_releases(pin: Optional[Dict[str, Any]] = None, *, pin_path: Optiona
         out.append({"commit": str(ver["commit"]), "edition": str(ver["edition"]),
                     "binaries": sorted({str(t["binarySha256"]) for t in ver["targets"].values()})})
     return out
+
+
+def release_of_binary(pin: Dict[str, Any], binary_sha256: Any) -> Optional[Dict[str, Any]]:
+    """The accepted release whose pinned binary (on any target) has this sha, with `own` True for the epoch-defining
+    release and False for its compatible verifier; None for any other binary."""
+    if not isinstance(binary_sha256, str) or not _HEX64_RE.fullmatch(binary_sha256):
+        return None
+    own_bins = {str(t.get("binarySha256")) for t in (pin.get("targets") or {}).values() if isinstance(t, dict)}
+    own_bins.add(_default_binary_sha256_from_pin(pin))
+    if binary_sha256 in own_bins:
+        return {"commit": str(pin["commit"]), "edition": str(pin["edition"]), "version": str(pin["version"]), "own": True}
+    ver = _validate_verifier(pin)
+    if ver is not None and binary_sha256 in {str(t["binarySha256"]) for t in ver["targets"].values()}:
+        return {"commit": str(ver["commit"]), "edition": str(ver["edition"]), "version": str(ver["version"]), "own": False}
+    return None
 
 
 def require_accepted_release(pin: Dict[str, Any], *, commit: Any, edition: Any, binary_sha256: Any) -> Dict[str, Any]:

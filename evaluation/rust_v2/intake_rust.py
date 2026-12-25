@@ -3034,6 +3034,89 @@ def verify_only(
 
 
 # ---------------------------------------------------------------- publish-from
+def reverify_record(v: Dict[str, Any], *, binary: Path, login: str, catalog_path: Optional[Path] = None,
+                    pin_path: Optional[Path] = None, seal_key_file: Optional[Path] = None,
+                    ir_compiler_path: Optional[Path] = None, runner: Optional[export_site_v2.CliRunner] = None) -> Dict[str, Any]:
+    """Verify the exact source a record carries again, with `verify_only` under this checkout's rules and `binary`, and
+    return that new verification (its `ciVerification` and `createdAt` carried over from `v`). `v` needs only the source:
+    `sourceFormat`, `sourceText` (bound by `sourceSha256`) and, if the submission has one, `summarySource`. A refusal
+    under this checkout's rules is raised as `verify_only` raises it: a verdict."""
+    import tempfile
+
+    source = v.get("sourceText")
+    if not isinstance(source, str) or hashlib.sha256(source.encode("utf-8")).hexdigest() != v.get("sourceSha256"):
+        raise ValueError("cannot verify again: the record does not carry its exact source")
+    legacy = v.get("sourceFormat") == "Policy.lean"
+    if not legacy and v.get("sourceFormat") != "policy.json":
+        raise ValueError(f"unsupported sourceFormat {v.get('sourceFormat')!r}")
+    with tempfile.TemporaryDirectory(prefix="rust-reverify-") as tmp:
+        work = Path(tmp)
+        src = work / ("Policy.lean" if legacy else "policy.json")
+        src.write_bytes(source.encode("utf-8"))
+        summary_path = None
+        if isinstance(v.get("summarySource"), str):
+            summary_path = work / "summary.tex"
+            summary_path.write_bytes(v["summarySource"].encode("utf-8"))
+        verify_only(source_path=src, binary=binary, login=login, verification_out=work / "verification.json",
+                    result_out=work / "result.json", legacy_compat=legacy, summary_path=summary_path, catalog_path=catalog_path,
+                    pin_path=pin_path, seal_key_file=seal_key_file, ir_compiler_path=ir_compiler_path, runner=runner,
+                    created_at=v.get("createdAt") if isinstance(v.get("createdAt"), str) else None)
+        fresh = json.loads((work / "verification.json").read_text(encoding="utf-8"))
+    if fresh.get("sourceSha256") != v.get("sourceSha256"):
+        raise ValueError("verifying again changed the source digest")
+    if "ciVerification" in v:
+        fresh["ciVerification"] = v["ciVerification"]
+    return fresh
+
+
+def cold_reprice_mismatch(sub: Dict[str, Any], bills: Dict[str, Any], *, binary: Path, catalog_path: Optional[Path],
+                          call_cli: Any) -> Optional[str]:
+    """Re-price every recorded `board/delta` bill of `sub` with `binary`: None when each comes back identical (Q, T and the
+    exact rational T and disjoint Q where recorded), else the first difference."""
+    if sub["board"] == "compose":
+        is_shave = any(isinstance(m, dict) and m.get("overflow") == "shave" for m in (sub.get("modules") or {}).values())
+    else:
+        is_shave = sub["request"].get("overflow") == "shave"
+    for bd_key, recorded_bill in bills.items():
+        b_name, delta = bd_key.split("/", 1)
+        cli_req = _build_cli_request(sub, b_name, delta, is_shave=is_shave)
+        cold_env, cold_res = call_cli(binary, cli_req, catalog_path)
+        if _is_compose_route(sub, b_name):
+            _, _, cold_res, _ = _fit_derived_pool(sub, delta, cli_req, cold_env, cold_res, binary, catalog_path, call_cli)
+        cold_bill = _extract_bill_metrics(cold_res)
+        for k in ("Q", "T"):
+            if cold_bill.get(k) != recorded_bill.get(k):
+                return f"cold re-verify {k} mismatch on {bd_key}: cold={cold_bill.get(k)} != recorded={recorded_bill.get(k)}"
+        for rat_k in ("T_num", "T_den", "Q_disjoint"):
+            if recorded_bill.get(rat_k) is not None and cold_bill.get(rat_k) != recorded_bill.get(rat_k):
+                return f"cold re-verify {rat_k} mismatch on {bd_key}"
+    return None
+
+
+def archived_bills_reprice(archive: Path, row_id: str, *, binary: Path, catalog_path: Optional[Path], call_cli: Any) -> bool:
+    """Parity witness for one published row (`epoch_rust.require_parity_covers`): True when the row's archived ForShor-Rust
+    verification re-prices identically, bill for bill, with `binary`. False when it does not, or when the archive holds no
+    native ForShor-Rust record for it (nothing to compare)."""
+    if not _HEX40_RE.fullmatch(str(row_id)):
+        return False
+    base = Path(archive) / archive_policy.DIR / row_id
+    try:
+        rec = json.loads((base / "verification.json").read_text(encoding="utf-8"))
+        if not isinstance(rec, dict) or rec.get("schema") != VERIFICATION_SCHEMA or not rec.get("bills"):
+            return False
+        legacy = rec.get("sourceFormat") == "Policy.lean"
+        source = (base / ("Policy.lean" if legacy else "Submission.policy.json")).read_text(encoding="utf-8")
+        if hashlib.sha256(source.encode("utf-8")).hexdigest() != rec.get("sourceSha256"):
+            return False
+        sub = (validate_submission_doc(legacy_lean_bridge.translate_lean_source(source)) if legacy
+               else parse_strict_submission_json(source.encode("utf-8")))
+        if epoch_rust.sha256_canonical(sub) != rec.get("canonicalSubmissionSha256"):
+            return False
+        return cold_reprice_mismatch(sub, rec["bills"], binary=binary, catalog_path=catalog_path, call_cli=call_cli) is None
+    except Exception:  # noqa: BLE001 -- any failure means "not shown identical", which the gate treats as uncovered
+        return False
+
+
 def publish_from(
     *,
     verification_path: Path,
@@ -3059,8 +3142,19 @@ def publish_from(
     local_archive_only: bool = False,
     archive_token: Optional[str] = None,
     submitted_at: Optional[str] = None,
+    reverify: bool = False,
+    parity_archive: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Cold re-verify `forshor.rust-policy-verification/v1`, archive append-only, and publish via `publish_v2_with_recovery`."""
+    """Cold re-verify `forshor.rust-policy-verification/v1`, archive append-only, and publish via `publish_v2_with_recovery`.
+
+    `reverify` (the trusted workflow sets it when the verification did not run under main's own verification identity,
+    publication.js `archive`): the record's exact source is verified again here, by `verify_only` under this checkout's
+    rules and binary, and that verification is the one archived and published. The record then only has to carry the
+    exact source (bound to the pull request's head by the workflow). The same happens, without the flag, when a record
+    from another release does not re-price identically under this binary (an epoch change that moves a price).
+
+    The published rows name the release of THIS binary (`epoch_rust.release_of_binary`): the one that re-priced every
+    recorded bill identically and priced the publish request, whatever release the record itself names."""
     if not _HEX40_RE.fullmatch(head_sha):
         raise ValueError(f"head_sha must be 40 lowercase hex chars, got {head_sha!r}")
 
@@ -3089,6 +3183,13 @@ def publish_from(
             raise ValueError("verification summarySha256/summaryBytes mismatch")
 
     key_bytes = _read_seal_key(seal_key_file)
+    call_cli = runner or export_site_v2.run_forshor_clean
+    reverify_kw = dict(binary=binary, login=login, catalog_path=catalog_path, pin_path=pin_path, seal_key_file=seal_key_file,
+                       ir_compiler_path=ir_compiler_path, runner=call_cli)
+    reverified = False
+    if reverify:
+        v = reverify_record(v, **reverify_kw)
+        reverified = True
     verify_seal(v, key_bytes=key_bytes)
 
     # Cold re-parse submission from exact sourceText!
@@ -3113,54 +3214,63 @@ def publish_from(
         if qt_summary["circuit_ir_sha256"] != qt_record.get("circuitIrSha256"):
             raise ValueError("cold Qualtran circuit_ir_sha256 mismatch")
 
-    # Cold re-run CLI across every bill in verification record and assert exact parity.
-    call_cli = runner or export_site_v2.run_forshor_clean
-    if re_sub["board"] == "compose":
-        is_shave = any(
-            isinstance(m, dict) and m.get("overflow") == "shave"
-            for m in (re_sub.get("modules") or {}).values()
-        )
-    else:
-        req = re_sub["request"]
-        is_shave = req.get("overflow") == "shave"
-
-    for bd_key, recorded_bill in (v.get("bills") or {}).items():
-        b_name, delta = bd_key.split("/", 1)
-        cli_req = _build_cli_request(re_sub, b_name, delta, is_shave=is_shave)
-        cold_env, cold_res = call_cli(binary, cli_req, catalog_path)
-        if _is_compose_route(re_sub, b_name):
-            _, _, cold_res, _ = _fit_derived_pool(re_sub, delta, cli_req, cold_env, cold_res, binary, catalog_path, call_cli)
-        cold_bill = _extract_bill_metrics(cold_res)
-        if cold_bill.get("Q") != recorded_bill.get("Q"):
-            raise ValueError(f"cold re-verify Q mismatch on {bd_key}: cold={cold_bill.get('Q')} != recorded={recorded_bill.get('Q')}")
-        if cold_bill.get("T") != recorded_bill.get("T"):
-            raise ValueError(f"cold re-verify T mismatch on {bd_key}: cold={cold_bill.get('T')} != recorded={recorded_bill.get('T')}")
-        for rat_k in ("T_num", "T_den", "Q_disjoint"):
-            if recorded_bill.get(rat_k) is not None and cold_bill.get(rat_k) != recorded_bill.get(rat_k):
-                raise ValueError(f"cold re-verify {rat_k} mismatch on {bd_key}")
+    # Cold re-run CLI across every bill in verification record and assert exact parity (a record just verified here
+    # was priced by this binary in this process: nothing to compare).
+    pin = epoch_rust.load_pin(pin_path)
+    cold_sha = export_site_v2.sha256_file(binary) if Path(binary).is_file() else None
+    cold_rel = epoch_rust.release_of_binary(pin, cold_sha)
+    if not reverified:
+        mismatch = cold_reprice_mismatch(re_sub, v.get("bills") or {}, binary=binary, catalog_path=catalog_path, call_cli=call_cli)
+        if mismatch is not None:
+            fr = v.get("forshorRust") or {}
+            if cold_rel is not None and (fr.get("commit"), fr.get("edition")) != (cold_rel["commit"], cold_rel["edition"]):
+                # A record of another release whose price this release moves (an epoch change): verify the exact source
+                # again under this checkout's rules and publish that verification, priced by this binary.
+                v = reverify_record(v, **reverify_kw)
+                reverified = True
+                verify_seal(v, key_bytes=key_bytes)
+                re_sub = v["canonicalSubmission"]
+            else:
+                raise ValueError(mismatch)
+    qt_record = v.get("qualtranCheck") or {}
+    if reverified and not reverify:   # re-verified by the fallback above: its own Qualtran IR
+        qt_summary = None
+        if qt_record.get("checked") and isinstance(qt_record.get("circuitIr"), dict):
+            qt_summary = qualtran_crosscheck.verify_circuit_ir(qt_record["circuitIr"], ir_compiler_path=ir_compiler_path)
 
     # Defense in depth: an unpriced or unchecked record is never archived or published.
     require_publishable_record(v)
 
-    pin = epoch_rust.load_pin(pin_path)
     rust_release: Optional[Dict[str, str]] = None
     if mode_profile == "rust_v21":
         fr_rec = v.get("forshorRust") or {}
         rec_bin_sha = fr_rec.get("binarySha256")
-        model = epoch_rust.forshor_rust_model(
-            pin,
-            commit=str(fr_rec.get("commit") or pin["commit"]),
-            edition=str(fr_rec.get("edition") or pin["edition"]),
-            binary_sha256=str(rec_bin_sha) if isinstance(rec_bin_sha, str) and _HEX64_RE.fullmatch(rec_bin_sha) else None,
-        )
-        # A record priced by the pin's compatible verifier release belongs to the pin's own epoch: its model is the
-        # pin's (the epoch does not move) and the row names the release that priced it. Any other record keeps the
-        # model of its own release, which the publisher refuses unless that is the live model.
-        compat = epoch_rust.accepted_releases(pin)[1:]
-        if any(fr_rec.get("commit") == r["commit"] and fr_rec.get("edition") == r["edition"] and rec_bin_sha in r["binaries"]
-               for r in compat):
+        if cold_rel is not None:
+            # This binary is an accepted release of the pin's epoch and re-priced every recorded bill identically (or
+            # verified the source itself): the row belongs to the pin's epoch (its model) and names the release that
+            # priced it. The record's own release does not matter any more, so a record archived under an older
+            # release (one whose publication was refused before an epoch migration) publishes once it re-prices
+            # identically, at this epoch and at any later one.
             model = epoch_rust.forshor_rust_model(pin)
-            rust_release = {"commit": str(fr_rec["commit"]), "edition": str(fr_rec["edition"])}
+            if not cold_rel["own"]:
+                rust_release = {"commit": cold_rel["commit"], "edition": cold_rel["edition"]}
+        elif cold_sha is None or cold_sha == rec_bin_sha:
+            # A binary the pin does not name that is the record's own (a local or test binary): the record keeps the
+            # model of its own release, which the publisher refuses unless that is the live model.
+            model = epoch_rust.forshor_rust_model(
+                pin,
+                commit=str(fr_rec.get("commit") or pin["commit"]),
+                edition=str(fr_rec.get("edition") or pin["edition"]),
+                binary_sha256=str(rec_bin_sha) if isinstance(rec_bin_sha, str) and _HEX64_RE.fullmatch(rec_bin_sha) else None,
+            )
+            compat = epoch_rust.accepted_releases(pin)[1:]
+            if any(fr_rec.get("commit") == r["commit"] and fr_rec.get("edition") == r["edition"] and rec_bin_sha in r["binaries"]
+                   for r in compat):
+                model = epoch_rust.forshor_rust_model(pin)
+                rust_release = {"commit": str(fr_rec["commit"]), "edition": str(fr_rec["edition"])}
+        else:
+            raise RuntimeError(f"the publishing binary (sha256 {cold_sha}) is not a ForShor-Rust release the pinned epoch "
+                               "accepts, so it cannot price a published row")
     else:
         model = dict(export_site_v2.DEFAULT_MODEL)
 
@@ -3233,12 +3343,13 @@ def publish_from(
         publish_v2.policy_name(pre_state, metadata["githubLogin"])
         publish_v2.check_model(pre_state, model)
         if rust_release is not None:
-            # Decision 4 (2026-12-24): a row the compatible release priced enters the epoch only while its parity report
-            # covers every row the epoch's own release priced; checked before anything is archived.
-            try:
-                epoch_rust.require_parity_covers(pin, pre_state, pin_path=pin_path)
-            except ValueError as err:
-                raise StrictSubmissionError(str(err)) from err
+            # Decision 4 (2026-12-24): a row the compatible release priced enters the epoch only while the compatible
+            # release is shown to price every row the epoch's own release priced identically: the pinned parity report,
+            # or for a row it predates, a re-price of that row's archived bills by this binary. Checked before anything
+            # is archived; a gap is the pipeline's (`epoch_rust.ParityNotCovered`, "could not complete"), not a verdict.
+            witness_root = Path(parity_archive) if parity_archive is not None else Path(archive_checkout)
+            epoch_rust.require_parity_covers(pin, pre_state, pin_path=pin_path, witness=lambda row: archived_bills_reprice(
+                witness_root, row, binary=binary, catalog_path=catalog_path, call_cli=call_cli))
         template = _price_once()
 
     # Append-only archive write (preserves all 207 historical entries untouched!). It comes after the publisher's
@@ -3305,6 +3416,7 @@ def publish_from(
             "digest": v["digest"],
         },
         "sidecarSha256": sidecar_holder.get("sidecar", {}).get("sidecar_sha256"),
+        "reverified": reverified,
         **pub_result,
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
