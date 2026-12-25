@@ -191,6 +191,32 @@ def archive_catalog(archive: Path, source: str, binary: Path, out: Path, *, is_j
     return write_catalog_for(declared, verification, binary, out)
 
 
+def catalog_for_source(source: str, binary: Path, out_dir: Path, *, is_json: bool, fetch: Optional[Fetch] = None,
+                       existing: Optional[Path] = None) -> Optional[Path]:
+    """The `--catalog` overlay the verifier needs for exactly the entry `source` names (the file being verified, in
+    either format), or None when it needs none. A caller's overlay (`existing`, e.g. one an earlier CI step wrote) is kept
+    when it already holds that entry's row; otherwise the entry is fetched from the archive and its row written under
+    `out_dir`. Never raises: a failure means no overlay, and the binary runs exactly as without one."""
+    try:
+        declared = declared_entry_from_source(source, is_json=is_json)
+        if declared is None:
+            return None
+        if existing is not None:
+            try:
+                rows = json.loads(Path(existing).read_text())
+            except (OSError, ValueError):
+                rows = None
+            if isinstance(rows, list) and any(isinstance(r, dict) and r.get("id") == declared for r in rows):
+                return Path(existing)
+        bundle = Path(out_dir) / "pp-entry"
+        if fetch_entry(source, bundle, fetch or github_fetch(os.environ.get("GH_TOKEN")), is_json=is_json) is None:
+            return None
+        return write_catalog(bundle, Path(binary), Path(out_dir) / "pp-entry-catalog.json")
+    except Exception as error:  # noqa: BLE001 -- the handoff only helps: it never decides a verification
+        print(f"pp_entry: no catalog overlay ({type(error).__name__}: {error})", file=sys.stderr)
+        return None
+
+
 def main(argv: Optional[list] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)

@@ -6,6 +6,7 @@ import json
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import urllib.error
 from pathlib import Path
 
@@ -191,3 +192,63 @@ class Catalog(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VerifierHandoff(unittest.TestCase):
+    """The verifier hands the binary the entry the verified file itself names, in either format, wherever it runs."""
+
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory()
+        self.dir = Path(self.t.name)
+        self.binary = self.dir / "forshor"
+        self.binary.write_text(FAKE_BINARY)
+        self.binary.chmod(0o755)
+        self.fetch, self.asked = archive([{"policy_id": ID}], {(ID, "verification"): rust_verification(), (ID, "policy"): {}})
+
+    def tearDown(self):
+        self.t.cleanup()
+
+    def test_a_policy_lean_source_gets_its_entry_overlay(self):
+        got = pp_entry.catalog_for_source(SOURCE, self.binary, self.dir / "work", is_json=False, fetch=self.fetch)
+        self.assertIsNotNone(got)
+        self.assertEqual([r["id"] for r in json.loads(got.read_text())], [ID])
+
+    def test_a_ci_overlay_for_another_entry_is_not_used_and_one_for_this_entry_is(self):
+        other = self.dir / "other.json"
+        other.write_text(json.dumps([{"id": "cd" * 20}]))   # e.g. written from the seeded Submission/policy.json
+        got = pp_entry.catalog_for_source(SOURCE, self.binary, self.dir / "work", is_json=False, fetch=self.fetch, existing=other)
+        self.assertNotEqual(got, other)
+        self.assertEqual([r["id"] for r in json.loads(got.read_text())], [ID])
+        mine = self.dir / "mine.json"
+        mine.write_text(json.dumps([{"id": ID}]))
+        self.assertEqual(pp_entry.catalog_for_source(SOURCE, self.binary, self.dir / "w2", is_json=False, fetch=self.fetch, existing=mine), mine)
+
+    def test_no_entry_or_an_unreadable_archive_gives_no_overlay(self):
+        plain = "namespace PolicySubmission\ndef policy := 1\nend PolicySubmission\n"
+        self.assertIsNone(pp_entry.catalog_for_source(plain, self.binary, self.dir / "work", is_json=False, fetch=self.fetch))
+
+        def down(url, raw):
+            raise urllib.error.URLError("offline")
+        self.assertIsNone(pp_entry.catalog_for_source(SOURCE, self.binary, self.dir / "work", is_json=False, fetch=down))
+
+    def test_the_rust_verifier_passes_the_overlay_for_a_policy_lean_submission(self):
+        sys.path.insert(0, str(HERE.parent))
+        import rust_verifier
+        repo = self.dir / "repo"
+        (repo / "TableGeneration/Submission").mkdir(parents=True)
+        (repo / "TableGeneration/Submission/Policy.lean").write_text(SOURCE)
+        seen = self.dir / "argv.json"
+        intake = self.dir / "intake.py"
+        intake.write_text(f"""import json, sys
+argv = sys.argv[1:]
+json.dump(argv, open({str(seen)!r}, "w"))
+open(argv[argv.index("--out") + 1], "w").write(json.dumps({{"refused": True, "reason": "stop here"}}))
+""")
+        with unittest.mock.patch.object(rust_verifier, "_check_source_preflight",
+                                        lambda *a, **k: (rust_verifier.check("source", True, "ok"), None)):
+            rust_verifier.run(repo, self.dir / "out", get_changed_files=lambda _r: (True, ["TableGeneration/Submission/Policy.lean"], "d"),
+                              env={"FORSHOR_RUST_BIN": str(self.binary), "TABLE_GEN_LOGIN": "alice"},
+                              intake=[sys.executable, str(intake)], legacy_compat=True, entry_fetch=self.fetch)
+        argv = json.loads(seen.read_text())
+        self.assertIn("--catalog", argv)
+        self.assertEqual([r["id"] for r in json.loads(Path(argv[argv.index("--catalog") + 1]).read_text())], [ID])

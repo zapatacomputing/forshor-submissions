@@ -593,6 +593,12 @@ def check(root=None, base=None, hosted=False, legacy_compat=False):
         env = dict(os.environ)
         env['PYTHONDONTWRITEBYTECODE'] = '1'
         env.update(prepare_rust_binary(root, cache))
+        # The verifier fetches the PhaseProduct entry a design names (either format) from the public archive, as the hosted check
+        # does; the signed-in account's token only raises GitHub's rate limit for that read.
+        if not env.get('GH_TOKEN'):
+            token = run(['gh', 'auth', 'token'], check=False)
+            if token.returncode == 0 and token.stdout.strip():
+                env['GH_TOKEN'] = token.stdout.strip()
         for path in source_files(root, paths):
             target = cache / path.relative_to(root)
             target.parent.mkdir(parents=True, exist_ok=True)

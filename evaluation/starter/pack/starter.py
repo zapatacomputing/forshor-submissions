@@ -2334,13 +2334,92 @@ def build_cli_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
     return cli
 
 
+# ---------------------------------------------------------------- the PhaseProduct entry a design names
+#: The pinned binary knows the PhaseProduct entries it was built with. A design naming an entry published later is given that
+#: entry's row as a `--catalog` overlay, exactly as the hosted check does (`scripts/ci/pp_entry.py` in the submissions
+#: repository; `catalog_row` there is the rule this copy follows). `--catalog PATH` or FORSHOR_RUST_CATALOG supplies one;
+#: otherwise the row is read from the public submission archive the first time the binary answers `unknown_head`.
+ARCHIVE_API = "https://api.github.com/repos/zapatacomputing/forshor-submissions/contents"
+ARCHIVE_REF = "submission-results"
+CATALOG_QUALIFICATION = "submission-results archive (pp_entry catalog)"
+_HEX40 = re.compile(r"^[0-9a-f]{40}$")
+_CATALOG: Optional[Path] = None
+
+
+def set_catalog(path: Optional[Path]) -> None:
+    global _CATALOG
+    _CATALOG = Path(path) if path else (Path(os.environ["FORSHOR_RUST_CATALOG"]) if os.environ.get("FORSHOR_RUST_CATALOG") else None)
+
+
+def entry_catalog_row(policy_id: str, verification: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The overlay row for a PhaseProduct-board entry verified by ForShor-Rust (same rule as the hosted check), or None."""
+    if not (_HEX40.match(policy_id) and isinstance(verification, dict) and verification.get("route") == "rust_v2"):
+        return None
+    sub = verification.get("canonicalSubmission")
+    bill = (verification.get("bills") or {}).get("pp/1e-2")
+    if not (isinstance(sub, dict) and sub.get("board") in ("pp", "full") and isinstance(sub.get("request"), dict)
+            and sub["request"].get("mode") == "PhaseProduct" and isinstance(bill, dict) and "pp" in (verification.get("boards") or [])):
+        return None
+    request = sub["request"]
+    submitted = {k: v for k, v in (sub.get("submitted") or {}).items() if k in ("submitted_phase_leaf", "submitted_primitive")}
+    return {"id": policy_id, "route": "tree" if "tree" in request else "band", "digest": str(verification.get("digest", "")),
+            "methods": {"adder": "sliced" if request.get("sliced_add") is True else "plain"}, "qualification": CATALOG_QUALIFICATION,
+            "request": request, "submitted": submitted, "prices": {"pp": {"Q": bill.get("Q"), "T": bill.get("T")}}}
+
+
+def fetch_entry_catalog(policy_id: str, fetch=None) -> Optional[Path]:
+    """Write the overlay for `policy_id` from the public archive into the pack's cache; None when it cannot be built."""
+    if not _HEX40.match(policy_id or ""):
+        return None
+    out = HERE / ".cache" / "pp-entry" / f"{policy_id}.json"
+    if out.is_file():
+        return out
+    def _default(url: str) -> bytes:
+        headers = {"Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28"}
+        if os.environ.get("GH_TOKEN"):
+            headers["Authorization"] = f"Bearer {os.environ['GH_TOKEN']}"
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as resp:
+            return resp.read()
+    try:
+        record = json.loads((fetch or _default)(f"{ARCHIVE_API}/results/policy-submissions/{policy_id}/verification.json?ref={ARCHIVE_REF}"))
+    except (urllib.error.URLError, OSError, ValueError):
+        return None
+    row = entry_catalog_row(policy_id, record)
+    if row is None:
+        return None
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps([row], sort_keys=True) + "\n", encoding="utf-8")
+    return out
+
+
+def _run_forshor(binary: Path, raw: bytes, catalog: Optional[Path]):
+    extra = ["--catalog", str(catalog)] if catalog is not None else []
+    proc = subprocess.run([str(binary), "--clean", *extra], input=raw, capture_output=True, timeout=120)
+    if proc.returncode != 0 and b"InvalidInput" in proc.stderr and catalog is None:
+        # Fallback for binaries that do not accept `--clean`
+        proc = subprocess.run([str(binary)], input=raw, capture_output=True, timeout=120)
+    return proc
+
+
+def _answers_unknown_head(proc) -> bool:
+    try:
+        lines = [ln for ln in proc.stdout.decode("utf-8", errors="replace").splitlines() if ln.strip()]
+        reply = json.loads(lines[-1]) if lines else {}
+    except ValueError:
+        return False
+    return isinstance(reply, dict) and (reply.get("reason") == "unknown_head" or (reply.get("refusal") or {}).get("reason") == "unknown_head")
+
+
 def invoke_forshor_eval(binary: Path, payload: Dict[str, Any]) -> Dict[str, Any]:
     cli_payload = build_cli_payload(payload)
     raw = (json.dumps(cli_payload, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
-    proc = subprocess.run([str(binary), "--clean"], input=raw, capture_output=True, timeout=120)
-    if proc.returncode != 0 and b"InvalidInput" in proc.stderr:
-        # Fallback for binaries that do not accept `--clean`
-        proc = subprocess.run([str(binary)], input=raw, capture_output=True, timeout=120)
+    proc = _run_forshor(binary, raw, _CATALOG)
+    entry = cli_payload.get("phaseProductEntry") if isinstance(cli_payload, dict) else None
+    if _CATALOG is None and isinstance(entry, str) and _answers_unknown_head(proc):
+        # A design naming an entry published after this binary was built: give it the entry's row and ask again.
+        overlay = fetch_entry_catalog(entry)
+        if overlay is not None:
+            proc = _run_forshor(binary, raw, overlay)
     if proc.returncode == 101 and _all_catalytic_steps_cut(cli_payload):
         # No catalytic step keeps a leaf under its max_leaf_bits (the hosted intake checks the leaf widths first).
         raise StarterError(CATALYTIC_CUTOFF_REFUSAL)
@@ -3453,6 +3532,8 @@ def _add_rust_binary_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--binary", type=Path, help="path to a local ForShor-Rust `forshor` binary (overrides FORSHOR_RUST_BIN / pin auto-fetch)")
     parser.add_argument("--binary-sha256", help="expected 64-hex SHA-256 of the ForShor-Rust binary (fail-closed)")
     parser.add_argument("--pin", type=Path, help="path to forshor-rust.pin.json (default: pack's forshor-rust.pin.json)")
+    parser.add_argument("--catalog", type=Path, help="ForShor-Rust --catalog overlay for the PhaseProduct entry a design names "
+                        "(default: FORSHOR_RUST_CATALOG, else read from the public archive when the binary does not know the entry)")
 
 
 def _parse_delta_arg(raw: Optional[str]) -> Tuple[Optional[float], Optional[str]]:
@@ -3551,6 +3632,7 @@ def main(argv=None) -> int:
     _add_rust_binary_args(a5)
 
     a = ap.parse_args(argv)
+    set_catalog(getattr(a, "catalog", None))
     try:
         if a.cmd == "emit":
             if a.from_table:

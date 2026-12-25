@@ -58,6 +58,27 @@ DETAIL_CHARS = 900
 NO_RUST_BINARY = "FORSHOR_RUST_BIN must name a verified pinned ForShor-Rust executable"
 
 
+def entry_catalog(source_path: Path, rust_bin: str, out_dir: Path, *, legacy_compat: bool, env: Dict[str, str],
+                  fetch: Optional[Callable[[str, bool], bytes]] = None) -> Optional[Path]:
+    """The `--catalog` overlay for the PhaseProduct entry the verified file itself names, in either format.
+
+    The pinned binary knows only the entries it was built with; a design naming a later entry needs that entry's row
+    (`scripts/ci/pp_entry.py`). The handoff is decided here, from the exact file this run verifies, so a `Policy.lean`
+    (`--legacy-compat`) submission and a local `./forshor check` get it exactly as a hosted `Submission/policy.json` does.
+    An overlay a CI step already wrote (`FORSHOR_RUST_CATALOG`) is used when it holds that entry. Never fails the run."""
+    existing = env.get("FORSHOR_RUST_CATALOG") or None
+    if not rust_bin or not Path(rust_bin).is_file():
+        return Path(existing) if existing else None
+    try:
+        sys.path.insert(0, str(HERE / "ci"))
+        import pp_entry
+        source = Path(source_path).read_text(encoding="utf-8")
+    except (ImportError, OSError, UnicodeDecodeError):
+        return Path(existing) if existing else None
+    return pp_entry.catalog_for_source(source, Path(rust_bin), out_dir, is_json=not legacy_compat, fetch=fetch,
+                                       existing=Path(existing) if existing else None)
+
+
 def check(name: str, ok: bool, details: str) -> Dict[str, str]:
     return {"name": name, "status": "success" if ok else "failure", "details": details}
 
@@ -228,6 +249,7 @@ def run(
     intake: Optional[List[str]] = None,
     preflight: bool = False,
     legacy_compat: bool = False,
+    entry_fetch: Optional[Callable[[str, bool], bytes]] = None,
 ) -> int:
     """Verify a ForShor-Rust submission (`Submission/policy.json` or `--legacy-compat` `Policy.lean`)."""
     env = dict(os.environ if env is None else env)
@@ -283,8 +305,9 @@ def run(
                 cmd += ["--legacy-compat"]
             if summary_data is not None:
                 cmd += ["--summary", str(repo / sum_rel)]
-            if env.get("FORSHOR_RUST_CATALOG"):
-                cmd += ["--catalog", env["FORSHOR_RUST_CATALOG"]]
+            catalog = entry_catalog(repo / sub_rel, rust_bin, out_dir / "work", legacy_compat=legacy_compat, env=env, fetch=entry_fetch)
+            if catalog is not None:
+                cmd += ["--catalog", str(catalog)]
             if env.get("FORSHOR_RUST_SEAL_KEY_FILE"):
                 cmd += ["--seal-key-file", env["FORSHOR_RUST_SEAL_KEY_FILE"]]
 
