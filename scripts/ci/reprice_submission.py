@@ -31,6 +31,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -156,6 +157,23 @@ def verify_again(record: Dict[str, Any], binary: Path, work: Path, catalog: Opti
     return receipt
 
 
+def scratch_without(archive: Path, head_sha: str, work: Path) -> Path:
+    """A throwaway copy of the archive index without this submission's entry or folder. The publication code writes the
+    re-verified record into it (nothing is committed or pushed); keeping the old entry there would compare today's record
+    with the one archived at publication, which for an entry archived from Policy.lean before the ForShor-Rust epoch is a
+    Lean record with another digest, and refuse it as a different policy."""
+    import rust_preflight
+    from archive_policy import DIR, INDEX_PATH
+    scratch = rust_preflight.scratch_archive(archive, head_sha, work)
+    index_path = scratch / INDEX_PATH
+    if index_path.is_file():
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        index["policies"] = [p for p in index.get("policies", []) if p.get("policy_id") != head_sha]
+        index_path.write_text(json.dumps(index, indent=1) + "\n", encoding="utf-8")
+    shutil.rmtree(scratch / DIR / head_sha, ignore_errors=True)
+    return scratch
+
+
 def priced_request(record: Dict[str, Any], state: Dict[str, Any], key: str, head_sha: str, receipt: Path, binary: Path,
                    archive: Path, work: Path, catalog: Optional[Path], publish_from: Optional[Callable[..., Any]] = None) -> Dict[str, Any]:
     """The `forshor.publish/v2` request for this submission, built by the publication code and captured, not sent."""
@@ -175,7 +193,7 @@ def priced_request(record: Dict[str, Any], state: Dict[str, Any], key: str, head
         return {"captured": True}
 
     publish_from(verification_path=receipt, binary=binary, login=record["login"], pull=record["pull"], head_sha=head_sha,
-                 run_id=record["runId"], archive_checkout=rust_preflight.scratch_archive(archive, head_sha, work),
+                 run_id=record["runId"], archive_checkout=scratch_without(archive, head_sha, work),
                  out_path=work / "capture-result.json", fetch_state=lambda: copy.deepcopy(unfinished), send_request=capture,
                  local_archive_only=True, refresh_archive_fn=lambda: rust_preflight.archive_view(archive, head_sha),
                  catalog_path=catalog, submitted_at=submission_time(record, state, head_sha))

@@ -123,6 +123,15 @@ class Legacy(unittest.TestCase):
         with self.assertRaisesRegex(rp.RepriceRefused, "submittedAtOf"):
             rp.submission_time(legacy, state(), HEAD)
 
+    def test_the_scratch_archive_drops_the_entry_so_a_re_verified_legacy_record_is_not_a_different_policy(self):
+        from archive_policy import DIR, INDEX_PATH
+        with tempfile.TemporaryDirectory() as tmp:
+            root = legacy_archive(Path(tmp) / "a")
+            scratch = rp.scratch_without(root, HEAD, Path(tmp) / "w")
+            self.assertEqual(json.loads((scratch / INDEX_PATH).read_text())["policies"], [])
+            self.assertFalse((scratch / DIR / HEAD).exists())
+            self.assertTrue((root / DIR / HEAD / "Policy.lean").is_file(), "the real archive is untouched")
+
     def test_a_legacy_entry_is_priced_with_the_ledgers_time(self):
         seen = {}
 
