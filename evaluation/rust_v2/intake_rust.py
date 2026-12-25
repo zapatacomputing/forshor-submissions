@@ -2183,28 +2183,8 @@ def _normalize_submitted_selectors(submitted: Dict[str, Any], mode: str) -> Dict
 
 
 def _submitted_for_board_delta(submitted: Dict[str, Any], board: str, delta: str) -> Dict[str, Any]:
-    """Scope `submitted` selectors to `(board, delta)` matching `export_site_v2.py` & `results-v2.ts`.
-
-    - On standalone boards (`pp`, `ptp`), forward `submitted_phase_leaf` and `submitted_primitive`
-      (`catalytic-b2` applies on both `pp` and `full`).
-    - On `full`, `submitted_full_run` (QFT/synthesis/kick overlays whose `max_error` targets `1e-2`)
-      only applies at `delta == "1e-2"`, while `submitted_readout`, `submitted_primitive`,
-      `submitted_aqft_driver`, `submitted_comparator`, `submitted_phase_leaf` apply across their
-      supported deltas.
-    """
-    if not submitted:
-        return {}
-    if board in ("pp", "ptp"):
-        out: Dict[str, Any] = {}
-        if "submitted_phase_leaf" in submitted:
-            out["submitted_phase_leaf"] = submitted["submitted_phase_leaf"]
-        if "submitted_primitive" in submitted:
-            out["submitted_primitive"] = submitted["submitted_primitive"]
-        return out
-    if delta != "1e-2" and "submitted_full_run" in submitted:
-        return {k: v for k, v in submitted.items() if k != "submitted_full_run"}
-    return dict(submitted)
-
+    """`export_site_v2.submitted_for_board_delta`: one scoping of `submitted` to `(board, delta)` for the intake and the exporter."""
+    return export_site_v2.submitted_for_board_delta(submitted, board, delta)
 
 def _has_extended_hrs_cuts(submitted: Dict[str, Any]) -> bool:
     cuts = submitted.get("submitted_hybrid_approx_ct")
@@ -2769,6 +2749,31 @@ def require_publishable_record(v: Dict[str, Any]) -> None:
         raise StrictSubmissionError(A2Z_REFUSAL)
 
 
+def require_request_matches_bills(pub_req: Dict[str, Any], bills: Dict[str, Any]) -> None:
+    """The published request is the sealed verification, row for row (RuntimeError, a pipeline fault, otherwise).
+
+    The rows are exactly the board's delta set of the sealed bills (`export_site_v2.board_delta_set`: all four presets or 1e-2
+    alone), and every row's Q and T are its bill's (T to 1e-9 relative): no route publishes a price the cold re-verified
+    binary bill does not carry."""
+    by_board: Dict[str, List[str]] = {}
+    for key in bills:
+        b, d = key.split("/", 1)
+        by_board.setdefault(b, []).append(d)
+    want = {f"{b}/{d}" for b, ds in by_board.items() for d in export_site_v2.board_delta_set(ds)}
+    priced = pub_req.get("priced") or []
+    got = {f"{p['board']}/{p['delta']}" for p in priced}
+    if got != want or len(got) != len(priced):
+        raise RuntimeError(f"the publish request prices {sorted(got)}, the sealed verification's board delta set is {sorted(want)}")
+    for p in priced:
+        key = f"{p['board']}/{p['delta']}"
+        bill, row = bills[key], p["row"]
+        if row.get("qubits") != bill.get("Q"):
+            raise RuntimeError(f"the published {key} row has Q {row.get('qubits')}, its sealed bill {bill.get('Q')}")
+        if not (_is_positive_number(row.get("T")) and _is_positive_number(bill.get("T"))
+                and math.isclose(float(row["T"]), float(bill["T"]), rel_tol=1e-9)):
+            raise RuntimeError(f"the published {key} row has T {row.get('T')}, its sealed bill {bill.get('T')}")
+
+
 # ---------------------------------------------------------------- verify-only
 def verify_only(
     *,
@@ -2876,17 +2881,6 @@ def verify_only(
     first_env: Optional[Dict[str, Any]] = None
     circuit_ir_doc: Optional[Dict[str, Any]] = None
 
-    _SECONDARY_BUDGET_REFUSALS = (
-        "oversubscribed_pool",
-        "error_limit",
-        "unfunded_rotations",
-        "pool_exhausted",
-        "budget_exceeded",
-        "error_budget",
-        "truncation_exceeds",
-        "allowance_exceeds",
-    )
-
     for b in boards:
         if _is_compose_route(canonical_sub, b):
             # A catalytic cutoff that keeps no leaf on any step is refused before the design is priced.
@@ -2895,15 +2889,9 @@ def verify_only(
                 raise StrictSubmissionError(CATALYTIC_CUTOFF_REFUSAL)
             break
     for b in boards:
-        for delta in _deltas_for_intake_board(canonical_sub, b):
+        def _price(delta: str, b: str = b) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
             cli_req = _build_cli_request(canonical_sub, b, delta, is_shave=is_shave)
-            try:
-                env, res = call_cli(binary, cli_req, catalog_path)
-            except RuntimeError as exc:
-                msg = str(exc)
-                if delta != "1e-2" and any(tok in msg for tok in _SECONDARY_BUDGET_REFUSALS):
-                    continue
-                raise
+            env, res = call_cli(binary, cli_req, catalog_path)
             _refuse_a2z_result(res)
             if _is_compose_route(canonical_sub, b):
                 # ForShor-Rust's combined ceiling (pool + reservations + driver omission + preparation + IQFT) must stay
@@ -2914,7 +2902,7 @@ def verify_only(
                 cap = _delta_to_pool_ppb(delta)
                 if ceiling is None or ceiling >= cap:
                     if delta != canonical_sub.get("delta", "1e-2"):
-                        continue
+                        raise export_site_v2.DeltaUnfunded(delta)
                     raise _compose_budget_refusal(delta, ceiling_ppb=ceiling)
                 if is_shave:
                     # The ancilla-free census the publisher prints (`composeSpec.ancillaFree`): every product site on the
@@ -2923,12 +2911,6 @@ def verify_only(
                         export_site_v2.compose_af_census(res, None)
                     except ValueError as exc:
                         raise StrictSubmissionError(str(exc)) from None
-            if first_env is None:
-                first_env = env
-            if circuit_ir_doc is None and isinstance(res.get("circuit_ir"), dict):
-                circuit_ir_doc = res["circuit_ir"]
-            elif circuit_ir_doc is None and isinstance(env.get("circuit_ir"), dict):
-                circuit_ir_doc = env["circuit_ir"]
             metrics = _extract_bill_metrics(res)
             bill_rec: Dict[str, Any] = {
                 "Q": metrics["Q"],
@@ -2944,6 +2926,17 @@ def verify_only(
             if metrics["Q_disjoint"] is not None:
                 bill_rec["Q_disjoint"] = metrics["Q_disjoint"]
             _require_priced_bill(bill_rec, f"for board {cli_req['board']} at delta {delta}")
+            return cli_req, env, res, bill_rec
+
+        # The board's delta rule (`export_site_v2.fan_out_deltas`, shared with the exporter): all four presets, or 1e-2
+        # alone when a tighter one is unfunded, so the sealed bills are exactly the rows the exporter publishes.
+        for delta, (_cli, env, res, bill_rec) in export_site_v2.fan_out_deltas(_deltas_for_intake_board(canonical_sub, b), _price):
+            if first_env is None:
+                first_env = env
+            if circuit_ir_doc is None and isinstance(res.get("circuit_ir"), dict):
+                circuit_ir_doc = res["circuit_ir"]
+            elif circuit_ir_doc is None and isinstance(env.get("circuit_ir"), dict):
+                circuit_ir_doc = env["circuit_ir"]
             bills[f"{b}/{delta}"] = bill_rec
 
     assert first_env is not None
@@ -3246,6 +3239,10 @@ def publish_from(
 
     # Defense in depth: an unpriced or unchecked record is never archived or published.
     require_publishable_record(v)
+    sealed_deltas: Dict[str, List[str]] = {}
+    for bd_key in (v.get("bills") or {}):
+        b_name, delta = bd_key.split("/", 1)
+        sealed_deltas.setdefault(b_name, []).append(delta)
 
     rust_release: Optional[Dict[str, str]] = None
     if mode_profile == "rust_v21":
@@ -3322,7 +3319,10 @@ def publish_from(
             legacy_provenance=legacy_prov,
             archive_commit=archive_holder.get("commit"),
             rust_release=rust_release,
+            sealed_deltas=sealed_deltas if mode_profile == "rust_v21" else None,
         )
+        if mode_profile == "rust_v21":
+            require_request_matches_bills(pub_req, v.get("bills") or {})
         sidecar_holder["sidecar"] = sidecar
         return pub_req
 

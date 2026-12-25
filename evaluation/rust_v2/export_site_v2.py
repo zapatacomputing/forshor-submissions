@@ -193,6 +193,80 @@ _SECONDARY_BUDGET_REFUSALS: tuple[str, ...] = (
     "allowance_exceeds",
 )
 
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The board's delta rule, in one place for the intake (`intake_rust.verify_only`, whose bills are the sealed receipt) and
+# this exporter (every route: plain product, leaf, primitive, full run, compose). A board prices a submission at all four
+# delta presets, or at 1e-2 alone (results-v2 `parsePublishRequest`). A tighter preset the design does not fund (the
+# binary's error-budget refusals, or a composed run whose combined ceiling does not fit delta / 2) is not priced; if any
+# preset is unfunded the board publishes the submission at 1e-2 alone. 1e-2 is never skipped: a design 1e-2 does not
+# fund is refused there. The receipt the intake seals and the rows the exporter publishes therefore name the same set.
+# ---------------------------------------------------------------------------------------------------------------------
+class DeltaUnfunded(Exception):
+    """A pricing callback's answer: the design is not funded at this (tighter than 1e-2) delta preset."""
+
+
+def is_unfunded_refusal(exc: Any) -> bool:
+    """True for a binary refusal that says the error budget at the requested delta does not fund the design."""
+    msg = str(exc)
+    return any(tok in msg for tok in _SECONDARY_BUDGET_REFUSALS)
+
+
+def board_delta_set(funded: Any) -> tuple[str, ...]:
+    """The presets a board publishes, given the presets the design is funded at: all four, or 1e-2 alone."""
+    got = set(funded)
+    if "1e-2" not in got:
+        raise RuntimeError("the board's 1e-2 preset was not priced; a design 1e-2 does not fund is refused, never skipped")
+    unknown = got - set(DELTA_KEYS)
+    if unknown:
+        raise RuntimeError(f"not a delta preset of the board: {sorted(unknown)}")
+    return DELTA_KEYS if got == set(DELTA_KEYS) else ("1e-2",)
+
+
+def fan_out_deltas(candidates: Any, price: Callable[[str], Any]) -> list[tuple[str, Any]]:
+    """Price `candidates` (in order) with `price(delta)` and keep the board's delta set (`board_delta_set`).
+
+    `price` raises `DeltaUnfunded`, or the binary's own error-budget refusal (`is_unfunded_refusal`), for a tighter
+    preset the design does not fund; anything else it raises (including at 1e-2) propagates."""
+    priced: list[tuple[str, Any]] = []
+    for d in candidates:
+        try:
+            priced.append((d, price(d)))
+        except DeltaUnfunded:
+            if d == "1e-2":
+                raise RuntimeError("a pricing callback reported 1e-2 unfunded instead of refusing the design") from None
+        except RuntimeError as exc:
+            if d == "1e-2" or not is_unfunded_refusal(exc):
+                raise
+    keep = set(board_delta_set(d for d, _ in priced))
+    return [(d, r) for d, r in priced if d in keep]
+
+
+def submitted_for_board_delta(submitted: dict[str, Any], board: str, delta: str) -> dict[str, Any]:
+    """Scope `submitted` selectors to `(board, delta)` matching `export_site_v2.py` & `results-v2.ts`.
+
+    - On standalone boards (`pp`, `ptp`), forward `submitted_phase_leaf` and `submitted_primitive`
+      (`catalytic-b2` applies on both `pp` and `full`).
+    - On `full`, `submitted_full_run` (QFT/synthesis/kick overlays whose `max_error` targets `1e-2`)
+      only applies at `delta == "1e-2"`, while `submitted_readout`, `submitted_primitive`,
+      `submitted_aqft_driver`, `submitted_comparator`, `submitted_phase_leaf` apply across their
+      supported deltas.
+    """
+    if not submitted:
+        return {}
+    if board in ("pp", "ptp"):
+        out: dict[str, Any] = {}
+        if "submitted_phase_leaf" in submitted:
+            out["submitted_phase_leaf"] = submitted["submitted_phase_leaf"]
+        if "submitted_primitive" in submitted:
+            out["submitted_primitive"] = submitted["submitted_primitive"]
+        return out
+    if delta != "1e-2" and "submitted_full_run" in submitted:
+        return {k: v for k, v in submitted.items() if k != "submitted_full_run"}
+    return dict(submitted)
+
+
+
 # Catalytic phase-product step constants matching the v2 results contract.
 PHASE_STEPS: tuple[str, ...] = ("step1", "step2", "step4", "step5")
 PHASE_RULE = "phase-step-cma-v1"
@@ -7866,8 +7940,13 @@ def export_publish_request(
     mode: Optional[str] = None,
     forshor_rust_commit: Optional[str] = None,
     rust_release: Optional[dict[str, str]] = None,
+    sealed_deltas: Optional[dict[str, list[str]]] = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run `forshor --clean --envelope-v2` and produce `(publish_request_v2, signed_sidecar)`.
+
+    `sealed_deltas` ({board: [delta, ...]}) are the presets a sealed verification priced (its `bills`, cold re-verified by
+    the caller): the request prices no other preset. Every route then applies the board's delta rule (`fan_out_deltas`):
+    all four presets, or 1e-2 alone when a tighter one is unfunded.
 
     `rust_release` ({"commit", "edition"}) names the ForShor-Rust release that priced the request when it is a
     compatible release of the epoch's model (`epoch_rust.accepted_releases`); the model, and so the epoch, are unchanged
@@ -7990,15 +8069,12 @@ def export_publish_request(
 
         for b in boards:
             cand_deltas = _deltas_for_rust_v1(submission_doc, b, raw_submitted)
-            actual_deltas: list[str] = []
-            for delta in cand_deltas:
+            if sealed_deltas is not None:
+                cand_deltas = tuple(d for d in cand_deltas if d in set(sealed_deltas.get(b, ())))
+
+            def _price_compose(delta: str) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
                 cli_req = _build_compose_cli_request(submission_doc, delta)
-                try:
-                    env, res = call_cli(binary, cli_req, catalog_path)
-                except RuntimeError as exc:
-                    if delta != "1e-2" and any(tok in str(exc) for tok in _SECONDARY_BUDGET_REFUSALS):
-                        continue
-                    raise
+                env, res = call_cli(binary, cli_req, catalog_path)
                 # The error budget (owner ruling 2026-12-24): ForShor-Rust's combined ceiling stays strictly below delta / 2. A
                 # fanned-out delta it does not fit is not published; the declared delta is refused.
                 ceiling = compose_error_ceiling_ppb(res)
@@ -8011,8 +8087,13 @@ def export_publish_request(
                     ceiling = compose_error_ceiling_ppb(res)
                 if ceiling is None or ceiling >= cap:
                     if delta != submission_doc.get("delta", "1e-2"):
-                        continue
+                        raise DeltaUnfunded(delta)
                     raise ValueError(compose_budget_sentence(ceiling, delta))
+                return cli_req, env, res
+
+            # The board's delta rule (`fan_out_deltas`, shared with the intake): all four presets, or 1e-2 alone.
+            actual_deltas: list[str] = []
+            for delta, (cli_req, env, res) in fan_out_deltas(cand_deltas, _price_compose):
                 if first_env is None:
                     first_env = env
                 if live_ir_sha is None:
@@ -8022,12 +8103,6 @@ def export_publish_request(
                 sidecar_entries.append(_sidecar_entry(b, delta, "compose_evaluation", env, res))
                 compose_runs.append((b, delta, cli_req, env, res))
                 actual_deltas.append(delta)
-            if set(actual_deltas) != set(DELTA_KEYS) and "1e-2" in actual_deltas:
-                # A board prices all four deltas or only 1e-2 (results-v2 `parsePublishRequest`): when a fanned-out delta
-                # does not fit the budget, the design publishes at 1e-2 alone, as the leaf route does.
-                actual_deltas = ["1e-2"]
-                sidecar_entries = [e for e in sidecar_entries if not (e.get("board") == b and e.get("delta") != "1e-2")]
-                compose_runs = [r for r in compose_runs if not (r[0] == b and r[1] != "1e-2")]
             deltas_by_board[b] = actual_deltas
 
         assert first_env is not None
@@ -8459,22 +8534,26 @@ def export_publish_request(
             if is_v21
             else deltas_for_board(b, is_shave=is_shave, is_hybrid=is_hybrid, has_leaf=has_leaf)
         )
-        if is_v21 and has_leaf and (submitted.get("submitted_phase_leaf") or {}).get("form") in PP_ONLY_LEAF_FORMS:
-            # The overlay leaf reserves its own rounding error from the pool (ForShor-Rust prices it). A board prices all
-            # four deltas or only 1e-2 (results-v2 `parsePublishRequest`), so when a tighter pool is exhausted the entry
-            # publishes at 1e-2 alone; 1e-2 is never skipped.
-            def _leaf_funded(d: str, _b: str = b) -> bool:
-                try:
-                    call_cli(binary, {"board": _b, "request": request, "delta": d,
-                                      "submitted": {"submitted_phase_leaf": submitted["submitted_phase_leaf"]}}, catalog_path)
-                except RuntimeError as exc:
-                    if any(tok in str(exc) for tok in _SECONDARY_BUDGET_REFUSALS):
-                        return False
-                    raise
-                return True
-
-            if not all(d == "1e-2" or _leaf_funded(d) for d in b_deltas):
-                b_deltas = ("1e-2",)
+        if sealed_deltas is not None:
+            b_deltas = tuple(d for d in b_deltas if d in set(sealed_deltas.get(b, ())))
+        # The board's delta rule (`board_delta_set`, shared with the intake): every route prices a tighter preset the design
+        # does not fund as unfunded (the binary's error-budget refusal on any of the delta's requests), and the board then
+        # publishes the submission at all four presets or at 1e-2 alone. 1e-2 is never skipped.
+        if is_v21 and sealed_deltas is None and len(b_deltas) > 1:
+            # No sealed set (a direct export): probe the submission's own request at each tighter preset, as the intake
+            # prices it; an error-budget refusal there means the preset is unfunded.
+            def _probe(d: str, _b: str = b) -> None:
+                if d == "1e-2":
+                    return None
+                probe_req: dict[str, Any] = {"board": _b, "request": request,
+                                             "submitted": submitted_for_board_delta(submitted, _b, d), "delta": d}
+                if _b == "full":
+                    probe_req["experiment"] = True
+                call_cli(binary, probe_req, catalog_path)
+                return None
+            b_deltas = tuple(d for d, _ in fan_out_deltas(b_deltas, _probe))
+        elif is_v21:
+            b_deltas = board_delta_set(b_deltas)
         deltas_by_board[b] = list(b_deltas)
 
         for delta in b_deltas:

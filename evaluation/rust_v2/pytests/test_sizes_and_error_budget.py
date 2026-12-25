@@ -137,7 +137,9 @@ def test_charges_beyond_the_declared_values_come_out_of_an_omitted_pool(tmp_path
     # ceiling is delta / 2 - 1.
     assert seen == [4_999_599, 4_999_499, 149_599, 149_499, 49_599, 49_499, 99]
     bills = json.loads((tmp_path / "v.json").read_text())["bills"]
-    assert sorted(bills) == ["full/1e-2", "full/1e-4", "full/3e-4"]  # 1e-6: no pool left after 500 ppb of charges
+    # 1e-6: no pool left after 500 ppb of charges, so the board's delta rule (all four presets or 1e-2 alone) seals 1e-2
+    # alone: the receipt names exactly the rows the exporter publishes.
+    assert sorted(bills) == ["full/1e-2"]
 
 
 @pytest.mark.parametrize("pool", [4_999_599, 4_999_500])  # ceilings 5,000,099 and exactly 5,000,000

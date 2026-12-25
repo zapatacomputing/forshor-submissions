@@ -141,7 +141,7 @@ Every board ranks by **Q × T** (lower is better) at $n = 2048$, $\delta = 0.01$
   - Default **Ross–Selinger** (`FIT`): $3.075 \log_2(1/\varepsilon) + 0.86$ T per rotation at $\varepsilon = 0.5\delta / R$ (never a flat `11` T).
   - **KLMPP `fallback` / `mixed_fallback`** (`MODEL` / expected T, capped at `S2`): $1.03 \log_2(1/\varepsilon_\diamond) + 5.75$ and $0.53 \log_2(1/\varepsilon_\diamond) + 4.86$ at $\varepsilon_\diamond = 2\varepsilon$, with `+1` measured ancilla. Mixed fallback assumes a fresh, independent random draw at every rotation on every shot.
   - **`direct`** (`BOUND` / expected T): measured upper-95% mean T over certified Clifford+T words from the pinned table.
-- **4-$\delta$ fan-out:** `ForShor-Rust` evaluates every design across all four error-budget presets (`1e-2`, `3e-4`, `1e-4`, `1e-6`) whenever fixed `max_error` reservations fit strictly inside $\delta / 2$.
+- **4-$\delta$ fan-out:** `ForShor-Rust` evaluates every design across all four error-budget presets (`1e-2`, `3e-4`, `1e-4`, `1e-6`). A board shows a submission at all four presets, or at `1e-2` alone: when any tighter preset's budget does not fund the design (fixed `max_error` reservations, a leaf's or primitive's own rounding error, or a composed run's combined ceiling not strictly inside $\delta / 2$), the verification and the published rows are `1e-2` alone, on every route.
 - **Qualtran cross-check:** `forshor-cost::circuit_ir` emits summary `forshor.circuit_ir/v1` records. Qualtran `CompiledCircuitIrBloq` checks each summary record at $\Delta Q = \Delta\text{Toffoli+And} = \Delta\text{Rot} = \Delta T = 0$.
 
 ---
