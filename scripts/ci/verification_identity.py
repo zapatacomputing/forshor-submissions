@@ -35,7 +35,8 @@ VERIFY_PATH = ["evaluation/summary_tex.py", "evaluation/archive_policy.py", "eva
                ".github/actions/forshor-rust-environment", ".github/workflows/table-generation-submission.yml"]
 # Fingerprints of INPUTS whose PUBLISHED results main still accepts: main's fingerprint -> earlier fingerprints. A result
 # published under them keeps its publication (its receipt, archive record and ciVerification stamp) and is not verified
-# again. A new verification is never carried: its marker must be main's own identity (publication.js `archive`), and a
+# again. A new verification is never carried: its marker must be main's own identity (publication.js `archive`; a ForShor-Rust
+# verification that is not is verified again under main's rules there instead of being refused), and a
 # pull request whose base differs from main in INPUTS is refused before any work (submission_admission.js
 # `requireCurrentBase`). It applies only while main's fingerprint is exactly the key: the next change to any input ends it.
 # This file is not an input, so writing the table does not move the fingerprint it names: the key is the fingerprint of
@@ -78,8 +79,14 @@ CARRIED = {
     # merge base): a composed design's plain product request priced without its default module's leaf options (leaf_method,
     # max_error, max_leaf_bits, rest), which the order-finding run prices (new results only; no published row is
     # re-verified), and main's fingerprint at 588d934 (73aa0420, this change's merge base): a maintenance test reads main's
-    # seeded Submission/policy.json on a submission pull request's merge commit (no verification or price changes).
-    "4be38588ce421877e8de64ef5b5a719f46e06a55939f3f229fc9854490dd52d6": (
+    # seeded Submission/policy.json on a submission pull request's merge commit (no verification or price changes), and
+    # main's fingerprint at 7ccb897 (4be38588, this change's merge base; unchanged since 4dfcc86): a published row
+    # stamped with the accepted release that re-priced it, one board delta rule shared by the intake and the exporter, leaf
+    # and scanned-width panels as the results contract spells them, a non-preset declared delta refused by name, the
+    # PhaseProduct entry handed to the binary on every route, and a ForShor-Rust verification under an earlier fingerprint
+    # verified again by the publish step (new results only; a published row is re-verified only by that step or an
+    # operator re-price, under main's rules).
+    "1a50075ceba3a316d0cf2e75ba35c283ebdaf8fae96cc4f2c110fbbce4a52b20": (
         "098ed0fa94a3e67d446090a1ef4e74e2beb04d995b0ea9323f4e5b8067bb8859",
         "01d74b1e80519e2ce10c5b13ca101257f84c33c5332ad7481ff8c2fadaa95ced",
         "84eb85dea44af8f1ecf5d7653cf4c1222f6682a556582956f2b2d3fc888132b4",
@@ -94,6 +101,7 @@ CARRIED = {
         "cd84cb0806468075297ebff676706fddc7789a2212555fe153a1e0fcd60db0b3",
         "10dc5e95344a1400188d283ba2ce8f661108549421039cdd7072fcb98afdf8f2",
         "73aa042054f25c9a687b492f6456c129bdfce7c0a3005a6e25b5e9356202cc93",
+        "4be38588ce421877e8de64ef5b5a719f46e06a55939f3f229fc9854490dd52d6",
     ),
 }
 
