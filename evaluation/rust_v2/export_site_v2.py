@@ -4144,6 +4144,16 @@ def _build_pp_overlay_leaf_block(
 
 
 
+def _bill_t_value(bill: dict[str, Any]) -> Optional[float]:
+    """A ForShor-Rust bill's T as a float: `T`, else the exact `T_num / T_den`."""
+    t = bill.get("T")
+    if isinstance(t, (int, float)) and not isinstance(t, bool) and math.isfinite(float(t)):
+        return float(t)
+    if bill.get("T_num") is not None and bill.get("T_den") is not None:
+        return float(Fraction(int(bill["T_num"]), int(bill["T_den"])))
+    return None
+
+
 def _build_leaf_block(
     leaf_decl: dict[str, Any],
     board: str,
@@ -4500,7 +4510,20 @@ def _build_leaf_block(
                     "lawA": a_law,
                     "lawB": b_law,
                 }
-            sh_ranked_t = af_base_t + af_products * (m_rate - af_rate)
+            # The ranked T is ForShor-Rust's own leaf_overlay bill, never this exporter's float law. The rotations the
+            # leaf replaces are the bill's leaf sites (on a coherent full run the exponent IQFT stays Ross-Selinger, so it
+            # is not one of them); the law over those rotations must reproduce the bill, as a cross-check.
+            bill_sites = attr.get("sites") if isinstance(attr.get("sites"), dict) else {}
+            leaf_site_rots = sum(int(v.get("rotations", 0)) for v in bill_sites.values()
+                                 if isinstance(v, dict) and v.get("source") == "leaf")
+            if leaf_site_rots > 0:
+                af_products = leaf_site_rots
+            bill_t = _bill_t_value(leaf_bill)
+            law_t = af_base_t + af_products * (m_rate - af_rate)
+            if bill_t is None or not math.isclose(law_t, bill_t, rel_tol=1e-9):
+                raise RuntimeError(f"ancilla-free {method} leaf on {board} at {delta}: the synthesis law over {af_products} "
+                                   f"rotations gives T {law_t!r}, ForShor-Rust's bill {bill_t!r}")
+            sh_ranked_t = bill_t
             sh_q = af_base_q + af_extra
             params_sh: dict[str, Any] = {
                 "baseT": af_base_t,
