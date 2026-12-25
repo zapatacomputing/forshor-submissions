@@ -6493,7 +6493,8 @@ def _build_product_panel_core(
             if exact_widths
             else "scan operand widths verified by ForShor-Rust"
         ),
-        "widths": "exact" if exact_widths else "scan",
+        # The results contract's `widths` enum is "exact" | "scanned" (`policyPanelSchema`).
+        "widths": "exact" if exact_widths else "scanned",
         "window": [int(leaf_lvl["width"]), n],
         "agree": agree,
         "engine2T": engine2_t,
@@ -6559,6 +6560,12 @@ def _build_product_panel_core(
             if "probe_qubits" in kf:
                 kf_out["probeQubits"] = int(kf["probe_qubits"])
             panel["kickForm"] = kf_out
+    if not exact_widths:
+        # Scanned widths are published with the ForShor-Rust request's declaration (`checkPanel`: scanned widths need
+        # composeSpec.exactWidths = false), beside `widths: "scanned"`.
+        spec = panel.get("composeSpec") if isinstance(panel.get("composeSpec"), dict) else {"schema": COMPOSE_SPEC_SCHEMA}
+        spec["exactWidths"] = False
+        panel["composeSpec"] = spec
     return panel, panel_eps
 
 
