@@ -238,7 +238,7 @@ class StarterError(ValueError):
 ADAPTIVE_B3_LEAF_REFUSAL = (
     'adaptive_b3_not_a_leaf: adaptive_b3 is not a leaf; ForShor-Rust offers adaptive-b3 only as a primitive selector (backend "adaptive-b3"), '
     "and the PhaseProduct and PhaseTripleProduct boards do not price it; remove the adaptive_b3 leaf and choose a leaf the board offers: "
-    "rotations or uniform on any board, signed_product or cma off the PhaseTripleProduct board, hwp or load_free_leaf_p in an order-finding design"
+    "rotations, uniform, hwp or load_free_leaf_p on any board, signed_product or cma off the PhaseTripleProduct board"
 )
 
 # The quotient_stream multiplier topology and its quotient-* profiles are offered only with a ForShor-Rust release that
@@ -257,7 +257,8 @@ def _quotient_stream_priced() -> bool:
 
 
 QUOTIENT_STREAM_REFUSAL = (
-    'quotient_stream_unavailable: the quotient_stream multiplier topology and its quotient-* profiles are not offered on any board; '
+    'quotient_stream_unavailable: the quotient_stream multiplier topology and its quotient-* profiles are not offered by the ForShor-Rust '
+    'release this check runs, which does not price them by their verified lowering (v1.0.2 and later do); '
     'use the reference multiplier (omit "multiplier" or set it to "reference")'
 )
 

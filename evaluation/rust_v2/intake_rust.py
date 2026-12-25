@@ -97,14 +97,15 @@ A2Z_REFUSAL = (
 ADAPTIVE_B3_LEAF_REFUSAL = (
     'adaptive_b3_not_a_leaf: adaptive_b3 is not a leaf; ForShor-Rust offers adaptive-b3 only as a primitive selector (backend "adaptive-b3"), '
     "and the PhaseProduct and PhaseTripleProduct boards do not price it; remove the adaptive_b3 leaf and choose a leaf the board offers: "
-    "rotations or uniform on any board, signed_product or cma off the PhaseTripleProduct board, hwp or load_free_leaf_p in an order-finding design"
+    "rotations, uniform, hwp or load_free_leaf_p on any board, signed_product or cma off the PhaseTripleProduct board"
 )
 # The quotient_stream multiplier topology (`"quotient_stream"`, `"quotientStream"`, a `{"topology": "quotient_stream"}` object
 # and every `quotient-*` profile, which all route to ForShor-Rust's quotient-stream assembly) is offered only while CI runs
 # a release that prices it by the verified lowering (`epoch_rust.quotient_stream_priced`, ForShor-Rust v1.0.2 on); under any
 # other release it is refused by name before any work, with this sentence (the site contract prints the same one).
 QUOTIENT_STREAM_REFUSAL = (
-    'quotient_stream_unavailable: the quotient_stream multiplier topology and its quotient-* profiles are not offered on any board; '
+    'quotient_stream_unavailable: the quotient_stream multiplier topology and its quotient-* profiles are not offered by the ForShor-Rust '
+    'release this check runs, which does not price them by their verified lowering (v1.0.2 and later do); '
     'use the reference multiplier (omit "multiplier" or set it to "reference")'
 )
 # The split_step_compare multiplier topology (`"split_step_compare"`, `"splitCompare"`, a `{"topology": "split_step_compare"}`

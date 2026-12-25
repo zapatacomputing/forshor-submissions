@@ -7430,7 +7430,8 @@ _SITE_MULTIPLIERS = ("reference", "quotient_stream", "split_step_compare")
 # topology by its verified lowering (`epoch_rust.quotient_stream_priced`), the exporter neither routes one to the binary nor
 # writes a composeSpec that names it.
 QUOTIENT_STREAM_REFUSAL = (
-    'quotient_stream_unavailable: the quotient_stream multiplier topology and its quotient-* profiles are not offered on any board; '
+    'quotient_stream_unavailable: the quotient_stream multiplier topology and its quotient-* profiles are not offered by the ForShor-Rust '
+    'release this check runs, which does not price them by their verified lowering (v1.0.2 and later do); '
     'use the reference multiplier (omit "multiplier" or set it to "reference")'
 )
 

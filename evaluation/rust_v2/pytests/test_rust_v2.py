@@ -4316,3 +4316,30 @@ def test_derived_pool_fit_is_shared_by_verify_and_cold_reverify(monkeypatch):
     assert out_req is req and calls == [4_999_999]
     src = inspect.getsource(intake_rust)
     assert src.count("_fit_derived_pool(") == 3  # definition, verification, cold re-verify
+
+
+def test_refusal_sentences_say_what_the_pinned_release_offers():
+    """The leaf menu in the adaptive_b3 refusal and the quotient_stream refusal are true under the pinned verifier: every leaf
+    the sentence offers "on any board" is accepted by the intake on the PhaseProduct and PhaseTripleProduct boards, and the
+    quotient_stream sentence names the release condition instead of claiming no board offers it."""
+    sys.path.insert(0, str(EVAL_DIR / "starter" / "pack"))
+    import starter
+
+    sentence = intake_rust.ADAPTIVE_B3_LEAF_REFUSAL
+    assert sentence == starter.ADAPTIVE_B3_LEAF_REFUSAL
+    assert "in an order-finding design" not in sentence
+    any_board = sentence.split("choose a leaf the board offers: ", 1)[1].split(" on any board", 1)[0]
+    forms = [f.strip() for f in any_board.replace(" or ", ", ").split(",") if f.strip()]
+    assert set(forms) == {"rotations", "uniform", "hwp", "load_free_leaf_p"}
+    leaves = {"rotations": {"form": "rotations", "method": "fallback"}, "uniform": {"form": "uniform"},
+              "hwp": {"form": "hwp"}, "load_free_leaf_p": {"form": "load_free_leaf_p", "catalyst_bits": 32}}
+    for form in forms:
+        for doc in (_sample_pp_submission(), _sample_ptp_submission()):
+            doc["submitted"] = {"submitted_phase_leaf": {"schema": "forshor.phase-leaf/v1", **leaves[form]}}
+            got = intake_rust.validate_submission_doc(doc, allow_experiment=False)
+            assert got["submitted"]["submitted_phase_leaf"]["form"] == form, (form, doc["board"])
+
+    q = intake_rust.QUOTIENT_STREAM_REFUSAL
+    assert q == starter.QUOTIENT_STREAM_REFUSAL == export_site_v2.QUOTIENT_STREAM_REFUSAL
+    assert "not offered on any board" not in q and "release" in q
+    assert epoch_rust.quotient_stream_priced() is True        # the pinned verifier offers it, so intake never prints the sentence
