@@ -606,3 +606,30 @@ test('a Submission/policy.json above 1 MB is read from the exact blob GitHub ide
   blob = Buffer.from(jsonSrc.replace('xx', 'xy'));
   await assert.rejects(policy.prepare(f.input), /Source blob identity mismatch/);
 }));
+
+test('a ForShor-Rust policy verified again takes only the exact source and summary at the head from GitHub, never the run\'s record', () => fixture(async f => {
+  const jsonSrc = '{"schema":"forshor-rust.submission/v1","board":"pp","request":{"mode":"PhaseProduct","bands":[]},"submitted":{}}\n';
+  const sumSrc = '\\section{Summary} Rust verification.\n';
+  // A forged artifact record is ignored entirely.
+  fs.writeFileSync('artifacts/verification.json', JSON.stringify({ schema: 'forshor.rust-policy-verification/v1', login: 'someone-else',
+    sourceText: 'forged', bills: { 'pp/1e-2': { Q: 1, T: 1 } } }));
+  f.input.result = { kind: 'rust-policy', challenge: 'forshor-rust-policy', status: 'failure', policy: { digest: 'd'.repeat(64) } };
+  f.input.reverify = { fingerprint: 'e'.repeat(64), verifyPath: null, verdict: 'failure' };
+  f.input.github.rest.pulls.listFiles = async () => [
+    { filename: 'Submission/policy.json', status: 'modified' }, { filename: 'Submission/summary.tex', status: 'added' }];
+  f.input.github.rest.repos.getContent = async p => ({ data: { type: 'file', encoding: 'base64',
+    content: Buffer.from(p.path === 'Submission/summary.tex' ? sumSrc : jsonSrc).toString('base64') } });
+  await policy.prepare(f.input);
+  const v = JSON.parse(fs.readFileSync('artifacts/verification.json', 'utf8'));
+  assert.deepEqual(Object.keys(v).sort(), ['ciVerification', 'login', 'schema', 'sourceFormat', 'sourceSha256', 'sourceText',
+    'summaryBytes', 'summarySha256', 'summarySource'].sort());
+  assert.equal(v.sourceText, jsonSrc); assert.equal(v.login, 'contributor'); assert.equal(v.summarySource, sumSrc);
+  assert.deepEqual(v.ciVerification.reverifiedFrom, f.input.reverify);
+  assert.equal(v.ciVerification.fingerprint, f.input.identity.fingerprint);
+  const metadata = JSON.parse(fs.readFileSync('evaluation-metadata.json', 'utf8'));
+  assert.equal(metadata.reverify, true); assert.equal(metadata.kind, 'rust-policy');
+  // A Lean policy is never verified again by the publish step.
+  f.input.github.rest.pulls.listFiles = async () => [{ filename: 'TableGeneration/Submission/Policy.lean', status: 'modified' }];
+  f.input.result = { kind: 'policy', challenge: 'forshor-policy' };
+  await assert.rejects(policy.prepare(f.input), /Only a ForShor-Rust policy is verified again/);
+}));

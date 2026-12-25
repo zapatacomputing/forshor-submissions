@@ -87,7 +87,7 @@ const stale = (oldTree, newTree, extra = {}) => rig({ pr: { base: { sha: OLD } }
 
 test('a run whose base predates a changed verification input is refused with no re-run, and the message says what to do', async () => {
   const r = stale(TREE(), TREE({ lean: 'new', wf: 'w2' }));
-  await assert.rejects(go(r), /started from base 3b90346b; main is 5b41e23c and 1 verification input\(s\) changed .*evaluation\/tree_route\/lean_modules\.py.*could not be published.*open a new submission pull request from the current main.*PR #9 keeps its base.*allow_stale_base/s);
+  await assert.rejects(go(r), /started from base 3b90346b; main is 5b41e23c and 1 verification input\(s\) changed .*evaluation\/tree_route\/lean_modules\.py.*could not be published.*open a new submission pull request from the current main.*keeps the old base.*allow_stale_base/s);
   assert.equal(r.calls.length, 0);
 });
 test('a dry run applies the same refusal (it exists to predict the real run)', async () => {

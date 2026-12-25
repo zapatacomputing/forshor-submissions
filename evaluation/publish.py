@@ -5,6 +5,7 @@ import base64
 import argparse
 import copy
 import datetime as dt
+import gzip
 import json
 import os
 from pathlib import Path
@@ -65,9 +66,43 @@ def publish_with_recovery(metadata, fetch_state, refresh_archive, estimate, send
     raise AssertionError('Unreachable')
 
 
+#: The largest request body the publisher reads as plain JSON (its server's limit).
+PLAIN_BODY_LIMIT = 8_000_000
+
+
+class RequestTooLarge(RuntimeError):
+    """The request is larger than the publisher can read and the publisher does not take a compressed body: a condition of the
+    publishing side (it decides nothing about the submission), reported as "could not complete" and recoverable once it does."""
+
+
+_ENCODINGS: dict = {}
+
+
+def request_encodings(url, token):
+    """The request encodings the publisher at `url`'s origin advertises (`GET /v2/release` `requestEncodings`); [] when it says none."""
+    base = url.split('/v2/', 1)[0] if '/v2/' in url else url.rstrip('/')
+    if base not in _ENCODINGS:
+        try:
+            release = request_json(base + '/v2/release', token)
+            enc = release.get('requestEncodings') if isinstance(release, dict) else None
+            _ENCODINGS[base] = [e for e in enc if isinstance(e, str)] if isinstance(enc, list) else []
+        except (RetryPublication, PublisherRejected):
+            return []
+    return _ENCODINGS[base]
+
+
 def request_json(url, token, payload=None):
-    request = urllib.request.Request(url, headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'},
-                                     data=json.dumps(payload).encode() if payload is not None else None)
+    headers = {'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'}
+    data = json.dumps(payload).encode() if payload is not None else None
+    if data is not None and len(data) > PLAIN_BODY_LIMIT:
+        # A large priced request (a PhaseProduct entry's panels run to 10-17x its source) is sent gzip-compressed, which the publisher
+        # reads up to its own decompressed limit; a publisher that does not advertise it cannot take the request at all.
+        if 'gzip' not in request_encodings(url, token):
+            raise RequestTooLarge(f'the publication request is {len(data):,} bytes, above the {PLAIN_BODY_LIMIT:,} bytes the publisher reads '
+                                  'uncompressed, and the publisher does not take a compressed request')
+        data = gzip.compress(data, mtime=0)
+        headers['Content-Encoding'] = 'gzip'
+    request = urllib.request.Request(url, headers=headers, data=data)
     try:
         with urllib.request.urlopen(request, timeout=240) as response:
             return json.load(response)

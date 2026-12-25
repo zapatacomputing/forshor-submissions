@@ -123,8 +123,14 @@ const VERIFICATION_INPUTS = ['TableGeneration', 'TableGeneration.lean', 'scripts
   'scripts/policy_json_to_lean.py', 'scripts/ptp_policy_json_to_lean.py', 'scripts/ci/policy_source.py', 'evaluation/policy-trees.json',
   'evaluation/intake_v2.py', 'evaluation/starter/pack/harness/policy_options.py', 'evaluation/harness', 'evaluation/export_v2',
   'evaluation/export_v2/data/synthesis', 'evaluation/engine', 'evaluation/tree_route', 'evaluation/rust_v2'];
-const STALE_BASE = 'This pull request is based on an earlier main whose verification rules have since changed. Update your branch to the '
-  + 'current main (merge or rebase onto it) and push again, or open a new submission pull request from the current main.';
+// The one recovery instruction for a verification made under an earlier main's rules: admission, the publisher, the pull request notices
+// and the restart workflow all say this (publication.js, pr_publication.js, notify_submitters.js, restart_submission.js). A pull request's
+// base commit moves only when its branch takes in the current main: GitHub records the main commit a pushed merge brings in, so a commit
+// that does not include main (a plain push to the old branch) keeps the old base and would be out of date again.
+const STALE_BASE_ACTION = 'bring this pull request\'s branch up to the current main (merge main into it, for example with GitHub\'s '
+  + '"Update branch" button, or rebase onto it) and push, or open a new submission pull request from the current main; a new commit that '
+  + 'does not include the current main keeps the old base and is checked with the old rules';
+const STALE_BASE = `To verify under the current rules, ${STALE_BASE_ACTION}.`;
 
 /** The git object id of every verification input at `sha` (null when absent): equal ids mean equal `git ls-tree -r` entries. */
 async function inputsAt(github, repo, sha) {
@@ -392,4 +398,4 @@ async function wait(args) {
     : 'No admission run was created for this attempt (GitHub delivers the event that starts it late or not at all in some incidents).'} Retry the verification later.`);
 }
 
-module.exports = { admit, wait, requireCurrentBase, VERIFICATION_INPUTS, STALE_BASE, decision, limitsOf, intakeStateOf, readIntakeState, recordOf, REPOSITORY_ID, VERIFY, ADMISSION, CODES, INTAKE_STATES, GATE_STEP, VERIFY_JOB, WAIT_POLLS };
+module.exports = { admit, wait, requireCurrentBase, VERIFICATION_INPUTS, STALE_BASE, STALE_BASE_ACTION, decision, limitsOf, intakeStateOf, readIntakeState, recordOf, REPOSITORY_ID, VERIFY, ADMISSION, CODES, INTAKE_STATES, GATE_STEP, VERIFY_JOB, WAIT_POLLS };

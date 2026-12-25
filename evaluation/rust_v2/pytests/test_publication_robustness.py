@@ -188,3 +188,19 @@ def test_a_record_whose_price_a_new_release_moves_is_verified_again_not_stranded
     _restamp(ver, {**VERIFIER, "binarySha256": VERIFIER_LINUX}, bills=moved)
     with pytest.raises(ValueError, match="cold re-verify T mismatch"):
         _publish(tmp_path, ver, ci_binary, runner, _live_state(), [], archive=_archive(tmp_path / "again"))
+
+
+def test_a_push_during_publication_stops_it_before_the_archive_write_and_before_any_send(tmp_path, ci_binary):
+    """G24: the head is re-read right before the archive write and before every send; a moved head publishes nothing."""
+    runner = base._mock_forshor_runner(include_circuit_ir=True)
+    ver = _verify(tmp_path, ci_binary, runner)
+    arch = _archive(tmp_path)
+    index = (arch / "leaderboard/policy-submissions.json").read_bytes()
+    sent: List[Dict[str, Any]] = []
+    with pytest.raises(intake_rust.Superseded):
+        _publish(tmp_path, ver, ci_binary, runner, _live_state(), sent, archive=arch, head_current=lambda: False)
+    assert sent == [] and (arch / "leaderboard/policy-submissions.json").read_bytes() == index
+    answers = iter([True, False])   # current at the archive write, moved before the send
+    with pytest.raises(intake_rust.Superseded):
+        _publish(tmp_path, ver, ci_binary, runner, _live_state(), sent, archive=_archive(tmp_path / "b"), head_current=lambda: next(answers))
+    assert sent == []

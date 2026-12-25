@@ -95,7 +95,7 @@ async function accepted({ github, context, identity, readJson }) {
   return { receipt, verification, base };
 }
 
-async function prepareRust({ github, context, core, run, pr, identity, result, recovered, details, files }) {
+async function prepareRust({ github, context, core, run, pr, identity, result, recovered, reverify, details, files }) {
   const login = details.user.login;
   const names = files.map(f => f.filename);
   const legacyCompat = names.includes(SOURCE);
@@ -108,7 +108,15 @@ async function prepareRust({ github, context, core, run, pr, identity, result, r
     throw new Error('summary.tex may be added or edited, not deleted');
 
   let verification;
-  if (recovered) {
+  if (reverify) {
+    // Verified again by the publish step under main's own rules (publication.js `archive`): nothing of the source run's record is used. Only
+    // the exact source and summary at the pull request's head, read from GitHub here, go to intake_rust's `reverify_record`.
+    const source = await content(github, context, expectedSource, pr.headSha, { strict: true });
+    const summary = await summaryAt(github, context, expectedSummary, pr.headSha);
+    verification = { schema: RUST_POLICY_SCHEMA, login, sourceFormat: legacyCompat ? 'Policy.lean' : 'policy.json',
+      sourceText: source, sourceSha256: digest(source),
+      ...(summary === null ? {} : { summarySource: summary, summarySha256: digest(summary), summaryBytes: Buffer.byteLength(summary, 'utf8') }) };
+  } else if (recovered) {
     const archivedSourceName = recovered.verification.sourceFormat === 'Policy.lean' ? 'Policy.lean' : 'Submission.policy.json';
     verification = {
       ...recovered.verification,
@@ -135,7 +143,9 @@ async function prepareRust({ github, context, core, run, pr, identity, result, r
         || verification.summaryBytes !== Buffer.byteLength(summaryHead, 'utf8'))
     throw new Error('Summary evidence does not match the exact summary.tex submitted at the head commit');
 
-  const receipt = recovered?.receipt ?? { ...identity, runId: String(run.id), runAttempt: run.run_attempt, pullRequest: pr.number };
+  // A re-verified record is archived under main's own identity (the rules it is verified with); `reverifiedFrom` says what the source run had.
+  const receipt = recovered?.receipt ?? { ...identity, runId: String(run.id), runAttempt: run.run_attempt, pullRequest: pr.number,
+    ...(reverify ? { reverifiedFrom: { fingerprint: reverify.fingerprint ?? null, verifyPath: reverify.verifyPath ?? null, verdict: reverify.verdict ?? null } } : {}) };
   if (receipt.pullRequest !== pr.number) throw new Error('Archived verification belongs to another PR');
   verification.ciVerification = receipt;
   fs.mkdirSync('artifacts', { recursive: true });
@@ -144,20 +154,24 @@ async function prepareRust({ github, context, core, run, pr, identity, result, r
   fs.writeFileSync('evaluation-metadata.json', JSON.stringify({
     kind: 'rust-policy', repository: REPOSITORY, headSha: pr.headSha, runId: receipt.runId,
     githubLogin: login, pullRequestUrl: `https://github.com/${REPOSITORY}/pull/${pr.number}`,
-    pullRequest: pr.number, submittedAt: details.created_at, evaluationKey, policyDigest: verification.digest,
+    pullRequest: pr.number, submittedAt: details.created_at, evaluationKey,
+    policyDigest: verification.digest ?? (typeof result?.policy?.digest === 'string' ? result.policy.digest : null),
+    ...(reverify ? { reverify: true } : {}),
   }));
   core.setOutput('kind', 'rust-policy');
-  await core.summary.addHeading(recovered ? 'Reusing archived ForShor-Rust policy verification' : 'ForShor-Rust policy verified; ready to publish')
+  await core.summary.addHeading(reverify ? 'ForShor-Rust policy to be verified again under main\'s rules'
+    : recovered ? 'Reusing archived ForShor-Rust policy verification' : 'ForShor-Rust policy verified; ready to publish')
     .addRaw('The trusted publishing step cold re-verifies this submission with the pinned ForShor-Rust binary, appends to the archive, and updates the v2 boards.\n').write();
 }
 
-async function prepare({ github, context, core, run, pr, identity, result, recovered }) {
+async function prepare({ github, context, core, run, pr, identity, result, recovered, reverify }) {
   const { data: details } = await github.rest.pulls.get({ ...context.repo, pull_number: pr.number });
   const login = details.user.login;
   const files = await github.paginate(github.rest.pulls.listFiles, { ...context.repo, pull_number: pr.number });
   if ((recovered && isRustRecord(recovered.verification)) || (!recovered && result?.kind === 'rust-policy')) {
-    return prepareRust({ github, context, core, run, pr, identity, result, recovered, details, files });
+    return prepareRust({ github, context, core, run, pr, identity, result, recovered, reverify, details, files });
   }
+  if (reverify) throw new Error('Only a ForShor-Rust policy is verified again by the publish step');
   // Exactly the policy, or the policy and its optional summary.tex: nothing else, no rename, no copy, and a summary alone is not a submission.
   const names = files.map(f => f.filename);
   if (files.length < 1 || files.length > 2 || new Set(names).size !== files.length || !names.includes(SOURCE)

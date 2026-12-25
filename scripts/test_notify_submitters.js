@@ -137,7 +137,7 @@ test('a stopped run whose base moved, or is unknown, says nothing about a mainta
   for (const staleBase of [true, undefined]) for (const cause of STOPS) {
     const b = stop(cause, { staleBase });
     assert.doesNotMatch(b, /re-run|retry verification|maintainer can/i, `${cause} ${staleBase}`);
-    assert.match(b, /open a new submission pull request from the current `main` \(a new commit on this pull request is checked with the rules of the `main` it was opened from, which may be older\)/, `${cause} ${staleBase}`);
+    assert.ok(b.includes(require('./ci/submission_admission.js').STALE_BASE_ACTION), `${cause} ${staleBase}`);
     assert.doesNotMatch(b, /starts a new check against the current/, `${cause} ${staleBase}`);
     assert.ok(b.includes(`(${RUN_URL})`) || cause === 'admission' || cause === 'cancelled' || cause === 'startup' || cause === 'no_result' || cause === 'quota', `${cause} links the run`);
   }
@@ -584,7 +584,7 @@ test('quota: the comment says nothing was checked, it is not a verdict, and what
   const b = notify.buildComment({ outcome: 'incomplete', login: 'contributor', headSha: HEAD, runUrl: RUN_URL, cause: 'quota' });
   assert.ok(b.startsWith(`<!-- forshor-notify:${HEAD}:incomplete -->\n### Not started: submission limit reached`));
   assert.match(b, /@contributor, commit `aaaaaaa` was not checked/); assert.match(b, /not a verdict on your policy/);
-  assert.match(b, /wait for .*earlier verification/i); assert.match(b, /open a new submission pull request from the current `main`/);
+  assert.match(b, /wait for .*earlier verification/i); assert.ok(b.includes(require('./ci/submission_admission.js').STALE_BASE_ACTION));
   assert.doesNotMatch(b, /You do not need to change anything|ended without a result|by a maintainer/);
   assert.ok(b.includes(`(${RUN_URL})`));
 });
@@ -828,7 +828,7 @@ test('inspect/post: intake_paused posts clean non-verdict pause wording, never c
     assert.doesNotMatch(comment, /submission limit reached|ended without a result|Rejected|@everyone|injected text/i);
     assert.equal(/re-run/.test(comment), expectRerun);
     if (!expectRerun) {
-      assert.match(comment, /open a new submission pull request from the current `main`/);
+      assert.ok(comment.includes(require('./ci/submission_admission.js').STALE_BASE_ACTION));
     }
   }
 }));

@@ -464,7 +464,7 @@ test('the admission copy of the verification inputs is exactly verification_iden
 test('a base whose verification inputs differ from main is refused with the update-your-branch message; equal inputs pass', async () => {
   const stale = treeStore({ [MAIN]: files({ 'evaluation/policy-trees.json': 't2' }), [OLD_BASE]: files() });
   await rejectsWith(admission.requireCurrentBase(stale.github, REPO, OLD_BASE),
-    /^\[admission:stale\] This pull request is based on an earlier main whose verification rules have since changed\. Update your branch to the current main/);
+    /^\[admission:stale\] To verify under the current rules, bring this pull request's branch up to the current main \(merge main into it/);
   const docsOnly = treeStore({ [MAIN]: files({ 'README.md': 'r2' }), [OLD_BASE]: files() });
   await admission.requireCurrentBase(docsOnly.github, REPO, OLD_BASE);
   const current = treeStore({ [MAIN]: files() });

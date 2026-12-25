@@ -6,7 +6,7 @@
 // repository's own token the triggering actor. It never reopens a PR, never
 // pushes, and refuses anything that is not the latest failed/cancelled
 // verification of a still-open PR at the same head.
-const { REPOSITORY_ID, VERIFY } = require('./submission_admission.js');
+const { REPOSITORY_ID, VERIFY, STALE_BASE } = require('./submission_admission.js');
 const { retrying } = require('./github_retry.js');
 const REPOSITORY = 'zapatacomputing/forshor-submissions';
 const RESTARTABLE = new Set(['failure', 'cancelled', 'timed_out']);
@@ -76,7 +76,7 @@ async function restart({ github: client, context, core, runId, dryRun = false, i
     const list = inputsMoved.slice(0, 8).join(', ');
     throw new Error(`Run ${id} started from base ${baseSha.slice(0, 8)}; main is ${mainSha.slice(0, 8)} and ${inputsMoved.length} verification input(s) changed since `
       + `(${list}). A re-run reuses the old rules and its result could not be published (stale verification). `
-      + `Ask ${pr.user.login} to open a new submission pull request from the current main (a new commit on PR #${pr.number} keeps its base), or re-run with allow_stale_base.`);
+      + `Tell ${pr.user.login}: ${STALE_BASE} Or re-run with allow_stale_base (a ForShor-Rust policy is then verified again under main's rules when it is published).`);
   }
   const note = `Run ${id} (attempt ${run.run_attempt}, ${run.conclusion}) for PR #${pr.number} by ${pr.user.login} at ${run.head_sha.slice(0, 8)}.`;
   if (dryRun) {

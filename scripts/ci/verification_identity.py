@@ -25,6 +25,14 @@ INPUTS = ["TableGeneration", "TableGeneration.lean", "scripts/verifier.py",
           "scripts/policy_json_to_lean.py", "scripts/ptp_policy_json_to_lean.py", "scripts/ci/policy_source.py",
           "evaluation/policy-trees.json", "evaluation/intake_v2.py", "evaluation/starter/pack/harness/policy_options.py",
           "evaluation/harness", "evaluation/export_v2", "evaluation/export_v2/data/synthesis", "evaluation/engine", "evaluation/tree_route", "evaluation/rust_v2"]
+# The rest of the ForShor-Rust verify path: files a verification reads that decide which binary runs, which catalogue row
+# it sees, or how its record is read back, but that are not verification RULES (a change here must not refuse every open
+# pull request as stale at admission, as an INPUTS change does). They have their own fingerprint, recorded beside the
+# identity (`verification-path.json`) and checked by the publisher (publication.js `archive`): a ForShor-Rust verification
+# whose verify path differs from main's is verified again under main's rules before anything is archived.
+VERIFY_PATH = ["evaluation/summary_tex.py", "evaluation/archive_policy.py", "evaluation/publish.py", "evaluation/publish_v2.py",
+               "scripts/ci/rust_environment.py", "scripts/ci/pp_entry.py", "scripts/ci/intake-state.json",
+               ".github/actions/forshor-rust-environment", ".github/workflows/table-generation-submission.yml"]
 # Fingerprints of INPUTS whose PUBLISHED results main still accepts: main's fingerprint -> earlier fingerprints. A result
 # published under them keeps its publication (its receipt, archive record and ciVerification stamp) and is not verified
 # again. A new verification is never carried: its marker must be main's own identity (publication.js `archive`), and a
@@ -105,6 +113,16 @@ def identity(root: Path, head: str) -> dict:
     return _identity(head, hashlib.sha256(tree).hexdigest())
 
 
+def path_identity(root: Path, head: str) -> dict:
+    """The verify-path fingerprint (`VERIFY_PATH`) of this checkout for `head`."""
+    if not SHA.fullmatch(head):
+        raise ValueError("Invalid submission commit")
+    tree = subprocess.check_output(["git", "--no-replace-objects", "ls-tree", "-r", "HEAD", "--", *VERIFY_PATH], cwd=root)
+    if not tree:
+        raise ValueError("Verify-path files are missing")
+    return {"schema": "forshor-verify-path/v1", "headSha": head, "fingerprint": hashlib.sha256(tree).hexdigest()}
+
+
 def accepted(root: Path, head: str) -> list[dict]:
     """The identities a verification of `head` may carry on this checkout: its own first, then `head` under each
     fingerprint `CARRIED` keeps for this checkout's fingerprint."""
@@ -124,6 +142,11 @@ def write_identity(root: Path, head: str, out: Path) -> dict:
     expected = identity(root, head)
     out.mkdir(parents=True, exist_ok=True)
     (out / "verification-identity.json").write_text(json.dumps(expected))
+    try:
+        # Best effort: without it the publisher verifies a ForShor-Rust submission again under main's rules (the safe side).
+        (out / "verification-path.json").write_text(json.dumps(path_identity(root, head)))
+    except (ValueError, subprocess.CalledProcessError):
+        pass
     return expected
 
 
@@ -166,9 +189,12 @@ if __name__ == "__main__":
     parser.add_argument("--reuse", type=Path)
     parser.add_argument("--write-identity", type=Path, metavar="DIR", help="write DIR/verification-identity.json and nothing else (no network)")
     parser.add_argument("--accepted", action="store_true", help="print the identities a verification of --head may carry, this checkout's first")
+    parser.add_argument("--verify-path", action="store_true", help="print this checkout's verify-path fingerprint for --head")
     args = parser.parse_args()
     if args.accepted:
         print(json.dumps(accepted(args.root, args.head)))
+    elif args.verify_path:
+        print(json.dumps(path_identity(args.root, args.head)))
     elif args.write_identity:
         write_identity(args.root, args.head, args.write_identity)
     elif args.reuse:

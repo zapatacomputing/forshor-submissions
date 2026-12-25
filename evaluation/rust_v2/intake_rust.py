@@ -364,6 +364,10 @@ _MLOWGATE_MAX_SAFE_INT = (1 << 63) - 1
 _MLOWGATE_MAX_DEPTH = 256
 
 
+class Superseded(RuntimeError):
+    """The pull request moved on to a newer commit while this result was being published: not published, and not a verdict."""
+
+
 class StrictSubmissionError(ValueError):
     """Fail-closed error on malformed, non-strict, or oversized submission JSON."""
 
@@ -3144,6 +3148,7 @@ def publish_from(
     submitted_at: Optional[str] = None,
     reverify: bool = False,
     parity_archive: Optional[Path] = None,
+    head_current: Optional[Callable[[], bool]] = None,
 ) -> Dict[str, Any]:
     """Cold re-verify `forshor.rust-policy-verification/v1`, archive append-only, and publish via `publish_v2_with_recovery`.
 
@@ -3352,6 +3357,13 @@ def publish_from(
                 witness_root, row, binary=binary, catalog_path=catalog_path, call_cli=call_cli))
         template = _price_once()
 
+    def _require_current_head() -> None:
+        # A push to the pull request after the workflow inspected it supersedes this result: checked right before the archive write and
+        # before every send, so a mid-publish push cannot publish the old head beside the new one.
+        if head_current is not None and not head_current():
+            raise Superseded("the pull request has a newer commit; this older result is not archived or published")
+
+    _require_current_head()
     # Append-only archive write (preserves all 207 historical entries untouched!). It comes after the publisher's
     # state was read and the request was priced, so a request the live epoch cannot take is never archived. It is
     # idempotent for the same head commit and policy, so an already-published evaluation re-runs it harmlessly.
@@ -3391,13 +3403,17 @@ def publish_from(
     def _priced_template() -> Dict[str, Any]:
         return template if template is not None else _price_once()
 
+    def _send(payload: Dict[str, Any]) -> Dict[str, Any]:
+        _require_current_head()
+        return send_request(payload)
+
     pub_result = publish_v2.publish_v2_with_recovery(
         metadata,
         model,
         fetch_state,
         _priced_template,
         refresh_archive_fn,
-        send_request,
+        _send,
     )
 
     if sidecar_out is not None and "sidecar" in sidecar_holder:
@@ -3422,6 +3438,14 @@ def publish_from(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return receipt
+
+
+def _head_check(pull: int, head_sha: str) -> Callable[[], bool]:
+    """`publish_from`'s `head_current` for the trusted workflow: the pull request's head on GitHub is still `head_sha` (unreadable counts
+    as current; the workflow checked it just before)."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
+    import publish_policy
+    return lambda: publish_policy.head_is_current({"pullRequest": pull, "headSha": head_sha})
 
 
 _REASON_CODE_RE = re.compile(r"^([a-z][a-z0-9_]{2,63}|E:[A-Za-z0-9_.:-]{1,80}): ")
@@ -3459,6 +3483,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--publisher-url", default=None)
     ap.add_argument("--mode-profile", choices=("legacy", "rust_v21"), default="rust_v21")
     ap.add_argument("--workdir", type=Path, default=None)
+    ap.add_argument("--reverify", action="store_true",
+                    help="with --publish-from: verify the record's exact source again under this checkout's rules and publish that")
+    ap.add_argument("--head-check-pull", type=int, default=None,
+                    help="with --publish-from: re-read this pull request's head (GH_TOKEN) before archiving and before each send")
     args = ap.parse_args(argv)
 
     bin_path = args.binary or (Path(os.environ["FORSHOR_RUST_BIN"]) if os.environ.get("FORSHOR_RUST_BIN") else None)
@@ -3503,8 +3531,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             pin_path=args.pin,
             seal_key_file=args.seal_key_file,
             ir_compiler_path=args.ir_compiler,
+            reverify=args.reverify,
+            head_current=_head_check(args.head_check_pull, args.head_sha) if args.head_check_pull else None,
         )
         return 0
+    except Superseded as err:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps({"failed": True, "superseded": True, "stage": "superseded", "error": str(err)}, indent=2) + "\n",
+                            encoding="utf-8")
+        print(str(err), file=sys.stderr)
+        return 1
     except (StrictSubmissionError, legacy_lean_bridge.LegacyBridgeRejected, qualtran_crosscheck.QualtranCrosscheckError) as err:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         doc = {"refused": True, "fault": "verdict", "stage": "rust-intake", "reason": str(err)}

@@ -39,14 +39,29 @@ def main():
                     "digest": metadata["policyDigest"]}}))
         return 0
     if args.rust or kind == "rust-policy":
+        reverify = metadata.get("reverify") is True
+        if not head_is_current(metadata):
+            return superseded()
         # Ask the publisher first, so a request it refuses is refused with nothing archived (see rust_preflight.py).
-        from rust_preflight import preflight
-        reason = preflight(metadata, url, os.environ["PUBLISHER_TOKEN"], verification=Path("artifacts/verification.json").resolve(),
-                           archive=Path("archive").resolve(), binary=Path(os.environ["FORSHOR_RUST_BIN"]))
-        if reason is not None:
-            Path("publication-result.json").write_text(json.dumps({"refused": True, "stage": "publisher", "reason": reason}))
-            print(f"Rejected before archiving: {reason}", file=sys.stderr)
+        from rust_preflight import preflight_outcome
+        outcome = preflight_outcome(metadata, url, os.environ["PUBLISHER_TOKEN"], verification=Path("artifacts/verification.json").resolve(),
+                                    archive=Path("archive").resolve(), binary=Path(os.environ["FORSHOR_RUST_BIN"]), reverify=reverify)
+        if outcome is not None:
+            if outcome["kind"] == "verdict":
+                Path("publication-result.json").write_text(json.dumps({"refused": True, "stage": "publisher", "reason": outcome["reason"]}))
+                print(f"Rejected before archiving: {outcome['reason']}", file=sys.stderr)
+            else:
+                # Not a verdict: nothing is archived and the submission stays recoverable (a waiting design resumes by itself once its
+                # entry is published, pr_publication.js `resumeWaiting`; anything else is re-run by a maintainer).
+                deferred = {"failed": True, "stage": "publisher", "deferred": "dependency" if outcome["kind"] == "dependency" else "contract",
+                            "error": outcome["reason"]}
+                if outcome.get("waitsFor"):
+                    deferred["waitsFor"] = outcome["waitsFor"]
+                Path("publication-result.json").write_text(json.dumps(deferred))
+                print(f"Could not complete before archiving (not a verdict): {outcome['reason']}", file=sys.stderr)
             return 1
+        if not head_is_current(metadata):
+            return superseded()
         command = [
             sys.executable, "-B", str(REPO / "evaluation/rust_v2/intake_rust.py"),
             "--publish-from", "artifacts/verification.json",
@@ -65,6 +80,10 @@ def main():
         catalog = rust_entry_catalog(Path("artifacts/verification.json"), Path("archive"), Path("pp-entry-catalog.json"))
         if catalog is not None:
             command.extend(["--catalog", str(catalog)])
+        if reverify:
+            command.append("--reverify")
+        # intake_rust re-reads the pull request's head right before its archive write and before each send (G24, `head_is_current`).
+        command.extend(["--head-check-pull", str(metadata["pullRequest"])])
         code = subprocess.run(command, cwd=REPO).returncode
         surface_publisher_rejection(Path("publication-result.json"))
         return code
@@ -83,6 +102,39 @@ def main():
     code = subprocess.run(command, cwd=REPO).returncode
     surface_publisher_rejection(Path("publication-result.json"))
     return code
+
+
+def head_is_current(metadata, fetch=None) -> bool:
+    """Whether the pull request's head is still the verified commit (a push after `inspect` must not publish the old head). Only a moved
+    head is False: any failure to read it is left to the next check (the publisher's own idempotence keys stay the backstop)."""
+    head = pull_head(metadata["pullRequest"], fetch=fetch)
+    return head is None or head == metadata["headSha"]
+
+
+def pull_head(pull, fetch=None):
+    """The pull request's current head commit from GitHub, or None when it cannot be read."""
+    import urllib.request
+    token = os.environ.get("GH_TOKEN")
+    if fetch is None:
+        if not token:
+            return None
+
+        def fetch(url):
+            request = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return json.load(response)
+    try:
+        head = fetch(f"https://api.github.com/repos/zapatacomputing/forshor-submissions/pulls/{int(pull)}")["head"]["sha"]
+    except Exception:  # noqa: BLE001
+        return None
+    return head if isinstance(head, str) and re.fullmatch(r"[a-f0-9]{40}", head) else None
+
+
+def superseded() -> int:
+    Path("publication-result.json").write_text(json.dumps({"failed": True, "superseded": True, "stage": "superseded",
+                                                           "error": "the pull request has a newer commit; this older result is not published"}))
+    print("Superseded: the pull request has a newer commit; not publishing the older one", file=sys.stderr)
+    return 1
 
 
 def rust_entry_catalog(verification_path, archive, out):

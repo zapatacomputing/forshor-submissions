@@ -54,15 +54,59 @@ def scratch_archive(archive: Path, head_sha: str, into: Path) -> Path:
     return target
 
 
+#: A publisher rejection that is not a verdict on the submission. The publisher's typed reasons (core-v2 `reasonOf`) are its fixed check
+#: sentences (most with an `(R:...)` rule code) and contract-rule messages, which ARE verdicts; besides them it sends a schema failure
+#: (`Request failed validation: ...`: the request does not match the deployed contract, a deploy skew or an exporter fault on our side),
+#: `Unexpected <Error>` (a fault of the publisher), or no reason at all (for example the body-size limit). And one rule waits on
+#: another publication rather than judging this one: the PhaseProduct entry a design names is not published yet (`R:pp-input-unknown`).
+NOT_A_VERDICT_PREFIXES = ("Request failed validation", "Unexpected ")
+WAITS_FOR_ENTRY = "(R:pp-input-unknown)"
+
+
+def classify_rejection(code: int, reason: Optional[str]) -> str:
+    """'verdict' (the participant's), 'dependency' (waits for the named entry's publication) or 'publisher' (ours: could not complete)."""
+    if not isinstance(reason, str) or not reason.strip() or code in (404, 413) or reason.startswith(NOT_A_VERDICT_PREFIXES):
+        return "publisher"
+    if WAITS_FOR_ENTRY in reason:
+        return "dependency"
+    return "verdict"
+
+
+def named_entry(record: Dict[str, Any]) -> Optional[str]:
+    """The PhaseProduct entry the verified design names, from its canonical submission or its exact source."""
+    import intake_rust
+    sub = record.get("canonicalSubmission")
+    if not isinstance(sub, dict):
+        try:
+            text = record["sourceText"]
+            sub = (intake_rust.validate_submission_doc(intake_rust.legacy_lean_bridge.translate_lean_source(text))
+                   if record.get("sourceFormat") == "Policy.lean" else intake_rust.parse_strict_submission_json(text.encode("utf-8")))
+        except Exception:  # noqa: BLE001 -- only used to say what the publication waits for
+            return None
+    entry = sub.get("phaseProductEntry")
+    return entry if isinstance(entry, str) and len(entry) == 40 else None
+
+
 def preflight(metadata: Dict[str, Any], url: str, token: str, *, verification: Path, archive: Path, binary: Path,
               send: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None,
-              fetch_state: Optional[Callable[[], Dict[str, Any]]] = None) -> Optional[str]:
-    """The publisher's refusal reason, or None when it would accept (or cannot say)."""
+              fetch_state: Optional[Callable[[], Dict[str, Any]]] = None, reverify: bool = False) -> Optional[str]:
+    """The publisher's refusal reason when it is a verdict on the submission, or None (it would accept, cannot say, or the rejection is
+    not a verdict: see `preflight_outcome`)."""
+    outcome = preflight_outcome(metadata, url, token, verification=verification, archive=archive, binary=binary, send=send,
+                                fetch_state=fetch_state, reverify=reverify)
+    return outcome["reason"] if outcome and outcome["kind"] == "verdict" else None
+
+
+def preflight_outcome(metadata: Dict[str, Any], url: str, token: str, *, verification: Path, archive: Path, binary: Path,
+                      send: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None,
+                      fetch_state: Optional[Callable[[], Dict[str, Any]]] = None, reverify: bool = False) -> Optional[Dict[str, Any]]:
+    """None when the publisher would accept (or cannot say), else `{"kind": "verdict" | "dependency" | "publisher", "reason", "waitsFor"?}`.
+    Only a verdict refuses the submission; the other two leave it unarchived and recoverable (`publish_policy.py`)."""
     record = json.loads(verification.read_text())
     if (record.get("canonicalSubmission") or {}).get("experiment") is True:
-        return EXPERIMENT
+        return {"kind": "verdict", "reason": EXPERIMENT}
     import intake_rust
-    from publish import PublisherRejected, request_json
+    from publish import PublisherRejected, RequestTooLarge, request_json
     base = url.rstrip("/")
     send = send or (lambda payload: request_json(base + "/v2/check", token, payload))
     fetch_state = fetch_state or (lambda: request_json(base + "/v2/state", token))
@@ -73,12 +117,19 @@ def preflight(metadata: Dict[str, Any], url: str, token: str, *, verification: P
                 verification_path=verification, binary=binary, login=metadata["githubLogin"], pull=int(metadata["pullRequest"]),
                 head_sha=metadata["headSha"], run_id=str(metadata["runId"]),
                 archive_checkout=scratch_archive(archive, metadata["headSha"], work), out_path=work / "check-result.json",
-                fetch_state=fetch_state, send_request=send, local_archive_only=True, refresh_archive_fn=lambda: archive_view(archive, metadata["headSha"]))
+                fetch_state=fetch_state, send_request=send, local_archive_only=True, refresh_archive_fn=lambda: archive_view(archive, metadata["headSha"]),
+                reverify=reverify, parity_archive=archive)
         except PublisherRejected as error:
             if error.code == 404:   # a publisher without the check route: the real run decides, as before
                 print("rust_preflight: the publisher has no /v2/check; publishing without the pre-archive check", file=sys.stderr)
                 return None
-            return error.reason or str(error)
+            kind = classify_rejection(error.code, error.reason)
+            out = {"kind": kind, "reason": error.reason or str(error)}
+            if kind == "dependency":
+                out["waitsFor"] = named_entry(record)
+            return out
+        except RequestTooLarge as error:
+            return {"kind": "publisher", "reason": str(error)}
         except Exception as error:  # noqa: BLE001 -- not a publisher verdict: the real run decides (and reports) it
             print(f"rust_preflight: no verdict ({type(error).__name__}); the publishing run decides", file=sys.stderr)
             return None

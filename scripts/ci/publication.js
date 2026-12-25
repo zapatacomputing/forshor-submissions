@@ -9,6 +9,7 @@ const { parseExact } = require('./exact_json.js');
 const prPublication = require('./pr_publication.js');
 const { retrying } = require('./github_retry.js');
 const policyPublication = require('./policy_publication.js');
+const { STALE_BASE } = require('./submission_admission.js');
 const REPOSITORY = 'zapatacomputing/forshor-submissions';
 const sha = value => /^[a-f0-9]{40}$/.test(value);
 const WINDOWED_RESULT_SCHEMA = 'forshor.windowed-submission-result/v1';
@@ -27,6 +28,18 @@ function verificationIdentity(head) {
 function acceptedIdentities(head) {
   return JSON.parse(execFileSync('python3', ['scripts/ci/verification_identity.py', '--head', head, '--accepted'], { encoding: 'utf8' }));
 }
+
+// main's verify-path fingerprint (verification_identity.py VERIFY_PATH): the files a ForShor-Rust verification reads besides its rules.
+function verifyPathIdentity(head) {
+  return JSON.parse(execFileSync('python3', ['scripts/ci/verification_identity.py', '--head', head, '--verify-path'], { encoding: 'utf8' }));
+}
+
+// A maintainer's recovery (workflow_dispatch on main) may also take a verification run that FAILED, for a ForShor-Rust policy only: the publish
+// step verifies the exact source at the pull request's head again under main's rules (policy_publication.js `prepareRust`, `reverify`), so a
+// refusal caused by a fault since fixed on main is recoverable without the author pushing again. Nothing of the failed run is trusted but its
+// identity (pull request, head, attempt).
+const RECOVERABLE = new Set(['success', 'failure']);
+const isRecovery = context => context.eventName === 'workflow_dispatch' && context.ref === 'refs/heads/main';
 
 function evaluationKey(identity) {
   const hash = createHash('sha256').update(`forshor-evaluation/v1\n${identity.key}\n`);
@@ -92,9 +105,9 @@ async function sourceEvent({ github, context }) {
     ...context.repo, run_id: Number(inputs.source_run_id), attempt_number: Number(inputs.source_run_attempt),
   });
   if (run.id !== Number(inputs.source_run_id) || run.run_attempt !== Number(inputs.source_run_attempt)
-      || run.status !== 'completed' || run.conclusion !== 'success'
+      || run.status !== 'completed' || !RECOVERABLE.has(run.conclusion)
       || (run.repository?.full_name && run.repository.full_name !== REPOSITORY))
-    throw new Error('Recovery must use the exact completed successful verification attempt');
+    throw new Error('Recovery must use the exact completed verification attempt (successful, or failed for a ForShor-Rust policy)');
   return run;
 }
 
@@ -129,6 +142,13 @@ async function inspect({ github: client, context, core, identitiesOf = acceptedI
   fs.writeFileSync('publication-source.json', JSON.stringify({ run, pr }));
   core.setOutput('report', 'true');
   await prPublication.begin({ github, context, run, pr });
+  if (run.conclusion === 'failure' && isRecovery(context)) {
+    // Only its result artifact is read (as data): `archive` takes it on only for a ForShor-Rust policy, verified again under main's rules.
+    core.setOutput('process', 'true');
+    core.setOutput('download', 'true');
+    core.setOutput('artifact', `table-generation-submission-${run.id}-${event.run_attempt}`);
+    return;
+  }
   if (run.conclusion !== 'success') {
     await core.summary.addHeading('Submission not accepted').addRaw(
       `Verification concluded **${run.conclusion}**. Published results are unchanged.\n\n`
@@ -225,7 +245,21 @@ function validateWindowedResult(doc, pr) {
   };
 }
 
-async function archive({ github: client, context, core, identitiesOf = acceptedIdentities }) {
+/** The source run's result artifact, bound to this exact run, attempt and pull request; null when absent or unreadable. */
+function sourceResult(run, pr) {
+  let result;
+  try { result = JSON.parse(fs.readFileSync('artifacts/table-generation-submission-result.json', 'utf8')); } catch { return null; }
+  const bound = result && result.phase === 'full' && result.metadata?.head_sha === pr.headSha && String(result.metadata?.run_id) === String(run.id)
+    && result.metadata?.repository === REPOSITORY && String(result.metadata?.pr_number) === String(pr.number)
+    && Number(result.metadata?.run_attempt) === Number(process.env.SOURCE_RUN_ATTEMPT);
+  return bound ? result : null;
+}
+
+function readMarker(path) {
+  try { return JSON.parse(fs.readFileSync(path, 'utf8')); } catch { return null; }
+}
+
+async function archive({ github: client, context, core, identitiesOf = acceptedIdentities, verifyPathOf = verifyPathIdentity }) {
   const github = retrying(client, core);
   const { run, pr } = JSON.parse(fs.readFileSync('publication-source.json', 'utf8'));
   const identities = identitiesOf(pr.headSha);
@@ -237,7 +271,24 @@ async function archive({ github: client, context, core, identitiesOf = acceptedI
   const reused = Boolean(receipt);
   if (!receipt) {
     if (fs.existsSync('artifacts/reused-verification.json')) throw new Error('No trusted verification to reuse');
-    const marker = JSON.parse(fs.readFileSync('artifacts/verification-identity.json', 'utf8'));
+    const marker = readMarker('artifacts/verification-identity.json') || {};
+    // A ForShor-Rust verification needs no Lean, so it is never stranded by a change on main: unless it ran under main's own identity and
+    // verify path (verification_identity.py INPUTS and VERIFY_PATH), or it did not succeed (a maintainer's recovery, `inspect`), the publish
+    // step verifies the exact source at the pull request's head again under main's own rules and publishes that verification
+    // (policy_publication.js `prepareRust`). The run's own verdict, identity marker and record are not used.
+    const rustResult = sourceResult(run, pr);
+    if (rustResult?.kind === 'rust-policy' && (rustResult.status === 'success' || (rustResult.status === 'failure' && isRecovery(context)))) {
+      const own = identities[0];
+      const ownIdentity = Object.entries(own).every(([key, value]) => marker[key] === value);
+      const path = readMarker('artifacts/verification-path.json');
+      const ownPath = Boolean(path) && path.fingerprint === verifyPathOf(pr.headSha).fingerprint && path.headSha === pr.headSha;
+      if (!ownIdentity || !ownPath || rustResult.status !== 'success') {
+        const reverify = { fingerprint: typeof marker.fingerprint === 'string' ? marker.fingerprint : null,
+          verifyPath: typeof path?.fingerprint === 'string' ? path.fingerprint : null, verdict: rustResult.status };
+        await policyPublication.prepare({ github, context, core, run, pr, identity: own, result: rustResult, reverify });
+        return;
+      }
+    }
     // A new verification must have run under main's own identity (the first accepted identity). The carried identities
     // (verification_identity.py CARRIED) are read only above, to find a result that was already published: a verification
     // that ran on an earlier base is not published, and the participant re-submits from the current main.
@@ -248,12 +299,12 @@ async function archive({ github: client, context, core, identitiesOf = acceptedI
     // fingerprint main carries: one the publisher preflight refused before archiving, so there is no receipt to find.
     // Carried fingerprints differ from main's only by stricter refusals, and the publish step re-verifies the policy
     // cold under main's own rules, so a policy main now refuses is still refused there.
-    if (!identity && context.eventName === 'workflow_dispatch' && context.ref === 'refs/heads/main')
+    if (!identity && isRecovery(context))
       identity = identities.slice(1).find(matches);
     if (!identity) {
       // The PR notice (pr_publication.js) reads this to say that a re-run of the verification reuses the old base and cannot clear it.
       fs.writeFileSync('publication-stale.json', JSON.stringify({ schema: 'forshor.publication-stale/v1' }));
-      throw new Error('Verification configuration changed on main since this verification started; open a new submission pull request from the current main (a new commit on the old pull request keeps its original base)');
+      throw new Error(`Verification configuration changed on main since this verification started. ${STALE_BASE}`);
     }
     const result = JSON.parse(fs.readFileSync('artifacts/table-generation-submission-result.json', 'utf8'));
     if (result.phase !== 'full' || result.status !== 'success'
@@ -319,4 +370,4 @@ async function archive({ github: client, context, core, identitiesOf = acceptedI
     .addRaw('\n\nThe publication step can be retried independently of Lean verification.\n').write();
 }
 
-module.exports = { inspect, archive, validateWindowedResult, verificationIdentity, acceptedIdentities, evaluationKey, assertReceipt, sourceEvent, validateRecoverySource, readJson };
+module.exports = { inspect, archive, validateWindowedResult, verificationIdentity, acceptedIdentities, verifyPathIdentity, evaluationKey, assertReceipt, sourceEvent, validateRecoverySource, readJson };

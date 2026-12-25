@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const reporting = require('./ci/table_generation_report.js');
+const prPublication = require('./ci/pr_publication.js');
 const publication = require('./ci/publication.js');
 const lifecycle = require('./ci/pr_publication.js');
 const HEAD = 'a'.repeat(40);
@@ -190,12 +191,15 @@ test('maintenance recovery rejects failed, cancelled, or foreign-repo attempts b
     payload: { inputs: { source_run_id: '123', source_run_attempt: '2' } } };
   const github = { rest: { actions: { getWorkflowRunAttempt: async () => ({ data: run }) } } };
   assert.equal(await publication.validateRecoverySource({ github, context: selected, core: {} }), run);
-  for (const bad of [{ conclusion: 'failure' }, { conclusion: 'cancelled' }, { conclusion: 'timed_out' },
+  for (const bad of [{ conclusion: 'cancelled' }, { conclusion: 'timed_out' }, { conclusion: null, status: 'in_progress' },
     { repository: { full_name: 'other/forshor-submissions' } }]) {
     github.rest.actions.getWorkflowRunAttempt = async () => ({ data: { ...run, ...bad } });
-    await assert.rejects(publication.sourceEvent({ github, context: selected }), /exact completed successful/);
-    await assert.rejects(publication.validateRecoverySource({ github, context: selected, core: {} }), /exact completed successful/);
+    await assert.rejects(publication.sourceEvent({ github, context: selected }), /exact completed verification attempt/);
+    await assert.rejects(publication.validateRecoverySource({ github, context: selected, core: {} }), /exact completed verification attempt/);
   }
+  // A failed verification is a valid recovery source: `archive` takes it on only for a ForShor-Rust policy, verified again under main's rules.
+  github.rest.actions.getWorkflowRunAttempt = async () => ({ data: { ...run, conclusion: 'failure' } });
+  assert.equal((await publication.sourceEvent({ github, context: selected })).conclusion, 'failure');
   for (const bad of [{ event: 'push' }, { path: '.github/workflows/contributor-cli.yml' }, { head_sha: 'not-a-sha' }]) {
     github.rest.actions.getWorkflowRunAttempt = async () => ({ data: { ...run, ...bad } });
     await assert.rejects(publication.validateRecoverySource({ github, context: selected, core: {} }), /Unexpected source verification/);
@@ -436,7 +440,7 @@ test('a new verification whose marker is under a carried fingerprint is not publ
     const policyPublication = require('./ci/policy_publication.js');
     const prepare = t.mock.method(policyPublication, 'prepare', async () => {});
     await assert.rejects(publication.archive({ github: f.github, context, core: f.core, identitiesOf: carrying }),
-      /Verification configuration changed on main since this verification started; open a new submission pull request from the current main/);
+      /Verification configuration changed on main since this verification started\. To verify under the current rules, bring this pull request's branch up to the current main/);
     assert.deepEqual(JSON.parse(f.writes.get('publication-stale.json')), { schema: 'forshor.publication-stale/v1' });
     assert.equal(prepare.mock.callCount(), 0, `${kind}: nothing is prepared for publication`);
     assert.ok(!f.writes.has('artifacts/verification-receipt.json'));
@@ -678,3 +682,84 @@ for (const [label, mutator, pattern] of [
     assert.ok(!writes.has('evaluation-metadata.json'));
   });
 }
+
+
+// ---- E4: a ForShor-Rust verification is never stranded by a change on main: the publish step verifies its exact source again under main's rules
+function rustArchive(t, { marker, path, status = 'success', eventName = 'workflow_run' }) {
+  const f = freshArchive(t, marker, { kind: 'rust-policy' });
+  const original = fs.readFileSync;
+  t.mock.restoreAll();
+  const writes = f.writes;
+  t.mock.method(fs, 'existsSync', () => false);
+  t.mock.method(fs, 'readFileSync', (name, ...args) => {
+    if (name === 'publication-source.json') return JSON.stringify({ run: { id: 123, conclusion: status }, pr: { headSha: HEAD, number: 1 } });
+    if (name === 'artifacts/verification-identity.json') return JSON.stringify(marker);
+    if (name === 'artifacts/verification-path.json') { if (path) return JSON.stringify(path); throw Object.assign(new Error('missing'), { code: 'ENOENT' }); }
+    if (name === 'artifacts/table-generation-submission-result.json') return JSON.stringify({ phase: 'full', status, kind: 'rust-policy',
+      metadata: { head_sha: HEAD, run_id: 123, repository: 'zapatacomputing/forshor-submissions', pr_number: 1, run_attempt: 1 } });
+    return original(name, ...args);
+  });
+  t.mock.method(fs, 'writeFileSync', (name, content) => writes.set(name, content));
+  const policyPublication = require('./ci/policy_publication.js');
+  const prepare = t.mock.method(policyPublication, 'prepare', async () => {});
+  return { ...f, prepare, context: { ...context, eventName, ref: 'refs/heads/main' } };
+}
+const OWN_PATH = { schema: 'forshor-verify-path/v1', headSha: HEAD, fingerprint: 'p'.repeat(64) };
+const ownPath = () => OWN_PATH;
+
+test('a ForShor-Rust verification under an earlier fingerprint is verified again under main, not refused as stale', async t => {
+  for (const marker of [underFingerprint('e'.repeat(64)), CARRIED]) {
+    const r = rustArchive(t, { marker, path: OWN_PATH });
+    await publication.archive({ github: r.github, context: r.context, core: r.core, identitiesOf: carrying, verifyPathOf: ownPath });
+    assert.equal(r.prepare.mock.callCount(), 1);
+    const args = r.prepare.mock.calls[0].arguments[0];
+    assert.deepEqual(args.identity, publication.verificationIdentity(HEAD), 'archived under main\'s own identity');
+    assert.deepEqual(args.reverify, { fingerprint: marker.fingerprint, verifyPath: OWN_PATH.fingerprint, verdict: 'success' });
+    assert.ok(!r.writes.has('publication-stale.json'));
+    t.mock.restoreAll();
+  }
+});
+
+test('a ForShor-Rust verification whose verify path differs from main\'s, or that recorded none, is verified again', async t => {
+  for (const path of [{ ...OWN_PATH, fingerprint: 'q'.repeat(64) }, null]) {
+    const r = rustArchive(t, { marker: publication.verificationIdentity(HEAD), path });
+    await publication.archive({ github: r.github, context: r.context, core: r.core, identitiesOf: carrying, verifyPathOf: ownPath });
+    assert.equal(r.prepare.mock.calls[0].arguments[0].reverify.verifyPath, path ? path.fingerprint : null);
+    t.mock.restoreAll();
+  }
+});
+
+test('a ForShor-Rust verification under main\'s own identity and verify path is published as verified', async t => {
+  const r = rustArchive(t, { marker: publication.verificationIdentity(HEAD), path: OWN_PATH });
+  await publication.archive({ github: r.github, context: r.context, core: r.core, identitiesOf: carrying, verifyPathOf: ownPath });
+  assert.equal(r.prepare.mock.calls[0].arguments[0].reverify, undefined);
+});
+
+test('a failed ForShor-Rust verification is verified again only in a maintainer recovery on main', async t => {
+  const r = rustArchive(t, { marker: publication.verificationIdentity(HEAD), path: OWN_PATH, status: 'failure', eventName: 'workflow_dispatch' });
+  await publication.archive({ github: r.github, context: r.context, core: r.core, identitiesOf: carrying, verifyPathOf: ownPath });
+  assert.equal(r.prepare.mock.calls[0].arguments[0].reverify.verdict, 'failure');
+  t.mock.restoreAll();
+  const auto = rustArchive(t, { marker: publication.verificationIdentity(HEAD), path: OWN_PATH, status: 'failure' });
+  await assert.rejects(publication.archive({ github: auto.github, context: auto.context, core: auto.core, identitiesOf: carrying, verifyPathOf: ownPath }),
+    /not a complete successful verification/);
+  assert.equal(auto.prepare.mock.callCount(), 0);
+});
+
+test('inspect lets a maintainer recovery take a failed verification run (to be verified again), and nothing else does', async t => {
+  const run = { id: 123, run_attempt: 2, status: 'completed', event: 'pull_request', path: '.github/workflows/table-generation-submission.yml',
+    head_sha: HEAD, conclusion: 'failure', repository: { full_name: 'zapatacomputing/forshor-submissions' } };
+  const outputs = {};
+  const core = { setOutput: (k, v) => { outputs[k] = v; }, summary: { addHeading() { return this; }, addRaw() { return this; }, addLink() { return this; }, async write() {} } };
+  t.mock.method(fs, 'writeFileSync', () => {});
+  t.mock.method(reporting, 'resolveTrustedPullRequest', async () => ({ number: 1, headSha: HEAD }));
+  t.mock.method(prPublication, 'begin', async () => {});
+  const github = { rest: { actions: { getWorkflowRunAttempt: async () => ({ data: run }) } } };
+  const dispatch = { ...context, eventName: 'workflow_dispatch', ref: 'refs/heads/main', payload: { inputs: { source_run_id: '123', source_run_attempt: '2' } } };
+  await publication.inspect({ github, context: dispatch, core });
+  assert.equal(outputs.process, 'true'); assert.equal(outputs.download, 'true');
+  const outputs2 = {};
+  await publication.inspect({ github, context: { ...context, eventName: 'workflow_run', payload: { workflow_run: run } },
+    core: { ...core, setOutput: (k, v) => { outputs2[k] = v; } } });
+  assert.equal(outputs2.process, 'false');
+});

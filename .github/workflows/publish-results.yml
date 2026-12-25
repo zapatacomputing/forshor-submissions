@@ -152,7 +152,8 @@ jobs:
       queue: max
     permissions:
       contents: write
-      actions: read
+      # write: only to start the publications that waited for an entry this run published (pr_publication.js `resumeWaiting`).
+      actions: write
       pull-requests: write
       checks: write
       id-token: write
@@ -314,6 +315,14 @@ jobs:
               github, context, core, outcome: process.env.PUBLICATION_OUTCOME,
               stages: { tests: process.env.TESTS_OUTCOME, inspect: process.env.INSPECT_OUTCOME, archive: process.env.ARCHIVE_OUTCOME },
             });
+      - name: Resume publications that waited for this entry
+        if: success() && steps.publication.outputs.kind == 'rust-policy'
+        continue-on-error: true
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        with:
+          script: |
+            const { headSha } = JSON.parse(require('node:fs').readFileSync('evaluation-metadata.json', 'utf8'));
+            await require('./scripts/ci/waiting_publications.js').resumeWaiting({ github, context, core, publishedHead: headSha });
       - name: Explain recovery after a failure
         if: failure()
         run: |
@@ -326,7 +335,7 @@ jobs:
           if [ -f publication-stale.json ]; then
             echo '::error::Not published: this verification was made under rules that have since changed on main. Re-running the verification or this workflow cannot clear it; the author was told on the pull request.'
             echo '## Verification out of date' >> "$GITHUB_STEP_SUMMARY"
-            echo 'main changed while this submission was verified (the verifier runs at the PR base commit, which a re-run keeps). The author needs to open a new submission pull request from current main; a new commit on this PR keeps its base.' >> "$GITHUB_STEP_SUMMARY"
+            { echo -n 'main changed while this submission was verified (the verifier runs at the PR base commit, which a re-run keeps). '; node -e "console.log(require('./scripts/ci/submission_admission.js').STALE_BASE)"; } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           echo '::error::Publication could not complete (not a verdict on your policy): the publication run failed. Published results are unchanged. An authorized maintainer can recover via Publish Verified Results workflow_dispatch on main (source_run_id + source_run_attempt) or re-run this workflow; it reuses the accepted verification, so Lean does not run again.'

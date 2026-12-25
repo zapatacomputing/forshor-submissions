@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const notify = require('./notify_submitters.js');
 const { retrying, withRetry } = require('./github_retry.js');
 const { citation } = require('./submission_citation.js');
+const { STALE_BASE } = require('./submission_admission.js');
 const NAME = 'Estimate resources with Qualtran and publish results';
 const CHECK_NAMES = new Set([NAME, 'Qualtran estimation and publication']);
 const STATE = 'publication-check.json';
@@ -230,6 +231,26 @@ function readRefusal() {
   try { return refusalOf(JSON.parse(fs.readFileSync('publication-result.json', 'utf8'))); } catch { return null; }
 }
 
+/** True when the trusted archive step (policy_publication.js) had the publish step verify this ForShor-Rust policy again under main's rules. */
+function reverified() {
+  try { return JSON.parse(fs.readFileSync('evaluation-metadata.json', 'utf8')).reverify === true; } catch { return false; }
+}
+
+/** A publication the publisher could not take yet for a reason that is not a verdict (publish_policy.py `deferred`): null unless well formed. */
+function deferredOf(result) {
+  if (result?.failed !== true || !['dependency', 'contract'].includes(result.deferred)) return null;
+  const waitsFor = /^[a-f0-9]{40}$/.test(result.waitsFor || '') ? result.waitsFor : null;
+  return { kind: result.deferred, waitsFor };
+}
+
+function readDeferred() {
+  try { return deferredOf(JSON.parse(fs.readFileSync('publication-result.json', 'utf8'))); } catch { return null; }
+}
+
+/** The hidden line that records, on the pull request, which entry a deferred publication waits for (read back by `resumeWaiting`). */
+const waitingMarkerOf = (waitsFor, run) => `<!-- forshor-waiting:${waitsFor}:${run.id}:${run.attempt} -->`;
+const WAITING = /<!-- forshor-waiting:([a-f0-9]{40}):([1-9][0-9]{0,15}):([1-9][0-9]{0,3}) -->/;
+
 /** The trusted archive step leaves this file when the verification was made under rules that have since changed on main (publication.js). */
 function readStale() {
   try { return JSON.parse(fs.readFileSync('publication-stale.json', 'utf8')).schema === 'forshor.publication-stale/v1'; } catch { return false; }
@@ -284,7 +305,7 @@ async function finalize({ github: client, context, core, outcome,
         'The PR has moved or was merged. This old result will not close the current PR.');
       return;
     }
-    if (source.run.conclusion !== 'success') {
+    if (source.run.conclusion !== 'success' && !reverified()) {
       await finishCheck(github, context, state, 'skipped', 'Not run: verification did not pass',
         `Verification concluded **${source.run.conclusion}**, so there is nothing to estimate or publish. The verification comment on this PR says why. Published results are unchanged.`);
       return;
@@ -303,8 +324,29 @@ async function finalize({ github: client, context, core, outcome,
     }
     if (outcome === 'failure' && readStale()) {
       await finishCheck(github, context, state, 'failure', 'Verification out of date',
-        'The verification rules changed on main while this submission was verified (not a verdict on your policy). A re-run of this verification reuses the old starting point and cannot clear it; open a new submission pull request from the current main (a new commit on this PR is checked with the rules of the main it was opened from, so it would be out of date again).');
+        `The verification rules changed on main while this submission was verified (not a verdict on your policy). A re-run of this verification reuses the old starting point and cannot clear it. ${STALE_BASE}`);
       await tellPublicationIncomplete({ github, context, core, state, author: current.user?.login, cause: 'stale' });
+      return;
+    }
+    const deferred = outcome === 'failure' ? readDeferred() : null;
+    if (deferred) {
+      const waiting = deferred.kind === 'dependency';
+      await finishCheck(github, context, state, 'failure', waiting ? 'Waiting for the PhaseProduct entry to be published' : 'Publication could not complete yet',
+        (waiting
+          ? `The PhaseProduct entry this design names${deferred.waitsFor ? ` (\`${deferred.waitsFor.slice(0, 7)}\`)` : ''} is not on the board yet. This is not a verdict on your policy: the publication resumes by itself once that entry is published.`
+          : 'The publisher could not read this request yet (its contract is being updated). This is not a verdict on your policy: a maintainer re-runs the publication, and the submission is verified again under the current rules if they changed.')
+        + ` Nothing was archived and published results are unchanged. [Inspect the run](${state.detailsUrl}).`);
+      try {
+        const body = `${notify.markerOf(state.pr.headSha, 'incomplete')}\n${waiting && deferred.waitsFor ? `${waitingMarkerOf(deferred.waitsFor, state.run)}\n` : ''}`
+          + `### ${waiting ? 'Waiting for the PhaseProduct entry to be published' : 'Publication could not complete yet'}\n\n`
+          + `${notify.mention(current.user?.login) ? `${notify.mention(current.user?.login)}, ` : ''}commit \`${state.pr.headSha.slice(0, 7)}\` passed verification. **This is not a verdict on your policy.** `
+          + (waiting ? 'The PhaseProduct entry it names is not published yet; publication resumes by itself once it is. '
+            : 'The publisher could not take the request yet; a maintainer re-runs the publication. ')
+          + `There is nothing for you to change. Nothing was archived and published results are unchanged.\n\n[Publication run](${state.detailsUrl})\n`;
+        await notify.upsert({ github, context, prNumber: state.pr.number, marker: notify.markerOf(state.pr.headSha, 'incomplete'), body });
+      } catch (error) {
+        core.warning?.(`Could not post the notification: ${error.message}`);
+      }
       return;
     }
     const refused = outcome === 'failure' ? readRefusal() : null;
@@ -421,10 +463,39 @@ async function reportBeforeBegin({ github: client, context, core, outcome, stage
   }
 }
 
+/**
+ * After an entry is published, start the publications that were waiting for it (`deferred: dependency`): each waiting pull request carries a
+ * hidden marker in a comment this workflow wrote (`waitingMarkerOf`), naming the entry and the exact verification run. Only comments by the
+ * workflow's own bot account count, and the dispatched run is the maintainer recovery (`publication.js` `sourceEvent`), which validates the run
+ * itself again. Best effort: it never throws.
+ */
+async function resumeWaiting({ github: client, context, core, publishedHead, dispatch }) {
+  const github = retrying(client, core);
+  if (!/^[a-f0-9]{40}$/.test(publishedHead || '')) return [];
+  const started = [];
+  try {
+    const open = await github.paginate(github.rest.pulls.list, { ...context.repo, state: 'open', base: 'main', per_page: 100 });
+    for (const pull of open) {
+      const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: pull.number, per_page: 100 });
+      for (const c of comments) {
+        const m = c.user?.type === 'Bot' && c.user?.login === 'github-actions[bot]' ? WAITING.exec(c.body || '') : null;
+        if (!m || m[1] !== publishedHead || started.some(s => s.runId === m[2])) continue;
+        const inputs = { source_run_id: m[2], source_run_attempt: m[3] };
+        await (dispatch ? dispatch(inputs) : github.rest.actions.createWorkflowDispatch({ ...context.repo, workflow_id: 'publish-results.yml', ref: 'main', inputs }));
+        started.push({ pull: pull.number, runId: m[2], attempt: m[3] });
+      }
+    }
+  } catch (error) {
+    core.warning?.(`Could not resume the publications waiting for ${publishedHead.slice(0, 7)}: ${error.message}`);
+  }
+  if (started.length) core.notice?.(`Resumed ${started.length} publication(s) waiting for ${publishedHead.slice(0, 7)}: ${started.map(s => `#${s.pull}`).join(', ')}`);
+  return started;
+}
+
 /** The publisher's final step: `finalize` once `begin` has run, otherwise the last-resort notice above. */
 async function report(args) {
   if (fs.existsSync(STATE)) return finalize(args);
   return reportBeforeBegin(args);
 }
 
-module.exports = { NAME, begin, finalize, report, reportBeforeBegin, incompleteReason, receipt, acceptedBody, windowedSummary, windowedVerifiedBody, duplicateOf, duplicateBody };
+module.exports = { NAME, begin, finalize, report, reportBeforeBegin, resumeWaiting, deferredOf, waitingMarkerOf, incompleteReason, receipt, acceptedBody, windowedSummary, windowedVerifiedBody, duplicateOf, duplicateBody };

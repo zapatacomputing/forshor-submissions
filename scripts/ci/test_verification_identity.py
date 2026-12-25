@@ -179,6 +179,32 @@ class VerificationIdentityTests(unittest.TestCase):
             self.assertEqual(json.loads((Path(out) / 'artifacts/verification-identity.json').read_text()), expected)
             self.assertEqual(expected, identity(root, 'a' * 40))
 
+    def test_the_verify_path_has_its_own_fingerprint_written_beside_the_marker(self):
+        # G23: the files on the ForShor-Rust verify path that are not rules (VERIFY_PATH) are fingerprinted separately, so a change there is
+        # seen by the publisher (which then verifies again under main) without refusing open pull requests at admission.
+        from verification_identity import VERIFY_PATH, INPUTS, path_identity
+        root = Path(__file__).resolve().parents[2]
+        self.assertFalse(set(VERIFY_PATH) & set(INPUTS))
+        for path in ('evaluation/summary_tex.py', 'evaluation/archive_policy.py', 'evaluation/publish.py', 'evaluation/publish_v2.py',
+                     'scripts/ci/rust_environment.py', 'scripts/ci/pp_entry.py', 'scripts/ci/intake-state.json',
+                     '.github/actions/forshor-rust-environment'):
+            self.assertIn(path, VERIFY_PATH)
+            self.assertTrue((root / path).exists(), path)
+        with tempfile.TemporaryDirectory() as out:
+            write_identity(root, 'a' * 40, Path(out))
+            self.assertEqual(json.loads((Path(out) / 'verification-path.json').read_text()), path_identity(root, 'a' * 40))
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            subprocess.run(['git', 'init', '-q', d], check=True)
+            (repo / 'evaluation').mkdir()
+            (repo / 'evaluation/publish.py').write_text('a')
+            subprocess.run(['git', '-C', d, 'add', '-A'], check=True)
+            subprocess.run(['git', '-C', d, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'a'], check=True)
+            first = path_identity(repo, 'a' * 40)['fingerprint']
+            (repo / 'evaluation/publish.py').write_text('b')
+            subprocess.run(['git', '-C', d, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'b'], check=True)
+            self.assertNotEqual(path_identity(repo, 'a' * 40)['fingerprint'], first)
+
     def test_the_marker_is_byte_identical_to_the_one_reuse_writes(self):
         # Staleness checks compare this file's keys with main's identity; the new mode must not change a byte of it.
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as old, tempfile.TemporaryDirectory() as new, \

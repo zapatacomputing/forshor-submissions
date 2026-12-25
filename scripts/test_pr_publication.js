@@ -619,3 +619,38 @@ test('a ForShor-Rust publication that did not finish never says Lean passed or r
   assert.doesNotMatch(f.comments[0].body, /Lean/);
   assert.doesNotMatch(f.checks[0].output.summary, /Lean/);
 }));
+
+test('a deferred publication is read only when well formed, and is never a refusal', () => {
+  const pr = require('./ci/pr_publication.js');
+  const entry = 'b'.repeat(40);
+  assert.deepEqual(pr.deferredOf({ failed: true, deferred: 'dependency', waitsFor: entry }), { kind: 'dependency', waitsFor: entry });
+  assert.deepEqual(pr.deferredOf({ failed: true, deferred: 'contract' }), { kind: 'contract', waitsFor: null });
+  assert.equal(pr.deferredOf({ refused: true, deferred: 'dependency' }), null);
+  assert.equal(pr.deferredOf({ failed: true, deferred: 'other' }), null);
+  assert.deepEqual(pr.deferredOf({ failed: true, deferred: 'dependency', waitsFor: 'not-a-sha' }), { kind: 'dependency', waitsFor: null });
+});
+
+test('publishing an entry resumes exactly the publications waiting for it, from the workflow bot\'s own markers', async () => {
+  const pr = require('./ci/pr_publication.js');
+  const entry = 'c'.repeat(40);
+  const bot = { type: 'Bot', login: 'github-actions[bot]' };
+  const comments = {
+    1: [{ user: bot, body: `x\n${pr.waitingMarkerOf(entry, { id: 111, attempt: 1 })}\n` }],
+    2: [{ user: { type: 'User', login: 'mallory' }, body: pr.waitingMarkerOf(entry, { id: 222, attempt: 1 }) }],   // not the bot
+    3: [{ user: bot, body: pr.waitingMarkerOf('d'.repeat(40), { id: 333, attempt: 1 }) }],                       // another entry
+    4: [{ user: bot, body: pr.waitingMarkerOf(entry, { id: 444, attempt: 2 }) }, { user: bot, body: pr.waitingMarkerOf(entry, { id: 444, attempt: 2 }) }],
+  };
+  const github = { paginate: async (fn, params) => fn(params), rest: {
+    pulls: { list: async () => [1, 2, 3, 4].map(number => ({ number })) },
+    issues: { listComments: async ({ issue_number }) => comments[issue_number] } } };
+  const sent = [];
+  const started = await pr.resumeWaiting({ github, context: { repo: { owner: 'o', repo: 'r' } }, core: { notice() {}, warning() {} },
+    publishedHead: entry, dispatch: async inputs => sent.push(inputs) });
+  assert.deepEqual(sent, [{ source_run_id: '111', source_run_attempt: '1' }, { source_run_id: '444', source_run_attempt: '2' }]);
+  assert.equal(started.length, 2);
+  // An API failure is a warning, never a failed publication.
+  const warned = [];
+  await pr.resumeWaiting({ github: { paginate: async () => { throw new Error('boom'); }, rest: { pulls: {}, issues: {} } },
+    context: { repo: {} }, core: { warning: m => warned.push(m) }, publishedHead: entry });
+  assert.equal(warned.length, 1);
+});

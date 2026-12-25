@@ -60,6 +60,40 @@ class Preflight(unittest.TestCase):
         self.assertEqual(seen["view"][0], sorted({"a" * 40, "b" * 40, "c" * 40}))
         self.assertEqual(subprocess.check_output(["git", "status", "--porcelain"], cwd=self.archive, text=True), before)
 
+    def outcome_with(self, effect, record=None):
+        if record is not None:
+            self.verification.write_text(json.dumps(record))
+        with mock.patch("intake_rust.publish_from", side_effect=effect):
+            return rust_preflight.preflight_outcome(META, "http://publisher", "t", verification=self.verification,
+                                                    archive=self.archive, binary=Path("/bin/true"))
+
+    def test_only_a_rule_refusal_is_a_verdict(self):
+        """G21: deploy skew, a schema fault, an unexpected publisher error and a body the publisher would not read are ours (could not
+        complete), and an entry not yet published is waited for; none of them is reported as the participant's refusal."""
+        cases = [
+            (PublisherRejected(400, "Request failed validation: priced.0.panel: unrecognized_keys"), "publisher"),
+            (PublisherRejected(400, "Request failed validation: priced.0.panel.widths: invalid_value"), "publisher"),
+            (PublisherRejected(400, "Unexpected Error"), "publisher"),
+            (PublisherRejected(400), "publisher"),
+            (PublisherRejected(413, "Publication too large"), "publisher"),
+            (PublisherRejected(400, "The PhaseProduct-board entry this variant takes as its input is not published (R:pp-input-unknown)"), "dependency"),
+            (PublisherRejected(400, "The PhaseProduct-board entry ... (R:pp-input-policy)"), "verdict"),
+        ]
+        for effect, kind in cases:
+            self.assertEqual(self.outcome_with(effect)["kind"], kind, effect)
+        from publish import RequestTooLarge
+        self.assertEqual(self.outcome_with(RequestTooLarge("too big"))["kind"], "publisher")
+
+    def test_a_waiting_design_names_the_entry_it_waits_for(self):
+        entry = "e" * 40
+        got = self.outcome_with(PublisherRejected(400, "... is not published (R:pp-input-unknown)"),
+                                record={"canonicalSubmission": {"board": "compose", "phaseProductEntry": entry}})
+        self.assertEqual((got["kind"], got["waitsFor"]), ("dependency", entry))
+
+    def test_preflight_returns_a_reason_only_for_a_verdict(self):
+        self.assertIsNone(self.run_with(PublisherRejected(400, "Request failed validation: x: unrecognized_keys"))[0])
+        self.assertIsNone(self.run_with(PublisherRejected(400, "x (R:pp-input-unknown)"))[0])
+
     def test_experiment_is_refused_by_name_without_pricing(self):
         self.verification.write_text(json.dumps({"canonicalSubmission": {"board": "full", "experiment": True}}))
         reason, publish_from = self.run_with(AssertionError("must not price"))
