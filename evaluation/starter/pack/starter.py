@@ -246,6 +246,7 @@ ADAPTIVE_B3_LEAF_REFUSAL = (
 # naming any other release they are refused with the intake's sentence (`intake_rust.QUOTIENT_STREAM_REFUSAL`).
 QUOTIENT_STREAM_PRICED_EDITIONS = frozenset({
     "38cd635fed632ee2b06bbac18c4614a8ef08c1d5afa417dfa8ad37f0fe4badb6",  # v1.0.2
+    "ae9352af4a3f44fdaa09196c050ee58f6959900b7811289ccc439b5bfdeb8b47",  # v1.0.3
 })
 
 
@@ -2184,8 +2185,8 @@ def needs_compose_route(payload: Dict[str, Any]) -> bool:
 BOARD_SIZES = [{"n": 2048, "work": 2347, "rounds": 4095}]
 
 
-def _compose_reserved_ppb(payload: Dict[str, Any]) -> int:
-    """The design's fixed error reservations (every `max_error` it declares), rounded up to whole ppb."""
+def _compose_reserved_exact(payload: Dict[str, Any]) -> Fraction:
+    """The design's fixed error reservations (every `max_error` it declares), exactly, as a fraction of 1."""
     total = Fraction(0)
 
     def add(entry: Any) -> None:
@@ -2207,7 +2208,7 @@ def _compose_reserved_ppb(payload: Dict[str, Any]) -> int:
         for group in ("qft", "phase_product"):
             for entry in (design.get(group) or {}).values():
                 add(entry)
-    return math.ceil(total * _BILLION)
+    return total
 
 
 def _compose_pool_ppb(payload: Dict[str, Any], delta_s: str) -> int:
@@ -2218,9 +2219,11 @@ def _compose_pool_ppb(payload: Dict[str, Any], delta_s: str) -> int:
         raise StarterError(f"sizes_not_board: the Order Finding board scores one instance, {json.dumps(BOARD_SIZES)}; "
                            "remove sizes or set it to exactly that value")
     cap = _delta_to_pool_ppb(delta_s)
-    reserved = _compose_reserved_ppb(payload)
+    reserved_exact = _compose_reserved_exact(payload)
+    reserved = math.ceil(reserved_exact * _BILLION)
     pool = payload["pool_ppb"] if "pool_ppb" in payload else cap - reserved - 1
-    if pool < 1 or pool + reserved >= cap:
+    # Exact (owner ruling 2026-12-26): the pool plus the reservations, as rationals, strictly below delta / 2.
+    if pool < 1 or Fraction(pool, _BILLION) + reserved_exact >= Fraction(cap, _BILLION):
         raise StarterError(f"error_budget_exceeded: rotation pool {max(pool, 0)} ppb + fixed reservations {reserved} ppb is not "
                            f"strictly below the budget delta / 2 = {cap} ppb at delta = {delta_s}; lower the max_error values or pool_ppb")
     return pool
@@ -2461,10 +2464,22 @@ def _check_error_ceiling(payload: Dict[str, Any], cli_payload: Dict[str, Any], r
     except (KeyError, IndexError, TypeError):
         return
     cap = _delta_to_pool_ppb(payload.get("delta", DEFAULT_DELTA_STR))
-    if type(ceiling) is not int or ceiling < cap:
+    if type(ceiling) is not int:
         return
+    # Exact (owner ruling 2026-12-26): the ledger's exact total (units of 10^-60, the triangle inequality over its items) is
+    # strictly below delta / 2; a release without an exact ledger is held to its whole-ppb ceiling.
+    exact = reply["evaluations"][0]["instances"][0]["error"].get("exact")
+    units = exact.get("total_units") if isinstance(exact, dict) else None
+    if isinstance(units, str) and units.isdigit():
+        if int(units) < cap * 10 ** 51 and int(units) <= ceiling * 10 ** 51:
+            return
+        shown = f"{int(units) / 10 ** 51:.6f}"
+    elif ceiling < cap:
+        return
+    else:
+        shown = str(ceiling)
     if "pool_ppb" in payload:
-        raise StarterError(f"error_budget_exceeded: ForShor-Rust's combined error ceiling is {ceiling} ppb, not strictly below delta / 2 = "
+        raise StarterError(f"error_budget_exceeded: ForShor-Rust's error ledger totals {shown} ppb, not strictly below delta / 2 = "
                            f"{cap} ppb; lower the max_error values, the driver cuts or pool_ppb")
     print(f"note: ForShor-Rust charges {ceiling - cap + 1} ppb beyond the declared max_error values; hosted intake prices this "
           f"design with pool_ppb {cli_payload['pool_ppb'] - (ceiling - cap + 1)} (set it to see the same price here)", file=sys.stderr)

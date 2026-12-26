@@ -2534,7 +2534,7 @@ def _compose_budget_refusal(delta: str, *, pool_ppb: Optional[int] = None, reser
                             ceiling_ppb: Any = None) -> StrictSubmissionError:
     cap = _delta_to_pool_ppb(delta)
     if ceiling_ppb is not None or reserved_ppb is None:
-        ledger = f"ForShor-Rust's combined error ceiling for this design is {ceiling_ppb} ppb"
+        ledger = f"ForShor-Rust's error ledger for this design totals {ceiling_ppb} ppb"
     elif pool_ppb is None or pool_ppb < 1:
         ledger = f"this design's fixed error reservations alone total {reserved_ppb} ppb, leaving no rotation pool"
     else:
@@ -2601,7 +2601,8 @@ def _deltas_for_intake_board(canonical_sub: Dict[str, Any], board: str) -> Tuple
         if compose:
             # Error budget (owner ruling 2026-12-24): rotation pool + fixed reservations < delta / 2 (SUBMISSION_FORMAT).
             pool = _compose_pool_ppb(canonical_sub, d)
-            if fixed >= half_d or pool < 1 or pool + fixed_ppb >= _delta_to_pool_ppb(d):
+            # Exact (owner ruling 2026-12-26): the declared pool plus the declared reservations, as rationals.
+            if fixed >= half_d or pool < 1 or Fraction(pool, _BILLION) + fixed >= half_d:
                 if d == declared:
                     raise _compose_budget_refusal(d, pool_ppb=pool if "pool_ppb" in canonical_sub else None,
                                                   reserved_ppb=fixed_ppb)
@@ -2918,11 +2919,11 @@ def verify_only(
                 # max_error values (one re-run); a fanned-out delta that still does not fit is not priced, the declared
                 # delta is refused.
                 cli_req, env, res, ceiling = _fit_derived_pool(canonical_sub, delta, cli_req, env, res, binary, catalog_path, call_cli)
-                cap = _delta_to_pool_ppb(delta)
-                if ceiling is None or ceiling >= cap:
+                # Owner ruling (2026-12-26): the budget is exact, the ledger's exact total strictly below delta / 2.
+                if not export_site_v2.compose_error_within_budget(res, delta):
                     if delta != canonical_sub.get("delta", "1e-2"):
                         raise export_site_v2.DeltaUnfunded(delta)
-                    raise _compose_budget_refusal(delta, ceiling_ppb=ceiling)
+                    raise _compose_budget_refusal(delta, ceiling_ppb=export_site_v2.compose_error_total_text(res))
                 if is_shave:
                     # The ancilla-free census the publisher prints (`composeSpec.ancillaFree`): every product site on the
                     # ancilla-free kernel with its Toffoli-class cost, the sites adding up to the price (RULE-284).
@@ -3162,6 +3163,7 @@ def publish_from(
     reverify: bool = False,
     parity_archive: Optional[Path] = None,
     head_current: Optional[Callable[[], bool]] = None,
+    reprice: bool = False,
 ) -> Dict[str, Any]:
     """Cold re-verify `forshor.rust-policy-verification/v1`, archive append-only, and publish via `publish_v2_with_recovery`.
 
@@ -3172,7 +3174,12 @@ def publish_from(
     from another release does not re-price identically under this binary (an epoch change that moves a price).
 
     The published rows name the release of THIS binary (`epoch_rust.release_of_binary`): the one that re-priced every
-    recorded bill identically and priced the publish request, whatever release the record itself names."""
+    recorded bill identically and priced the publish request, whatever release the record itself names.
+
+    `reprice` (the operator re-price, `scripts/ci/reprice_submission.py`): the request is built for `POST /v2/reprice`.
+    While rows whose price the compatible verifier changes still carry their earlier price, only a re-price may publish
+    under it (`epoch_rust.require_parity_covers`), and a re-price of such a row must land on the price its parity report
+    gives (`epoch_rust.require_reprice_matches_report`)."""
     if not _HEX40_RE.fullmatch(head_sha):
         raise ValueError(f"head_sha must be 40 lowercase hex chars, got {head_sha!r}")
 
@@ -3373,9 +3380,14 @@ def publish_from(
             # or for a row it predates, a re-price of that row's archived bills by this binary. Checked before anything
             # is archived; a gap is the pipeline's (`epoch_rust.ParityNotCovered`, "could not complete"), not a verdict.
             witness_root = Path(parity_archive) if parity_archive is not None else Path(archive_checkout)
-            epoch_rust.require_parity_covers(pin, pre_state, pin_path=pin_path, witness=lambda row: archived_bills_reprice(
+            epoch_rust.require_parity_covers(pin, pre_state, pin_path=pin_path, repricing=reprice,
+                                             witness=lambda row: archived_bills_reprice(
                 witness_root, row, binary=binary, catalog_path=catalog_path, call_cli=call_cli))
         template = _price_once()
+        if rust_release is not None and reprice:
+            epoch_rust.require_reprice_matches_report(pin, head_sha, {
+                f"{p.get('board')}/{p.get('delta')}": {"Q": (p.get("row") or {}).get("qubits"), "T": (p.get("row") or {}).get("T")}
+                for p in template.get("priced") or []}, pin_path=pin_path)
 
     def _require_current_head() -> None:
         # A push to the pull request after the workflow inspected it supersedes this result: checked right before the archive write and

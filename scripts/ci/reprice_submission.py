@@ -196,7 +196,7 @@ def priced_request(record: Dict[str, Any], state: Dict[str, Any], key: str, head
                  run_id=record["runId"], archive_checkout=scratch_without(archive, head_sha, work),
                  out_path=work / "capture-result.json", fetch_state=lambda: copy.deepcopy(unfinished), send_request=capture,
                  local_archive_only=True, refresh_archive_fn=lambda: rust_preflight.archive_view(archive, head_sha),
-                 catalog_path=catalog, submitted_at=submission_time(record, state, head_sha))
+                 catalog_path=catalog, submitted_at=submission_time(record, state, head_sha), reprice=True)
     request = captured.get("request")
     if not request:
         raise RepriceRefused("the publication code built no request")

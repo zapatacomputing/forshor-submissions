@@ -7264,8 +7264,9 @@ def compose_pool_ppb(submission_doc: dict[str, Any], delta: str, fixed: Fraction
 
 def compose_budget_fits(submission_doc: dict[str, Any], delta: str, fixed: Fraction) -> bool:
     pool = compose_pool_ppb(submission_doc, delta, fixed)
+    # Exact (owner ruling 2026-12-26): the declared pool plus the declared reservations, as rationals, strictly below delta / 2.
     return fixed < Fraction(error_cap_ppb(delta), _BILLION) and pool >= 1 \
-        and pool + math.ceil(fixed * _BILLION) < error_cap_ppb(delta)
+        and Fraction(pool, _BILLION) + fixed < Fraction(error_cap_ppb(delta), _BILLION)
 
 
 # `intake_rust.CATALYTIC_CUTOFF_REFUSAL`, word for word.
@@ -7431,6 +7432,49 @@ def compose_error_ceiling_ppb(res: dict[str, Any]) -> Optional[int]:
     except (KeyError, IndexError, TypeError):
         return None
     return val if type(val) is int and val >= 0 else None
+
+
+# One ppb in the exact ledger's unit (10^-60).
+UNITS60_PER_PPB = 10 ** 51
+
+
+def compose_error_exact_units(res: dict[str, Any]) -> Optional[int]:
+    """ForShor-Rust's exact error ledger of a compose evaluation, in units of 10^-60: the exact sum of every item's own bound
+    (the triangle inequality over the rotation pool, reservations, preparation and IQFT; each item rounded up once to the
+    unit), or None when the reply carries none (releases before v1.0.3)."""
+    try:
+        val = res["evaluations"][0]["instances"][0]["error"]["exact"]["total_units"]
+    except (KeyError, IndexError, TypeError):
+        return None
+    return int(val) if isinstance(val, str) and val.isdigit() and len(val) <= 70 else None
+
+
+def compose_error_within_budget(res: dict[str, Any], delta: str) -> bool:
+    """Owner ruling (2026-12-26): the error budget is exact. The ledger's exact total (when the reply carries one) is
+    strictly below delta / 2; it can never exceed the whole-ppb ceiling it refines, and at delta = 1e-2 the binary's own
+    verified check (`exact_budget`, strictly below 0.005) must agree. A reply without an exact ledger is held to its
+    whole-ppb ceiling."""
+    cap = error_cap_ppb(delta)
+    ceiling = compose_error_ceiling_ppb(res)
+    exact = compose_error_exact_units(res)
+    if exact is None:
+        return ceiling is not None and ceiling < cap
+    if ceiling is None or exact > ceiling * UNITS60_PER_PPB:
+        return False
+    if delta == "1e-2":
+        verified = res["evaluations"][0]["instances"][0]["error"]["exact"].get("strictly_below_5e-3")
+        if verified is not (exact < cap * UNITS60_PER_PPB):
+            return False
+    return exact < cap * UNITS60_PER_PPB
+
+
+def compose_error_total_text(res: dict[str, Any]) -> Any:
+    """The ledger total for a refusal sentence: the exact total in ppb (to 1e-6 ppb, rounded up) or the ppb ceiling."""
+    exact = compose_error_exact_units(res)
+    if exact is None:
+        return compose_error_ceiling_ppb(res)
+    micro = -(-exact // (UNITS60_PER_PPB // 10 ** 6))
+    return f"{micro // 10 ** 6}.{micro % 10 ** 6:06d}"
 
 
 def compose_budget_sentence(total_ppb: Any, delta: str) -> str:
@@ -7886,6 +7930,10 @@ def _build_compose_panel(
         "sizes": {k: int(v) for k, v in cli_req["sizes"][0].items()},
         "errorCeilingPpb": int(compose_error_ceiling_ppb(compose_res) or 0),
     }
+    # The exact ledger total (units of 10^-60) the budget is decided on, when the release reports one.
+    exact_units = compose_error_exact_units(compose_res)
+    if exact_units is not None:
+        compose_spec["price"]["errorExactUnits60"] = str(exact_units)
 
     leaf_w = int(ladder[-1]["width"])
     panel: dict[str, Any] = {
@@ -8245,10 +8293,10 @@ def export_publish_request(
                     cli_req = dict(cli_req, pool_ppb=cli_req["pool_ppb"] - (ceiling - cap + 1))
                     env, res = call_cli(binary, cli_req, catalog_path)
                     ceiling = compose_error_ceiling_ppb(res)
-                if ceiling is None or ceiling >= cap:
+                if not compose_error_within_budget(res, delta):
                     if delta != submission_doc.get("delta", "1e-2"):
                         raise DeltaUnfunded(delta)
-                    raise ValueError(compose_budget_sentence(ceiling, delta))
+                    raise ValueError(compose_budget_sentence(compose_error_total_text(res), delta))
                 return cli_req, env, res
 
             # The board's delta rule (`fan_out_deltas`, shared with the intake): all four presets, or 1e-2 alone.

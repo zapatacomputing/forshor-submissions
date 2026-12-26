@@ -103,32 +103,87 @@
   },
   "verifier": {
     "compatibleWith": "ea4e888f79dda488",
-    "version": "1.0.2",
-    "releaseTag": "v1.0.2",
-    "commit": "b75cf67fef75cf665538dbd5eb062d6ac8afa701",
-    "edition": "38cd635fed632ee2b06bbac18c4614a8ef08c1d5afa417dfa8ad37f0fe4badb6",
-    "d1SourcesSha256": "a5e0a761c04a84da0637f504474b28576019c75754d4bc7903710fd56393e4bc",
+    "version": "1.0.3",
+    "releaseTag": "v1.0.3",
+    "commit": "9ea23dc501909aa1b1cd0fbb3aac40b38a04209f",
+    "edition": "ae9352af4a3f44fdaa09196c050ee58f6959900b7811289ccc439b5bfdeb8b47",
+    "d1SourcesSha256": "2c5df404862c1f22733bcf364308c19f90310209a25a9576b827aac784679df3",
     "parity": {
-      "rule": "every request of every ForShor-Rust-priced row of the epoch (native rows: the intake's and the publisher's requests; legacy rows: archived head and native re-pricing at 4 deltas), the starter templates and the leaf/primitive menu, on every pinned target: byte-identical replies, edition string normalised (dQ = dToffoli+And = dRot = dT = 0)",
-      "report": "data/compatible-release-1.0.2-parity.json",
-      "requests": 2093,
-      "rustRows": 223,
+      "rule": "amended compatible-release rule (2026-12-25): every request of every ForShor-Rust-priced row of the epoch through the release that priced it and through this release (native rows: the intake's and the publisher's requests; legacy rows: archived head and native re-pricing at 4 deltas), the starter templates and the leaf/primitive menu through the newest earlier release, on every pinned target: every request outside the reprice set prices identically (dQ = dToffoli+And = dRot = dT = 0); every row in `reprice` changes price and is re-priced (or retired) in the same operation",
+      "report": "data/compatible-release-1.0.3-parity.json",
+      "requests": 3021,
+      "rustRows": 285,
       "differing": 0,
-      "reportSha256": "db5c283e8d82a33455e3f4c03a00d36676d4aa77b3e05f47b6b0934944bd9000"
+      "reportSha256": "3504bd3423d978247bccb23a56d9a984bdaaa37ddcc5f49aa723caa33409229e",
+      "reprice": [
+        "0cae0e4e94d36c5f3dd1edd858d3b0505d412e05",
+        "0e848e183d6845d0cfe6e1f86e693fac1b9b1b2c",
+        "151224fa73605d6bd68d64bf15c5ddb053419e19",
+        "179bf7b136c6068ec96eef553a97913272275e26",
+        "17e9fd26a53d2fe059323c8e1eba116d253c2df8",
+        "1e61e53a5d6bdaf8bea68c6d1af8729daf7bc4dd",
+        "294ba2e0b8859c71be27162417f0117789d6606a",
+        "29a69ffb92b364a0d91473f6cfa27e498eeec328",
+        "390bc95f5be72de881029811ee095006dccfca15",
+        "52c02a8b237a51edd2099adf3c1390fda4b7a98c",
+        "55eaa4830e13565481cf993e6db183d881d6efdf",
+        "65a808a1dbc00c5ac4ae7c54fef01cb976ccc1e5",
+        "660c50cdef8eb1769f49865649a4e595fd0efee6",
+        "69bfe0374eb73a2a3b875a7d56692a9386ee4550",
+        "8145c2e5e4898221bad866aa01c85b77fe7958ad",
+        "836124067b0dbf0ca632e36e4e7c54c764a727d3",
+        "87f5726c599907770906399e657d61c3b40a7768",
+        "8b27da06a15618b50a16c2efc9982ecd6727462c",
+        "963dcef76f30f165d171d692ba6cf5fa9f09da99",
+        "99110f568b3afe96bd00426780ce7b7c828c26de",
+        "9cc58e70eabba87c8b0ca3b7ef0f540e08bc45eb",
+        "b30fb4be14038ed8fda2e8c504c402c3a7c69bd8",
+        "c42a3fe62bf9a60c8dd84b018bd373c219f3cf08",
+        "c9fc9bfc13cb5f643a8dc3d3c821ec4be88a2132",
+        "cc0c83b9aa5a6b772950db68ac3057dc82cddf82",
+        "d23a740ad0a3107cd4599ce9a1825bb5bbed9a63",
+        "dee17ea39c17b1ad8fb75cb6754c7bd2644ea633",
+        "e3e8838dbfc0bbb1b3df77f8d0be02609ef2b5ab",
+        "e5295509a47652f39395b02f82a0072bdb0dbd2c",
+        "ebe8ff4bd8ffcc684a0d4d3521126afcfc691dec",
+        "f5c65370d09874494f98080c92448a6b2ad586e7",
+        "f66d3c7a1ff8488d5b8526d7d040fa4f4b0affd0"
+      ]
     },
     "targets": {
       "x86_64-unknown-linux-gnu": {
         "binaryPath": "forshor",
-        "binarySha256": "54b0a5d69311455b1e1077be7cf598a5597d7d9ee29cc7b559b65cc1a685471f",
-        "url": "https://github.com/zapatacomputing/ForShor-Rust/releases/download/v1.0.2/forshor-rust-v1.0.2-x86_64-unknown-linux-gnu.tar.gz",
-        "tarballSha256": "c81bdec64e8d694fe22f3f3ce28297e8b62032d356ea55a05ef22077e3aca3bb"
+        "binarySha256": "86bf83fe5d1788a4da27711e34c8d2dcc16b47968465039839555973ae394608",
+        "url": "https://github.com/zapatacomputing/ForShor-Rust/releases/download/v1.0.3/forshor-rust-v1.0.3-x86_64-unknown-linux-gnu.tar.gz",
+        "tarballSha256": "1892ff758e134b9fb3d7e94f02f5bb0a3452130f649eaf842685d8642db1533e"
       },
       "aarch64-apple-darwin": {
         "binaryPath": "forshor",
-        "binarySha256": "ae9feb4b42071f9bbf382cc6f6ece45457643d9a921f1a946f9ad5e64110a972",
-        "url": "https://github.com/zapatacomputing/ForShor-Rust/releases/download/v1.0.2/forshor-rust-v1.0.2-aarch64-apple-darwin.tar.gz",
-        "tarballSha256": "6692a7abb99e7dc588567a95c817641078b88d70eb30427ca42262e7431507af"
+        "binarySha256": "7345552cd8a80a8332b498b6a57775d2c3a85bc559b64885b5aa198efe08c9c1",
+        "url": "https://github.com/zapatacomputing/ForShor-Rust/releases/download/v1.0.3/forshor-rust-v1.0.3-aarch64-apple-darwin.tar.gz",
+        "tarballSha256": "cee78d5d82eb80cde9893fedf37b4e17073781ac181ea9193f24646df36d334d"
       }
-    }
+    },
+    "supersedes": [
+      {
+        "version": "1.0.2",
+        "releaseTag": "v1.0.2",
+        "commit": "b75cf67fef75cf665538dbd5eb062d6ac8afa701",
+        "edition": "38cd635fed632ee2b06bbac18c4614a8ef08c1d5afa417dfa8ad37f0fe4badb6",
+        "d1SourcesSha256": "a5e0a761c04a84da0637f504474b28576019c75754d4bc7903710fd56393e4bc",
+        "parity": {
+          "report": "data/compatible-release-1.0.2-parity.json",
+          "reportSha256": "db5c283e8d82a33455e3f4c03a00d36676d4aa77b3e05f47b6b0934944bd9000"
+        },
+        "targets": {
+          "x86_64-unknown-linux-gnu": {
+            "binarySha256": "54b0a5d69311455b1e1077be7cf598a5597d7d9ee29cc7b559b65cc1a685471f"
+          },
+          "aarch64-apple-darwin": {
+            "binarySha256": "ae9feb4b42071f9bbf382cc6f6ece45457643d9a921f1a946f9ad5e64110a972"
+          }
+        }
+      }
+    ]
   }
 }
