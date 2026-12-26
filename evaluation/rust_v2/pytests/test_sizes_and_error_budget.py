@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import copy
+from fractions import Fraction
 import json
 from pathlib import Path
 import sys
@@ -104,16 +105,24 @@ def test_a_declared_pool_that_fits_is_kept_and_tighter_deltas_get_the_rest():
     assert intake_rust._build_cli_request(c, "full", "1e-2", is_shave=False)["pool_ppb"] == 2_990_000
 
 
-def _runner(extra_ppb: int, seen: list):
-    """A ForShor-Rust stand-in whose combined ceiling is the pool + the template's reservation + `extra_ppb` (driver cuts)."""
+def _runner(extra_ppb: int, seen: list, exact_below_ppb: Any = None, verified: Any = None):
+    """A ForShor-Rust stand-in whose combined ceiling is the pool + the template's reservation + `extra_ppb` (driver cuts).
+    With `exact_below_ppb` it also reports an exact ledger whose total is that many ppb (a fraction) below the ceiling."""
     def run(_binary: Path, payload: Dict[str, Any], _catalog=None):
         seen.append(payload["pool_ppb"])
+        ceiling = payload["pool_ppb"] + 400 + extra_ppb
+        error: Dict[str, Any] = {"combined_ceiling_ppb": ceiling}
+        if exact_below_ppb is not None:
+            units = ceiling * 10 ** 51 - int(Fraction(exact_below_ppb) * 10 ** 51)
+            below = units < 5_000_000 * 10 ** 51
+            error["exact"] = {"unit": "10^-60", "total_units": str(units),
+                              "strictly_below_5e-3": below if verified is None else verified}
         res = {"ok": True, "board": "compose", "state": "composition_evaluation", "edition": "e" * 64,
                "input_sha256": "0" * 64,
                "evaluations": [{"instances": [{
                    "Q_live": 6000, "Q": 7000, "charges": {"base_T": "1000000", "rotations": "50000"},
                    "price": {"T_model": 1.5e12, "kind": "model_only", "aggregation": "deterministic_model"},
-                   "error": {"combined_ceiling_ppb": payload["pool_ppb"] + 400 + extra_ppb}}]}],
+                   "error": error}]}],
                "circuit_ir": _sample_ir()}
         env = {"schema": "forshor.envelope/v2", "ok": True, "board": "compose", "status": "accepted", "c_post": "UNPRICED",
                "assurance_grade": "S5", "cost_basis": "FIT", "edition": "e" * 64, "input_sha256": "0" * 64, "result": res}
@@ -146,7 +155,7 @@ def test_charges_beyond_the_declared_values_come_out_of_an_omitted_pool(tmp_path
 def test_a_declared_pool_whose_binary_ceiling_reaches_half_delta_is_refused(tmp_path, pool):
     src = tmp_path / "policy.json"
     src.write_text(json.dumps(_compose(pool_ppb=pool)), encoding="utf-8")
-    with pytest.raises(intake_rust.StrictSubmissionError, match="^error_budget_exceeded: ForShor-Rust's combined error ceiling"):
+    with pytest.raises(intake_rust.StrictSubmissionError, match="^error_budget_exceeded: ForShor-Rust's error ledger"):
         intake_rust.verify_only(source_path=src, binary=tmp_path / "forshor", login="alice",
                                 verification_out=tmp_path / "v.json", result_out=tmp_path / "r.json", runner=_runner(100, []))
 
@@ -192,3 +201,36 @@ def test_a_composed_designs_plain_product_request_carries_no_module_leaf_options
     assert product is not None and "leaf_method" not in product
     assert doc["modules"][default]["leaf_method"] == "signed"
     assert {k: v for k, v in doc["modules"][default].items() if k != "leaf_method"} == product
+
+
+def _verify(tmp_path, pool, runner):
+    src = tmp_path / "policy.json"
+    src.write_text(json.dumps(_compose(pool_ppb=pool)), encoding="utf-8")
+    return intake_rust.verify_only(source_path=src, binary=tmp_path / "forshor", login="alice",
+                                   verification_out=tmp_path / "v.json", result_out=tmp_path / "r.json", runner=runner)
+
+
+def test_the_budget_is_exact_a_ledger_whose_ceilings_reach_half_delta_but_whose_items_sum_below_it_is_accepted(tmp_path):
+    """Owner ruling (2026-12-26): the exact sum of the item bounds (triangle inequality), not the sum of whole-ppb ceilings."""
+    # whole-ppb ceiling exactly 5,000,000; the exact total 0.27 ppb below it
+    assert _verify(tmp_path, 4_999_500, _runner(100, [], exact_below_ppb="0.27"))["verified"] is True
+
+
+def test_an_exact_ledger_at_half_delta_is_refused(tmp_path):
+    with pytest.raises(intake_rust.StrictSubmissionError, match="^error_budget_exceeded: ForShor-Rust's error ledger for this design totals 5000000.000000 ppb"):
+        _verify(tmp_path, 4_999_500, _runner(100, [], exact_below_ppb="0"))
+
+
+def test_an_exact_ledger_above_its_own_ceiling_or_contradicting_the_verified_check_is_refused(tmp_path):
+    with pytest.raises(intake_rust.StrictSubmissionError, match="^error_budget_exceeded: "):
+        _verify(tmp_path, 4_999_400, _runner(100, [], exact_below_ppb="-1"))
+    with pytest.raises(intake_rust.StrictSubmissionError, match="^error_budget_exceeded: "):
+        _verify(tmp_path, 4_999_500, _runner(100, [], exact_below_ppb="0.27", verified=False))
+
+
+def test_the_exact_total_travels_with_the_published_price():
+    res = {"evaluations": [{"instances": [{"error": {"combined_ceiling_ppb": 5_000_000, "exact": {
+        "total_units": str(4_999_999 * 10 ** 51 + 73 * 10 ** 49), "strictly_below_5e-3": True}}}]}]}
+    assert export_site_v2.compose_error_within_budget(res, "1e-2") is True
+    assert export_site_v2.compose_error_total_text(res) == "4999999.730000"
+    assert export_site_v2.compose_error_within_budget(res, "3e-4") is False

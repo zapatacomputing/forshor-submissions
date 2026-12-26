@@ -204,3 +204,45 @@ def test_a_push_during_publication_stops_it_before_the_archive_write_and_before_
     with pytest.raises(intake_rust.Superseded):
         _publish(tmp_path, ver, ci_binary, runner, _live_state(), sent, archive=_archive(tmp_path / "b"), head_current=lambda: next(answers))
     assert sent == []
+
+
+REPRICE = epoch_rust.parity_reprice_rows(PIN)
+COMPAT = f"{VERIFIER['commit']}:{VERIFIER['edition']}"
+
+
+def test_ordinary_publication_waits_while_a_compatible_release_reprice_is_pending(tmp_path, ci_binary):
+    """Amended compatible-release rule: while a row the compatible verifier re-prices still shows its earlier price, an
+    ordinary publication under that verifier does not go out ("could not complete", nothing archived); once every such row
+    names the compatible release (or left the board) it does."""
+    if not REPRICE:
+        pytest.skip("the pinned compatible release changes no row's price")
+    runner = base._mock_forshor_runner(include_circuit_ir=True)
+    arch = _archive(tmp_path)
+    index = (arch / "leaderboard/policy-submissions.json").read_bytes()
+    ver = _verify(tmp_path, ci_binary, runner)
+    pending = {r: e["pricedBy"] for r, e in REPRICE.items()}
+    with pytest.raises(epoch_rust.ParityNotCovered, match="compatible_release_reprice_pending") as err:
+        _publish(tmp_path, ver, ci_binary, runner, _live_state(pending), [], archive=arch)
+    assert not isinstance(err.value, intake_rust.StrictSubmissionError)
+    assert (arch / "leaderboard/policy-submissions.json").read_bytes() == index
+    sent: List[Dict[str, Any]] = []
+    _publish(tmp_path, ver, ci_binary, runner, _live_state({r: COMPAT for r in REPRICE}), sent, archive=arch)
+    assert len(sent) == 1
+
+
+def test_a_reprice_that_misses_the_reports_new_price_is_our_failure_with_nothing_sent(tmp_path, ci_binary):
+    """The operator re-price of a reprice-set row goes through while others are pending, but must land on the report's new
+    price: the mock verifier's price is not it, so nothing is archived or sent and the failure is ours, not a verdict."""
+    if not REPRICE:
+        pytest.skip("the pinned compatible release changes no row's price")
+    runner = base._mock_forshor_runner(include_circuit_ir=True)
+    arch = _archive(tmp_path)
+    index = (arch / "leaderboard/policy-submissions.json").read_bytes()
+    rid = sorted(REPRICE)[0]
+    ver = _verify(tmp_path, ci_binary, runner)
+    sent: List[Dict[str, Any]] = []
+    with pytest.raises(RuntimeError, match="compatible_release_reprice_mismatch") as err:
+        _publish(tmp_path, ver, ci_binary, runner, _live_state({r: e["pricedBy"] for r, e in REPRICE.items()}), sent,
+                 head=rid, archive=arch, reprice=True)
+    assert not isinstance(err.value, (intake_rust.StrictSubmissionError, epoch_rust.ParityNotCovered))
+    assert sent == [] and (arch / "leaderboard/policy-submissions.json").read_bytes() == index

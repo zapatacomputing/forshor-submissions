@@ -3927,14 +3927,14 @@ def test_split_step_compare_multiplier_refused_by_name_up_front(tmp_path: Path):
 
 
 def test_quotient_stream_multiplier_offered_with_the_release_that_prices_its_verified_lowering():
-    """ForShor-Rust v1.0.2 prices quotient_stream by the verified W1 lowering (Census.step3UB + step4UB Toffoli per round, 4 T
-    each, clean peak 2 + indexWidth(w), no Step-4 product pair): with the pin's verifier on it, the intake, the exporter and the
-    starter pack offer the topology and its profiles again; the starter pack and the intake name the same releases."""
+    """ForShor-Rust v1.0.2 and later price quotient_stream by the verified W1 lowering (Census.step3UB + step4UB Toffoli per
+    round, 4 T each, clean peak 2 + indexWidth(w), no Step-4 product pair): with the pin's verifier on one, the intake, the
+    exporter and the starter pack offer the topology and its profiles; the starter pack and the intake name the same releases."""
     sys.path.insert(0, str(EVAL_DIR / "starter" / "pack"))
     import starter
 
     pin = epoch_rust.load_pin()
-    assert epoch_rust.verifier_release(pin)["version"] == "1.0.2"
+    assert epoch_rust.verifier_release(pin)["version"] == "1.0.3"
     assert epoch_rust.quotient_stream_priced(pin) is True and starter._quotient_stream_priced() is True
     assert starter.QUOTIENT_STREAM_PRICED_EDITIONS == epoch_rust.QUOTIENT_STREAM_PRICED_EDITIONS
     # The epoch-defining release (v1.0.1) alone does not price it.
@@ -3960,14 +3960,25 @@ def test_compatible_verifier_release_keeps_the_epoch_and_names_the_release_that_
     assert epoch_rust.forshor_rust_model(raw) == epoch_rust.forshor_rust_model(without)
     assert epoch_rust.rust_epoch_of(epoch_rust.forshor_rust_model(raw)) == "ea4e888f79dda488"
     ver = raw["verifier"]
-    assert ver["compatibleWith"] == "ea4e888f79dda488"
-    parity = (RUST_V2_DIR / "data" / "compatible-release-1.0.2-parity.json").read_bytes()
+    assert ver["compatibleWith"] == "ea4e888f79dda488" and ver["version"] == "1.0.3"
+    parity = (RUST_V2_DIR / ver["parity"]["report"]).read_bytes()
     assert hashlib.sha256(parity).hexdigest() == ver["parity"]["reportSha256"]
     report = json.loads(parity)
+    assert report["schema"] == epoch_rust.PARITY_REPORT_SCHEMA_V3
     assert set(report["targets"]) == set(ver["targets"])
     for t in report["targets"].values():
-        assert t["existing"]["differing"] == 0 and not t["uncovered"] and set(t["rows"]) == set(t["board"]["rustRows"])
-    assert len(epoch_rust.parity_covered_rows(raw)) == ver["parity"]["rustRows"]
+        assert t["existing"]["priceDiffering"] == 0 and not t["uncovered"]
+        assert set(t["rows"]) | set(t["reprice"]) == set(t["board"]["rustRows"]) and not set(t["rows"]) & set(t["reprice"])
+        assert sorted(t["reprice"]) == ver["parity"]["reprice"]
+    covered, reprice = epoch_rust.parity_covered_rows(raw), epoch_rust.parity_reprice_rows(raw)
+    assert len(covered) + len(reprice) == ver["parity"]["rustRows"]
+    # The release it follows stays bound to its own committed report; its rows stay in the epoch, but it prices no new row.
+    (prev,) = ver["supersedes"]
+    assert prev["version"] == "1.0.2"
+    assert hashlib.sha256((RUST_V2_DIR / prev["parity"]["report"]).read_bytes()).hexdigest() == prev["parity"]["reportSha256"]
+    assert [r["version"] for r in epoch_rust.superseded_releases(raw)] == ["1.0.2"]
+    pbin = prev["targets"]["x86_64-unknown-linux-gnu"]["binarySha256"]
+    assert epoch_rust.release_of_binary(raw, pbin) is None
 
     rel = epoch_rust.verifier_release(raw)
     assert (rel["commit"], rel["edition"], rel["version"]) == (ver["commit"], ver["edition"], ver["version"])
@@ -3986,10 +3997,18 @@ def test_compatible_verifier_release_keeps_the_epoch_and_names_the_release_that_
         with pytest.raises(ValueError, match="not a release this epoch accepts"):
             epoch_rust.require_accepted_release(raw, **bad)
 
-    # A verifier claiming compatibility with another epoch, or without zero-difference parity, is refused fail-closed.
+    # A verifier claiming compatibility with another epoch, without zero-difference parity outside its reprice set, with an
+    # unsorted reprice list, or with a broken supersedes chain, is refused fail-closed.
     for mutate, msg in ((lambda v: v.update(compatibleWith="0" * 16), "is compatible with epoch"),
                         (lambda v: v["parity"].update(differing=1), "parity evidence"),
-                        (lambda v: v.pop("parity"), "exact keys")):
+                        (lambda v: v.pop("parity"), "exact keys"),
+                        (lambda v: v["parity"].update(reprice=list(reversed(v["parity"]["reprice"]))), "sorted list"),
+                        (lambda v: v["parity"].update(reprice=v["parity"]["reprice"][1:]), "list exactly the report's"),
+                        (lambda v: v["supersedes"][0]["parity"].update(reportSha256="0" * 64), "does not match"),
+                        (lambda v: v["supersedes"][0]["targets"]["x86_64-unknown-linux-gnu"].update(binarySha256="0" * 64),
+                         "did not run its x86_64"),
+                        (lambda v: v.pop("supersedes"), "needs a v3 report|did not run the epoch's own release and every"),
+                        (lambda v: v["supersedes"].append(dict(v["supersedes"][0])), "names a release twice")):
         bad_pin = copy.deepcopy(raw)
         mutate(bad_pin["verifier"])
         with pytest.raises(ValueError, match=msg):
@@ -4000,61 +4019,131 @@ def test_compatible_verifier_release_keeps_the_epoch_and_names_the_release_that_
             rust_environment.load_pin(f)
 
 
-def test_compatible_release_needs_zero_difference_parity_over_every_rust_row(tmp_path: Path):
-    """Owner rule (2026-12-24, decision 4): a compatible-release entry without a zero-difference parity report covering every
-    ForShor-Rust-priced row of the epoch is refused, at pin load and again before a row it priced is archived."""
+def test_compatible_release_needs_parity_over_every_rust_row_with_explicit_reprice_set(tmp_path: Path):
+    """Owner rule (2026-12-24, decision 4), amended 2026-12-25: a compatible release may change the price of rows ONLY if every
+    differing row is re-priced in the same operation, and every other row prices identically. The report must cover every
+    ForShor-Rust-priced row of the epoch, each compared with the release that priced it; a differing row is allowed only in
+    the explicit `reprice` set. Refused at pin load, and again before a row it priced is archived."""
     raw = json.loads((RUST_V2_DIR / "forshor-rust.pin.json").read_text(encoding="utf-8"))
-    report_path = RUST_V2_DIR / raw["verifier"]["parity"]["report"]
-    report = json.loads(report_path.read_text(encoding="utf-8"))
+    rel = raw["verifier"]["parity"]["report"]
+    report = json.loads((RUST_V2_DIR / rel).read_text(encoding="utf-8"))
 
-    def with_report(mutate):
+    def with_report(mutate, pin_mutate=None):
         rep = copy.deepcopy(report)
         mutate(rep)
         d = tmp_path / "rv2"
         (d / "data").mkdir(parents=True, exist_ok=True)
         body = json.dumps(rep).encode("utf-8")
-        (d / raw["verifier"]["parity"]["report"]).write_bytes(body)
+        (d / rel).write_bytes(body)
+        prev = raw["verifier"]["supersedes"][0]["parity"]["report"]
+        (d / prev).write_bytes((RUST_V2_DIR / prev).read_bytes())
         pin = copy.deepcopy(raw)
         pin["verifier"]["parity"]["reportSha256"] = hashlib.sha256(body).hexdigest()
+        if pin_mutate:
+            pin_mutate(pin)
         (d / "forshor-rust.pin.json").write_text(json.dumps(pin), encoding="utf-8")
         return pin, d / "forshor-rust.pin.json"
 
     one = next(iter(report["targets"]))
+    other = [t for t in report["targets"] if t != one][0]
     row = sorted(report["targets"][one]["rows"])[0]
+    rp = sorted(report["targets"][one]["reprice"])[0]
+    own = f"{raw['commit']}:{raw['edition']}"
+    prev_key = f"{raw['verifier']['supersedes'][0]['commit']}:{raw['verifier']['supersedes'][0]['edition']}"
+
+    def move_to_rows(r):
+        r["targets"][one]["rows"][rp] = r["targets"][one]["reprice"].pop(rp)
+
+    def bump_bill(r):
+        b = next(iter(r["targets"][one]["reprice"][rp]["bills"].values()))
+        b["new"] = {"Q": 1, "T": 1.0}
+
     cases = [
-        (lambda r: r["targets"][one]["existing"].update(differing=1), "repricing identically"),
+        (lambda r: r["targets"][one]["existing"].update(priceDiffering=1), "pricing identically"),
         (lambda r: r["targets"][one]["rows"].pop(row), "does not cover every"),
-        (lambda r: r["targets"][one]["rows"][row].update(differing=1), "not reproduced identically"),
+        (lambda r: r["targets"][one]["rows"][row].update(priceDiffering=1), "not reproduced identically"),
+        (lambda r: r["targets"][one]["rows"][row].update(pricedBy="0" * 40 + ":" + "0" * 64), "not reproduced identically"),
         (lambda r: r["targets"][one]["uncovered"].append({"rowId": row}), "does not cover every"),
         (lambda r: r["targets"].pop(one), "has no run for target"),
         (lambda r: r["targets"][one]["new"].update(binarySha256="0" * 64), "compatible release's binary"),
-        (lambda r: r["targets"][one]["old"].update(edition="0" * 64), "epoch's own release"),
+        (lambda r: r["targets"][one]["baselines"][own].update(binarySha256="0" * 64), "epoch's own release and every"),
+        (lambda r: r["targets"][one]["baselines"].pop(prev_key), "epoch's own release and every"),
         (lambda r: r.update(epoch="0" * 16), "for epoch"),
+        (move_to_rows, "not reproduced identically"),
+        (lambda r: r["targets"][one]["reprice"][rp].pop("bills"), "old and new bill"),
+        (lambda r: r["targets"][one]["reprice"][rp].update(pricedBy=raw["verifier"]["commit"] + ":" + raw["verifier"]["edition"]),
+         "name the release that priced"),
+        (bump_bill, "disagree on the reprice set"),
+        (lambda r: r["targets"][other]["reprice"].pop(rp), "does not cover every|disagree"),
+        (lambda r: r.update(schema=epoch_rust.PARITY_REPORT_SCHEMA), "compares one release only"),
     ]
     for mutate, msg in cases:
         pin, pin_path = with_report(mutate)
         with pytest.raises(ValueError, match=msg):
             epoch_rust.parity_covered_rows(pin, pin_path=pin_path)
-    # A report whose bytes do not match the pinned sha256, or a missing report, is refused.
     pin, pin_path = with_report(lambda r: None)
-    (pin_path.parent / raw["verifier"]["parity"]["report"]).write_text("{}", encoding="utf-8")
+    assert epoch_rust.parity_covered_rows(pin, pin_path=pin_path) == epoch_rust.parity_covered_rows(raw)
+    # A report whose bytes do not match the pinned sha256, or a missing report, is refused.
+    (pin_path.parent / rel).write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError, match="does not match parity.reportSha256"):
         epoch_rust.parity_covered_rows(pin, pin_path=pin_path)
-    (pin_path.parent / raw["verifier"]["parity"]["report"]).unlink()
+    (pin_path.parent / rel).unlink()
     with pytest.raises(ValueError, match="is missing"):
         epoch_rust.parity_covered_rows(pin, pin_path=pin_path)
 
     # Publish-time coverage against the publisher's state (`rustReleaseOf`).
-    own = f"{raw['commit']}:{raw['edition']}"
     compat = f"{raw['verifier']['commit']}:{raw['verifier']['edition']}"
     covered = epoch_rust.parity_covered_rows(raw)
-    ok_state = {"submissionIds": covered + ["f" * 40], "rustReleaseOf": {**{i: own for i in covered}, "f" * 40: compat}}
-    epoch_rust.require_parity_covers(raw, ok_state)
-    late = {"submissionIds": covered + ["e" * 40], "rustReleaseOf": {**{i: own for i in covered}, "e" * 40: own}}
-    with pytest.raises(ValueError, match=r"compatible_release_parity: .* \(first eeee"):
-        epoch_rust.require_parity_covers(raw, late)
+    reprice = sorted(epoch_rust.parity_reprice_rows(raw))
+    half = len(covered) // 2
+    base_rel = {**{i: own for i in covered[:half]}, **{i: prev_key for i in covered[half:]}}
+
+    def state(extra):
+        rel_of = {**base_rel, **extra}
+        return {"submissionIds": sorted(rel_of), "rustReleaseOf": rel_of}
+
+    # Every reprice row re-priced (it now names the compatible release) and a new row of the compatible release: covered.
+    done = state({**{i: compat for i in reprice}, "f" * 40: compat})
+    assert epoch_rust.require_parity_covers(raw, done) == []
+    # A reprice row still at its earlier price holds every new publication ("could not complete"), but not the re-price.
+    pending = state({**{i: compat for i in reprice[1:]}, reprice[0]: prev_key})
+    with pytest.raises(epoch_rust.ParityNotCovered, match=rf"compatible_release_reprice_pending: .* \(first {reprice[0]}"):
+        epoch_rust.require_parity_covers(raw, pending)
+    epoch_rust.require_parity_covers(raw, pending, repricing=True)
+    # A row retired from the board (absent from the state) needs nothing.
+    epoch_rust.require_parity_covers(raw, state({i: compat for i in reprice[1:]}))
+    # A row of an earlier release published after the battery: covered only by a re-price of its archived bills.
+    for rel_k in (own, prev_key):
+        late = state({**{i: compat for i in reprice}, "e" * 40: rel_k})
+        with pytest.raises(epoch_rust.ParityNotCovered, match=r"compatible_release_parity: .* \(first eeee"):
+            epoch_rust.require_parity_covers(raw, late)
+        assert epoch_rust.require_parity_covers(raw, late, witness=lambda r: r == "e" * 40) == ["e" * 40]
+    # A row priced by a release the pin does not name, or a state without `rustReleaseOf`, stops the release.
+    with pytest.raises(epoch_rust.ParityNotCovered, match="does not name"):
+        epoch_rust.require_parity_covers(raw, state({**{i: compat for i in reprice}, "d" * 40: "1" * 40 + ":" + "2" * 64}))
     with pytest.raises(ValueError, match="does not say which ForShor-Rust release"):
         epoch_rust.require_parity_covers(raw, {"submissionIds": covered})
+
+
+def test_compatible_release_reprice_must_land_on_the_reports_new_price():
+    """A re-price under the compatible verifier of a row its report lists must reproduce the report's new price exactly: any
+    other price, or a price for a row the report says the release refuses, is our failure (RuntimeError), never a verdict."""
+    raw = json.loads((RUST_V2_DIR / "forshor-rust.pin.json").read_text(encoding="utf-8"))
+    reprice = epoch_rust.parity_reprice_rows(raw)
+    priced_rows = [r for r, e in reprice.items() if all("refused" not in b["new"] for b in e["bills"].values())]
+    refused_rows = [r for r, e in reprice.items() if any("refused" in b["new"] for b in e["bills"].values())]
+    rid = priced_rows[0]
+    good = {k: dict(b["new"]) for k, b in reprice[rid]["bills"].items()}
+    epoch_rust.require_reprice_matches_report(raw, rid, good)
+    epoch_rust.require_reprice_matches_report(raw, "9" * 40, {"full/1e-2": {"Q": 1, "T": 1.0}})   # not in the set: no check
+    key = next(iter(good))
+    for bad in ({**good, key: {**good[key], "T": good[key]["T"] + 1}}, {**good, key: {**good[key], "Q": good[key]["Q"] - 1}},
+                {"pp/1e-2": {"Q": 1, "T": 1.0}}):
+        with pytest.raises(RuntimeError, match="compatible_release_reprice_mismatch"):
+            epoch_rust.require_reprice_matches_report(raw, rid, bad)
+    for r in refused_rows:
+        with pytest.raises(RuntimeError, match="refuses"):
+            epoch_rust.require_reprice_matches_report(raw, r, {"full/1e-2": {"Q": 1, "T": 1.0}})
 
 
 def test_upfront_refusals_batch2_name_their_rule_before_any_work():
