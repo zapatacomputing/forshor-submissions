@@ -1,7 +1,7 @@
 {
-  "state": "open",
-  "reason": "Scheduled maintenance: the verifier build cache is being refreshed. Hosted verification resumes when it completes.",
-  "updatedAt": null,
+  "state": "paused",
+  "reason": "ForShor-Rust v1.0.3 release window: hosted verification resumes when the release is live.",
+  "updatedAt": "2026-12-26T16:28:23Z",
   "windowingIntake": "open",
   "rustIntake": "staged",
   "legacyLeanCompat": "open"
