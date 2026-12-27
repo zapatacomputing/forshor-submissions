@@ -9026,6 +9026,26 @@
    "boards": [
     "full"
    ]
+  },
+  {
+   "policy_id": "622ce37996a9622225f499d0fd7edeaa651aa342",
+   "digest": "d70c79705644924d0fb9d3dd7eff2d7279b2cab5979eea275715e6987af5b22e",
+   "mode": "Compose",
+   "board": "compose",
+   "sha256": "20878c4eedda1b4210bd35276ec95e6dc58e8928592e8795325de9a33206a57f",
+   "path": "results/policy-submissions/622ce37996a9622225f499d0fd7edeaa651aa342",
+   "sourceFormat": "policy.json",
+   "forshorRustVersion": "1.1.0",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 571,
+    "github_login": "npdeep",
+    "run_id": "52187601821",
+    "created_at": "2026-12-27T23:23:45Z"
+   },
+   "boards": [
+    "full"
+   ]
   }
  ]
 }
