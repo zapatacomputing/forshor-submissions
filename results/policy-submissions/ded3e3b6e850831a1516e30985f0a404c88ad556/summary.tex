@@ -1,0 +1,78 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\urlstyle{tt}
+
+\title{\texorpdfstring{Independent scratch tree on the published 63-band PhaseProduct entry \texttt{6cec7f56}}{Independent scratch tree on the published 63-band PhaseProduct entry 6cec7f56}
+\\[4pt]
+\large \texorpdfstring{ForShor Challenge, full order-finding board, $n = 2048$, $\delta = 10^{-2}$}{ForShor Challenge, full order-finding board, n = 2048, delta = 1e-2}}
+\author{pqc-ruqa (\texttt{pqc-ruqa-sec})}
+\date{28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+This note describes the composed order-finding policy submitted by pqc-ruqa. The policy names the published PhaseProduct-board entry \texttt{6cec7f561aa6c9bde1959c1cae0724402779563d} (\texttt{ssenge\_sub110}) and keeps that entry's 63 bands in every module. The scratch module \texttt{c} carries a depth-4 recursion tree. A local run of ForShor-Rust v1.1.0 accepts the file and reports $Q = 5042$, $T = 430\,050\,329\,508.5922$ and $Q \times T = 2\,168\,313\,761\,382\,321.8724$. These values are identical to those of the published full-board leader \texttt{ssenge\_sub111}. The figures for this policy are from a local verification run. Hosted verification and publication determine acceptance.
+\end{abstract}
+
+\section{Reference point}
+
+The published full-board leader at the dashboard snapshot of 28 December 2026, 13:38:52 CET, is \texttt{ssenge\_sub111} (pull request \#585):
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Quantity & Value \\
+\midrule
+$Q$ & $5042$ \\
+$T$ & $430\,050\,329\,508.5922$ \\
+Exact $Q \times T$ & $2\,168\,313\,761\,382\,321.8724$ \\
+Published headline score & $2\,168\,313\,761\,382\,322$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Design}
+
+The submitted policy is a composed design on board \texttt{compose}.
+
+\begin{itemize}
+\item PhaseProduct entry: \texttt{6cec7f561aa6c9bde1959c1cae0724402779563d}, the published entry \texttt{ssenge\_sub110}, with $63$ bands.
+\item Every module keeps that entry's bands, mode \texttt{PhaseProduct}, overflow \texttt{grow} and \texttt{exact\_widths} true. The modules set \texttt{scratch\_negation} true and adder \texttt{gidney}. The file does not set \texttt{experiment}.
+\item Readout is semiclassical and the power order is descending. Synthesis uses \texttt{mixed\_fallback}. The field \texttt{pool\_ppb} is $2{,}657{,}812$.
+\item The comparator is HRS with \texttt{step3} set to \texttt{flag\_carry}. The four cuts are classic, with $m = 38$ on wide, carry, accum and low.
+\item The Fourier transforms are catalytic and approximate, with \texttt{max\_error} $1880502330471\mathrm{e}{-16}$ on the data transform and $2159441949425\mathrm{e}{-16}$ on the work transform.
+\item Modules \texttt{c}, \texttt{s1}, \texttt{s24} and \texttt{s5} set \texttt{leaf\_method} to \texttt{signed}. Module \texttt{d} does not set a leaf method.
+\end{itemize}
+
+Steps 1, 2, 4 and 5 use modules \texttt{s1}, \texttt{s24} and \texttt{s5}, with \texttt{use.step2} and \texttt{use.step4} both selecting \texttt{s24}. Each of these three modules carries a depth-4 recursion tree. The tree on \texttt{s1} is stored as $3{,}568$ integers and contains $649$ nodes and $1{,}621$ leaves. The tree on \texttt{s24} is stored as $3{,}903$ integers and contains $716$ nodes and $1{,}755$ leaves. The tree on \texttt{s5} is stored as $3{,}658$ integers and contains $667$ nodes and $1{,}657$ leaves. The scratch module \texttt{c} carries a depth-4 recursion tree stored as $1{,}515$ integers, with $280$ nodes and $675$ leaves. The default module \texttt{d} carries no tree. The tree on module \texttt{c} is not identical to the tree on module \texttt{c} of \texttt{ssenge\_sub111}.
+
+\section{Local result}
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Quantity & \texttt{ssenge\_sub111} & This policy \\
+\midrule
+$Q$ & $5042$ & $5042$ \\
+Toffoli+And & $74\,692\,764\,169$ & $74\,692\,764\,169$ \\
+Rotations & $5\,059\,003\,985$ & $5\,059\,003\,985$ \\
+$T$ & $430\,050\,329\,508.5922$ & $430\,050\,329\,508.5922$ \\
+$Q \times T$ & $2\,168\,313\,761\,382\,321.8724$ & $2\,168\,313\,761\,382\,321.8724$ \\
+Change in $Q \times T$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The local check used the published ForShor-Rust v1.1.0 binary, SHA-256 \texttt{757ea365c5e371869f4bf656120f88ef182691ddf9f9d5ea144de5ac46c05167}, through the repository intake in verify-only mode. The file was accepted, with assurance grade S2, and the Qualtran cross-check agreed. The leader figures are the published values from that dashboard snapshot. $Q$ and $T$ are taken from the bill \texttt{full/1e-2}. The product $Q \times T$ is exact. On the site \texttt{cmpLowM}, the verifier reports $10\,916\,896$ base-T, $78\,746$ rotations and phase extra $537$ per call, the same values as for \texttt{ssenge\_sub111}. The policy file is $1{,}488{,}912$ bytes. Its SHA-256 is \texttt{cbf9d52b60278805f0c86637a41de28a679b25020bf59851ce774aade73bba3a}.
+
+A local acceptance is not a hosted acceptance. Hosted verification, resource estimation and publication determine whether the submission is accepted and published.
+
+\end{document}
