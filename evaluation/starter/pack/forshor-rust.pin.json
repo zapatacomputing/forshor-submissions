@@ -1,27 +1,27 @@
 {
  "schema": "forshor-rust.starter-pin/v1",
  "repo": "https://github.com/zapatacomputing/ForShor-Rust",
- "release": "v1.1.0",
+ "release": "v1.1.1",
  "epoch": "forshor-rust-v1",
  "legacy_epoch": "ab1f8887b1b50e56",
- "commit": "06ad2505ef6548b28f93bb5b73269537869194de",
- "edition": "c9ee8884b7d2015154e1a3326a8228b1ecd14d3bc4ea603b4e95fbe41263a282",
- "d1_sources_sha256": "81decefbf71b046e82bc6664b8e31bd357d9b08c754a0b4393ebc9dda465b6e9",
- "release_base_url": "https://github.com/zapatacomputing/ForShor-Rust/releases/download/v1.1.0",
+ "commit": "a10178c9b56036ddd91058b3a1183dcceef8726e",
+ "edition": "f6274d6994b22a8bdbf075501070485c97a3cebfeb7d354f355b589fdf493453",
+ "d1_sources_sha256": "96775e45dc25b4001fa0910dee36159826eb9b738a03f06efc03e90a019c57c9",
+ "release_base_url": "https://github.com/zapatacomputing/ForShor-Rust/releases/download/v1.1.1",
  "provenance_asset": "PROVENANCE.json",
  "checksums_asset": "SHA256SUMS.txt",
  "targets": {
   "x86_64-unknown-linux-gnu": {
-   "asset": "forshor-rust-v1.1.0-x86_64-unknown-linux-gnu.tar.gz",
+   "asset": "forshor-rust-v1.1.1-x86_64-unknown-linux-gnu.tar.gz",
    "binary": "forshor",
-   "tarball_sha256": "69c0c7f2beb489bbb3880614475d697d1450777da8a70eec432dcbddfe9b16dd",
-   "binary_sha256": "757ea365c5e371869f4bf656120f88ef182691ddf9f9d5ea144de5ac46c05167"
+   "tarball_sha256": "391a5f578707d7a6f4dd0fdbe57512164debbe190dab15b393059f845ee11838",
+   "binary_sha256": "de02b0440d8c098a3a9e868748f24a003738f53a9d9924fa48c79a6735692197"
   },
   "aarch64-apple-darwin": {
-   "asset": "forshor-rust-v1.1.0-aarch64-apple-darwin.tar.gz",
+   "asset": "forshor-rust-v1.1.1-aarch64-apple-darwin.tar.gz",
    "binary": "forshor",
-   "tarball_sha256": "46871c80aa01b9ee3cabbacb1b4b1196134a227e9ddac0ce99a0f0291d4f3479",
-   "binary_sha256": "f9135fb05fb8fdcf24825ef08f5812f9bb7c82a587699fafb98334d85aeb963d"
+   "tarball_sha256": "7ec96f9c9511b37bf6df2ea52cf09feffcfb6a1ba9c8eb19c3887bf802523b4c",
+   "binary_sha256": "a05b581be5c972d55747d26ae4891be6f825e540fbd3c189afdba80c8601620e"
   }
  },
  "assurance": {

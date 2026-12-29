@@ -329,7 +329,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, {str(RUST_V2_DIR)!r})
 sys.path.insert(0, {str(RUST_V2_DIR / 'pytests')!r})
 
-if "--provenance" in sys.argv:
+if "--provenance" in sys.argv or "--version" in sys.argv:
     prov = {{
 {prov_body}
     }}
@@ -369,9 +369,8 @@ def test_pin_descriptor_contents_and_s5_modules():
     # v1.1.0 descends from v1.0.3 and keeps quotient_stream's verified lowering: its edition is in the priced set.
     assert pin["edition"] in epoch_rust.QUOTIENT_STREAM_PRICED_EDITIONS
     assert pin["provenanceCheck"]["expectedVersion"] == "1.1.0"
-    # v1.1.0 re-prices the board (the adder law and the one-qubit negation table), so it is the epoch-defining release,
-    # not a compatible verifier of the v1.0.1 epoch.
-    assert "verifier" not in pin
+    # v1.1.0 is the epoch-defining release of epoch 663aa3a09a89b5e6, with v1.1.1 pinned under `verifier`.
+    assert "verifier" in pin and pin["verifier"]["version"] == "1.1.1"
     assert set(pin["targets"].keys()) == {
         "x86_64-unknown-linux-gnu",
         "aarch64-apple-darwin",
@@ -3730,12 +3729,13 @@ def test_compose_designs_publish_on_order_finding_board(tmp_path: Path, case: st
     cases = json.loads((COMPOSE_REPLAY_DIR / "compose_full_board_cases.json").read_text(encoding="utf-8"))
     doc = cases[case]
     if doc["board"] == "compose":
-        doc = {**doc, "phaseProductEntry": "8b148c44cfb775e85a647be93f7337ebad78d9cc"}  # the PhaseProduct entry the design builds on
+        doc = {**doc, "phaseProductEntry": "8b148c44cfb775e85a647be93f7337ebad78d9cc", "sizes": [{"n": 2048, "work": 2347, "rounds": 4096}]}  # the PhaseProduct entry the design builds on
     runner, calls = _compose_replay_runner()
     src = tmp_path / "policy.json"
     src.write_text(json.dumps(doc), encoding="utf-8")
     dummy_bin = tmp_path / "forshor"
-    dummy_bin.write_bytes(b"replayed-binary")
+    dummy_bin.write_text("#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo '{\"version\":\"1.1.0\"}'; exit 0; fi\n", encoding="utf-8")
+    dummy_bin.chmod(0o755)
 
     # 1. Intake: bills are keyed by the published board; the binary still receives the compose wire format.
     v_out, r_out = tmp_path / "v.json", tmp_path / "r.json"
@@ -3968,9 +3968,9 @@ def test_quotient_stream_multiplier_offered_with_the_release_that_prices_its_ver
     pin = epoch_rust.load_pin(V103_PIN_FIXTURE)
     assert epoch_rust.verifier_release(pin)["version"] == "1.0.3"
     assert epoch_rust.quotient_stream_priced(pin) is True
-    # v1.1.0 descends from v1.0.3 and keeps the verified lowering: the live pin and the pack's pin offer it too.
+    # v1.1.0 and v1.1.1 descend from v1.0.3 and keep the verified lowering: the live pin and the pack's pin offer it too.
     live = epoch_rust.load_pin()
-    assert epoch_rust.verifier_release(live)["version"] == "1.1.0"
+    assert epoch_rust.verifier_release(live)["version"] == "1.1.1"
     assert epoch_rust.quotient_stream_priced(live) is True and starter._quotient_stream_priced() is True
     assert starter.QUOTIENT_STREAM_PRICED_EDITIONS == epoch_rust.QUOTIENT_STREAM_PRICED_EDITIONS
     # The epoch-defining release (v1.0.1) alone does not price it.

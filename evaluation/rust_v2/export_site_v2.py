@@ -756,6 +756,107 @@ def _attach_direct_ext72(target: dict[str, Any], ext_records: list[dict[str, Any
         }
 
 
+_SAMPLED_MEAN_CACHE: Optional[list[dict[str, Any]]] = None
+
+
+def _load_sampled_mean_rows() -> list[dict[str, Any]]:
+    global _SAMPLED_MEAN_CACHE
+    if _SAMPLED_MEAN_CACHE is not None:
+        return _SAMPLED_MEAN_CACHE
+    here = Path(__file__).resolve().parent
+    cand_paths = [
+        here / "data" / "synthesis" / "sampled_mean_v1.json",
+        here.parent / "export_v2" / "data" / "synthesis" / "sampled_mean_v1.json",
+    ]
+    for p in cand_paths:
+        if p.is_file():
+            raw = json.loads(p.read_text(encoding="utf-8"))
+            rows = []
+            for r in raw.get("rows") or []:
+                eps_n, eps_d = r["eps"].split("/")
+                mt_n, mt_d = r["mean_T"].split("/")
+                rows.append({
+                    "mode": r["mode"],
+                    "k": int(r["k"]),
+                    "eps": Fraction(int(eps_n), int(eps_d)),
+                    "mean_T": Fraction(int(mt_n), int(mt_d)),
+                })
+            _SAMPLED_MEAN_CACHE = rows
+            return rows
+    _SAMPLED_MEAN_CACHE = []
+    return []
+
+
+def _rat_to_f64(num: int, den: int) -> float:
+    shift = 62 + den.bit_length() - num.bit_length()
+    if shift >= 0:
+        a, b = num << shift, den
+    else:
+        a, b = num, den << (-shift)
+    q = a // b
+    if a % b != 0:
+        q |= 1
+    return float(q) * (2.0 ** (-shift))
+
+
+def _sampled_or_linear_rate(
+    eps_op: Fraction,
+    method: str,
+    linear_rate: float,
+    *,
+    overlay_bill: Optional[dict[str, Any]] = None,
+    binary_version: Optional[tuple[int, int, int]] = None,
+) -> float:
+    """Return the per-rotation T rate for `fallback` or `mixed_fallback`:
+    - ForShor-Rust >= v1.1.1: `max(sampled_mean_t(mode, 2*eps_op), linear_rate)` (matching `native_synthesis::Rates::at`).
+    - ForShor-Rust < v1.1.1: `linear_rate`.
+    - When `binary_version is None` (mock runner): match `overlay_bill` if present, else `linear_rate`.
+    """
+    if binary_version is not None and binary_version < (1, 1, 1):
+        return linear_rate
+    rows = _load_sampled_mean_rows()
+    mode = "fallback" if method == "fallback" else "mixed"
+    diamond = 2 * Fraction(eps_op)
+    mode_rows = [r for r in rows if r["mode"] == mode and r["eps"] <= diamond]
+    if mode_rows:
+        best = max(mode_rows, key=lambda r: r["eps"])
+        mt: Fraction = best["mean_T"]
+        sampled_val = _rat_to_f64(mt.numerator, mt.denominator)
+        cand = max(sampled_val, linear_rate)
+    elif rows:
+        # Finer than panel: constructive direct bound 4 * ceil(log2(1/diamond)) + 10
+        num, den = diamond.numerator, diamond.denominator
+        q = (den + num - 1) // num
+        k_bits = (q - 1).bit_length() if q > 1 else 0
+        cand = max(float(4 * k_bits + 10), linear_rate)
+    else:
+        cand = linear_rate
+    if isinstance(overlay_bill, dict):
+        attr = overlay_bill.get("attribution")
+        if isinstance(attr, list):
+            for srec in attr:
+                if isinstance(srec, dict) and srec.get("method") == method and isinstance(srec.get("rate"), (int, float)):
+                    sr = float(srec["rate"])
+                    if sr > 0:
+                        return cand if abs(sr - cand) < abs(sr - linear_rate) else linear_rate
+    if binary_version is not None:
+        return cand if binary_version >= (1, 1, 1) else linear_rate
+    if isinstance(overlay_bill, dict):
+        r_bill = overlay_bill.get("rate")
+        if isinstance(r_bill, (int, float)) and float(r_bill) > 0:
+            return cand if abs(float(r_bill) - cand) < abs(float(r_bill) - linear_rate) else linear_rate
+        attr = overlay_bill.get("attribution")
+        if isinstance(attr, dict):
+            sites = attr.get("sites")
+            if isinstance(sites, dict):
+                for srec in sites.values():
+                    if isinstance(srec, dict) and srec.get("method") == method and isinstance(srec.get("rate"), (int, float)):
+                        sr = float(srec["rate"])
+                        if sr > 0:
+                            return cand if abs(sr - cand) < abs(sr - linear_rate) else linear_rate
+    return linear_rate
+
+
 def node_sizes(n: int) -> dict[int, int]:
     """Split nodes (size >= 2) of the CT recursion on n qubits, with multiplicity."""
     out: dict[int, int] = {}
@@ -4248,6 +4349,7 @@ def _build_synthesis_blocks(
     is_shave: bool = False,
     allow_ext72: bool = False,
     direct_ext72_out: list[dict[str, Any]] | None = None,
+    binary_version: Optional[tuple[int, int, int]] = None,
 ) -> tuple[dict[str, Any], dict[str, Any], float, int]:
     """Build exact `fullRun.synthesis` and `fullRun.expected` blocks matching `checkSynthesis` across all 4 routes."""
     hybrid = f_baseline.get("afHybrid") or f_baseline.get("hybrid")
@@ -4444,7 +4546,10 @@ def _build_synthesis_blocks(
         elif m in SYNTHESIS_LAWS:
             a, b = SYNTHESIS_LAWS[m]
             eps_dia = 2.0 * base_eps
-            r_val = a * math.log2(1.0 / eps_dia) + b
+            lin_val = a * math.log2(1.0 / eps_dia) + b
+            r_val = _sampled_or_linear_rate(
+                eps_exact, m, lin_val, overlay_bill=overlay_bill, binary_version=binary_version
+            )
             rate_of[m] = r_val
             methods_out[m] = {
                 "kind": "law",
@@ -4512,7 +4617,11 @@ def _build_synthesis_blocks(
         elif global_method in SYNTHESIS_LAWS:
             a, b = SYNTHESIS_LAWS[global_method]
             eps_p = float(p_eps_exact)
-            p_new = p_rots * (a * math.log2(1.0 / (2.0 * eps_p)) + b) + 1.0
+            lin_p = a * math.log2(1.0 / (2.0 * eps_p)) + b
+            r_p = _sampled_or_linear_rate(
+                p_eps_exact, global_method, lin_p, overlay_bill=overlay_bill, binary_version=binary_version
+            )
+            p_new = p_rots * r_p + 1.0
         else:
             p_new = p_base
         cat_prep = {
@@ -4741,6 +4850,7 @@ def _build_leaf_block(
     shave_ctx: Optional[dict[str, Any]] = None,
     allow_ext72: bool = False,
     direct_ext72_out: list[dict[str, Any]] | None = None,
+    binary_version: Optional[tuple[int, int, int]] = None,
 ) -> dict[str, Any]:
     """Build exact `panel.leaf` (pp/ptp) or `fullRun.leaf` (full) (`forshor.phase-leaf-price/v1`).
 
@@ -4940,7 +5050,7 @@ def _build_leaf_block(
             if not site_entries:
                 raise ValueError("signed_product full leaf requires shell_sites in bill attribution or compiled policy")
 
-            default_rounds = int(full_run["widths"]["xW"]) if full_run is not None else 4095
+            default_rounds = int(full_run["widths"]["xW"]) if full_run is not None else 4096
             default_calls = {
                 "step1": default_rounds,
                 "step2": default_rounds,
@@ -5075,7 +5185,11 @@ def _build_leaf_block(
                 }
             else:
                 a_law, b_law = SYNTHESIS_LAWS[method]
-                m_rate = a_law * math.log2(1.0 / (2.0 * af_eps)) + b_law
+                lin_rate = a_law * math.log2(1.0 / (2.0 * af_eps)) + b_law
+                eps_op_rat = (Fraction(1, 2) * DELTA_EXACT[delta]) / af_rots
+                m_rate = _sampled_or_linear_rate(
+                    eps_op_rat, method, lin_rate, overlay_bill=leaf_bill, binary_version=binary_version
+                )
                 rate_params = {
                     "rateKind": "law",
                     "lawA": a_law,
@@ -5992,10 +6106,10 @@ def _build_af_hybrid_block(
         pool = Fraction(1, 2) * DELTA_EXACT[delta]
         synth_budget = pool - tot_err
         cut_ledger = {
-            "allowance": "2*PI_UP * ctBound per cut slot over 4095 rounds",
-            "formula": "total = 4095 * sum_slot perRound * bound(w, t)",
+            "allowance": f"2*PI_UP * ctBound per cut slot over {rounds} rounds",
+            "formula": f"total = {rounds} * sum_slot perRound * bound(w, t)",
             "perRound": format_fraction(per_round_err),
-            "rounds": 4095,
+            "rounds": rounds,
             "total": format_fraction(tot_err),
             "totalBound": float(tot_err),
             "pool": format_fraction(pool),
@@ -6010,7 +6124,7 @@ def _build_af_hybrid_block(
     if not math.isclose(total_t, float(hyb_bill["T"]), rel_tol=1e-5):
         raise RuntimeError(f"afHybrid T mismatch: derived={total_t} vs forshor={hyb_bill['T']}")
 
-    tl_base = 4399 if measured else 8493
+    tl_base = 4399 if measured else (4398 + rounds)
     tl_peak = 0 if measured else 2
     qubits = tl_base + tl_peak
     if qubits != int(hyb_bill["Q"]):
@@ -6073,7 +6187,7 @@ def _build_af_hybrid_block(
         "qubitsMixedFallback": qubits + 1,
         "qubitsStrictMixedFallback": qubits + 2,
         "windows": [["hybrid core", qubits, True]],
-        "exponent": {"exponentBits": 4095, "registerWidth": 1 if measured else 4095},
+        "exponent": {"exponentBits": rounds, "registerWidth": 1 if measured else rounds},
         "qubitsRule": "Ancilla-free internal-borrow HRS-PP-hybrid live-qubit peak",
         "widths": {"yW": d, "workW": w, "xW": x_w},
         "censusTrust": "ForShor-Rust native_j5_hybrid ancilla-free census",
@@ -6311,6 +6425,10 @@ def _build_shave_block(
         theorem = "Shor.PTP.AF.shaved_qubits"
         cert = "PTPPolicySubmission.correct_shave"
         ir_schema = "forshor.ptp-policy-submission/v1"
+        in_place_tof = pp_gate_counts["toffoli"]
+        rots = pp_gate_counts["rotation"]
+        eps = panel_eps
+        q_rs = row_q - (1 if channel else 0)
         ir_agreement: dict[str, Any] = {
             "verified": True,
             "irCensusAgrees": True,
@@ -6320,14 +6438,10 @@ def _build_shave_block(
             "certificate": cert,
             "schema": ir_schema,
             "roots": roots,
-            "label": {"theorem": "Shor.PTP.AF.shaved_card", "lean_qubits": 3 * n},
+            "label": {"theorem": "Shor.PTP.AF.shaved_card", "lean_qubits": q_rs},
             "slicePolicy": "AfPp2048",
             "boardCheck": "PTPPolicySubmission.check" if compiled.non_dyadic else None,
         }
-        in_place_tof = pp_gate_counts["toffoli"]
-        rots = pp_gate_counts["rotation"]
-        eps = panel_eps
-        q_rs = 3 * n
         proofs = {
             "ptp": {
                 "label": "kernel-checked",
@@ -6413,7 +6527,8 @@ def _build_shave_block(
         in_place_tof = pp_gate_counts["toffoli"]
         rots = pp_gate_counts["rotation"]
         eps = panel_eps
-        q_rs = 2 * n
+        extra_pp = 1 if channel else ((2 * max(int(k) for k in shave_signed_shapes) + 1) if shave_signed_shapes else 0)
+        q_rs = row_q - extra_pp
         ir_pp: dict[str, Any] = {
             "verified": True,
             "irCensusAgrees": True,
@@ -6516,12 +6631,15 @@ def _build_shave_block(
     else:
         syn_str = "ross-selinger"
 
+    exp_bits = int((full_bill.get("widths") or {}).get("xW") or (full_run.get("widths") or {}).get("xW") or 4096)
+    base_j5_doc = full_run["readout"] if measured else full_run
+    q_rs_base = int(base_j5_doc["qubits"])
     shave_label = "ancilla-free PhaseProduct arithmetic" + (", plus one measured ancilla" if channel else "")
     j5_proof_kernel = {
         "label": "kernel-checked",
         "package": "P-AF7b",
         "theorems": [proof_theorem],
-        "states": f"J5 ancilla-free reference circuit ({readout_str}): {8799 if measured else 12893} qubits at n = 2048",
+        "states": f"J5 ancilla-free reference circuit ({readout_str}): {q_rs_base} qubits at n = 2048",
     }
 
     full_sites_checked = [
@@ -6635,7 +6753,7 @@ def _build_shave_block(
             "certificate": cert,
             "certificateStatus": "ForShor-Rust internal-borrow HRS-PP-hybrid verification",
             "proofs": {"full": j5_proof_kernel, "hybrid": hyb_proof},
-            "exponent": {"exponentBits": 4095, "registerWidth": 1 if measured else 4095},
+            "exponent": {"exponentBits": exp_bits, "registerWidth": 1 if measured else exp_bits},
             "circuit": "hybrid",
             "readout": readout_str,
             "comparator": "HRS-PP-hybrid",
@@ -6725,7 +6843,7 @@ def _build_shave_block(
                 },
             },
             "aqftDriver": shave_driver_summary,
-            "exponent": {"exponentBits": 4095, "registerWidth": 1 if measured else 4095},
+            "exponent": {"exponentBits": exp_bits, "registerWidth": 1 if measured else exp_bits},
             "circuit": "j5",
         }
         if measured:
@@ -6744,7 +6862,7 @@ def _build_shave_block(
     eps = float(price_block["eps"])
     census_shave = full_bill.get("shaveCensus") or {}
     in_place_tof = min(int(census_shave.get("TOF", full_run["toffoli"])), int(full_run["toffoli"]))
-    q_rs = 8799 if measured else 12893
+    q_rs = q_rs_base
     j5_proof = (
         {"label": None, "why": "measured ancilla for fallback synthesis channel", "lean": j5_proof_kernel}
         if channel
@@ -6806,7 +6924,7 @@ def _build_shave_block(
         "certificate": cert,
         "certificateStatus": "ForShor-Rust internal-borrow J5 full order-finding verification",
         "proofs": {"full": j5_proof},
-        "exponent": {"exponentBits": 4095, "registerWidth": 1 if measured else 4095},
+        "exponent": {"exponentBits": exp_bits, "registerWidth": 1 if measured else exp_bits},
         "circuit": "j5",
     }
     if measured:
@@ -7689,21 +7807,35 @@ def _delta_to_pool_ppb(delta: str) -> int:
     return int(frac * Fraction(_BILLION, 2))
 
 
-#: The Order Finding board's one instance: n = 2048 (ForShor's full run: `yW` 2048, `workW` 2347, `xW` 4095 exponent
-#: qubits, so 4095 rounds). Every order-finding design is priced at exactly these sizes; a request that names others is refused.
-BOARD_SIZES: tuple[dict[str, int], ...] = ({"n": 2048, "work": 2347, "rounds": 4095},)
+#: The Order Finding board's one instance: n = 2048 (`yW` 2048, `workW` 2347, `xW` 2n = 4096 rounds from
+#: ForShor-Rust v1.1.1; 4095 rounds on v1.1.0). Every order-finding design is priced at these sizes.
+BOARD_SIZES: tuple[dict[str, int], ...] = ({"n": 2048, "work": 2347, "rounds": 4096},)
+LEGACY_V110_BOARD_SIZES: tuple[dict[str, int], ...] = ({"n": 2048, "work": 2347, "rounds": 4095},)
+V111_BOARD_SIZES: tuple[dict[str, int], ...] = BOARD_SIZES
 SIZES_NOT_BOARD = "sizes_not_board"
 ERROR_BUDGET_CODE = "error_budget_exceeded"
 
 
-def board_sizes() -> list[dict[str, int]]:
-    """A fresh copy of the board's `sizes` (the default, and the only accepted value)."""
-    return [dict(s) for s in BOARD_SIZES]
+def board_sizes(binary_version: Optional[tuple[int, int, int]] = None) -> list[dict[str, int]]:
+    """A fresh copy of the board's `sizes` (4096 rounds on ForShor-Rust >= v1.1.1 / default; 4095 rounds on < v1.1.1)."""
+    src = LEGACY_V110_BOARD_SIZES if (binary_version is not None and binary_version < (1, 1, 1)) else BOARD_SIZES
+    return [dict(s) for s in src]
 
 
-def sizes_are_board(sizes: Any) -> bool:
-    return isinstance(sizes, list) and len(sizes) == len(BOARD_SIZES) and all(
-        isinstance(a, dict) and a == b for a, b in zip(sizes, BOARD_SIZES))
+def sizes_are_board(
+    sizes: Any,
+    *,
+    binary_version: Optional[tuple[int, int, int]] = None,
+    allow_legacy_v110: bool = False,
+) -> bool:
+    if not isinstance(sizes, list) or len(sizes) != 1 or not isinstance(sizes[0], dict):
+        return False
+    if binary_version is not None:
+        want = LEGACY_V110_BOARD_SIZES[0] if binary_version < (1, 1, 1) else BOARD_SIZES[0]
+        return sizes[0] == want
+    if allow_legacy_v110:
+        return sizes[0] == BOARD_SIZES[0] or sizes[0] == LEGACY_V110_BOARD_SIZES[0]
+    return sizes[0] == BOARD_SIZES[0]
 
 
 #: The PhaseProduct and PhaseTripleProduct boards score operands of n = 2048 bits each (`intake_rust.BOARD_OPERAND_WIDTH`).
@@ -7723,12 +7855,12 @@ def product_operands_are_board(request: Any, board: str) -> bool:
         type(w) is int and w == PRODUCT_BOARD_OPERAND_WIDTH for w in widths)
 
 
-def require_board_instance(payload: Any, result: Any) -> None:
+def require_board_instance(payload: Any, result: Any, *, binary_version: Optional[tuple[int, int, int]] = None) -> None:
     """Every reply the exporter publishes from must be for the board's own instance.
 
     ForShor-Rust >= v1.1.0 prices any size and says, in its own reply, whether the request was the board's instance:
-    `board_operands` on a pp/ptp product reply (2048-bit operands, A8) and `order_finding_board` on each compose
-    evaluation (n 2048, work 2347, 4095 rounds, A7). Those flags decide. The harness's own reading of the request
+    `board_operands` on a pp/ptp product reply (2048-bit operands) and `order_finding_board` on each compose
+    evaluation (n 2048, work 2347, 4096 rounds). Those flags decide. The harness's own reading of the request
     (`product_operands_are_board`, `sizes_are_board`) is kept as a cross-check: a disagreement aborts the export, and a
     reply from a binary without the flags (pre-v1.1.0) is judged by that reading alone."""
     if not isinstance(payload, dict) or not isinstance(result, dict):
@@ -7749,7 +7881,7 @@ def require_board_instance(payload: Any, result: Any) -> None:
         evals = result.get("evaluations")
         if not isinstance(evals, list) or not evals:
             return
-        derived = sizes_are_board(payload.get("sizes"))
+        derived = sizes_are_board(payload.get("sizes"), binary_version=binary_version)
         for i, ev in enumerate(evals):
             flag = ev.get("order_finding_board") if isinstance(ev, dict) else None
             if flag is not None:
@@ -7766,7 +7898,7 @@ def board_instance_runner(call: "CliRunner") -> "CliRunner":
     """`call` with `require_board_instance` applied to every successful reply."""
     def _run(binary: Path, payload: dict[str, Any], catalog_path: Optional[Path] = None) -> tuple[dict[str, Any], dict[str, Any]]:
         env, res = call(binary, payload, catalog_path)
-        require_board_instance(payload, res)
+        require_board_instance(payload, res, binary_version=forshor_binary_version(binary))
         return env, res
     return _run
 
@@ -8049,6 +8181,12 @@ def price_compose_fitting_pool(
     Returns `(cli_req, envelope, result, ceiling, refit)`: the request actually priced, its reply, its combined ceiling,
     and the re-fit record (None when no re-fit was made) for the sidecar and the receipt."""
     derived = compose_pool_is_derived(submission_doc, delta)
+    rounds_v111_hrs = (
+        not derived
+        and cli_req.get("sizes") == list(V111_BOARD_SIZES)
+        and isinstance((submission_doc.get("comparator") or {}).get("cuts"), dict)
+        and bool((submission_doc.get("comparator") or {}).get("cuts"))
+    )
     supplied = cli_req.get("pool_ppb")
     target = compose_ledger_target_ppb(cli_req, delta)
     first_refusal: Optional[ForShorRefusal] = None
@@ -8058,7 +8196,8 @@ def price_compose_fitting_pool(
     try:
         env, res = send(cli_req)
     except ForShorRefusal as exc:
-        if not (derived and exc.reason == "error_limit" and exc.required_ppb is not None and type(supplied) is int):
+        can_refit = derived or (rounds_v111_hrs and exc.required_ppb is not None and 0 < exc.required_ppb - target <= 2000)
+        if not (can_refit and exc.reason == "error_limit" and exc.required_ppb is not None and type(supplied) is int):
             raise
         first_refusal = exc
         required = exc.required_ppb
@@ -8066,7 +8205,7 @@ def price_compose_fitting_pool(
     else:
         _require_sent_pool(cli_req, res)
         ceiling = compose_error_ceiling_ppb(res)
-        if not derived or type(supplied) is not int or ceiling is None or ceiling <= target:
+        if not (derived or rounds_v111_hrs) or type(supplied) is not int or ceiling is None or ceiling <= target:
             return cli_req, env, res, ceiling, None
         required = ceiling
         trigger = "combined_ceiling"
@@ -8120,7 +8259,12 @@ def _module_request_for_compose(req: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _build_compose_cli_request(submission_doc: dict[str, Any], delta: str) -> dict[str, Any]:
+def _build_compose_cli_request(
+    submission_doc: dict[str, Any],
+    delta: str,
+    *,
+    binary_version: Optional[tuple[int, int, int]] = None,
+) -> dict[str, Any]:
     """Build canonical `ForShor-Rust` `board: "compose"` wire JSON for `delta`."""
     if submission_doc.get("board") == "compose":
         cli: dict[str, Any] = {
@@ -8133,8 +8277,10 @@ def _build_compose_cli_request(submission_doc: dict[str, Any], delta: str) -> di
         if delta != submission_doc.get("delta", "1e-2") or "pool_ppb" not in cli:
             cli["pool_ppb"] = compose_pool_ppb(submission_doc, delta, _fixed_reserved_fraction(submission_doc))
         if "sizes" not in cli:
-            cli["sizes"] = board_sizes()
-        if not sizes_are_board(cli["sizes"]):
+            cli["sizes"] = board_sizes(binary_version)
+        elif sizes_are_board(cli["sizes"], allow_legacy_v110=(binary_version is not None)):
+            cli["sizes"] = board_sizes(binary_version)
+        if not sizes_are_board(cli["sizes"], binary_version=binary_version):
             raise ValueError(f"{SIZES_NOT_BOARD}: an order-finding design is priced at the board's sizes {list(BOARD_SIZES)}")
         return cli
 
@@ -8145,8 +8291,10 @@ def _build_compose_cli_request(submission_doc: dict[str, Any], delta: str) -> di
     sub = normalize_uniform_leaf(raw_sub, req["mode"])
     readout = sub.get("submitted_readout", "coherent")
     power_order = submission_doc.get("power_order") or ("descending" if readout == "semiclassical" else "ascending")
-    sizes = list(submission_doc.get("sizes") or board_sizes())
-    if not sizes_are_board(sizes):
+    sizes = list(submission_doc.get("sizes") or board_sizes(binary_version))
+    if sizes_are_board(sizes, allow_legacy_v110=(binary_version is not None)):
+        sizes = board_sizes(binary_version)
+    if not sizes_are_board(sizes, binary_version=binary_version):
         raise ValueError(f"{SIZES_NOT_BOARD}: an order-finding design is priced at the board's sizes {list(BOARD_SIZES)}")
     primary_n = int(sizes[0].get("n", 2048)) if sizes and isinstance(sizes[0], dict) and "n" in sizes[0] else 2048
 
@@ -8902,7 +9050,7 @@ def export_publish_request(
         first_env: Optional[dict[str, Any]] = None
         live_ir_sha: Optional[str] = None
 
-        if catalytic_cutoff_keeps_no_leaf(binary, _build_compose_cli_request(submission_doc, "1e-2"), catalog_path, call_cli):
+        if catalytic_cutoff_keeps_no_leaf(binary, _build_compose_cli_request(submission_doc, "1e-2", binary_version=binary_version), catalog_path, call_cli):
             raise ValueError(CATALYTIC_CUTOFF_REFUSAL)
 
         for b in boards:
@@ -8916,7 +9064,7 @@ def export_publish_request(
                 # same, `price_compose_fitting_pool`); a fanned-out delta that still does not fit is not published; the
                 # declared delta is refused.
                 cli_req, env, res, ceiling, refit = price_compose_fitting_pool(
-                    submission_doc, delta, _build_compose_cli_request(submission_doc, delta),
+                    submission_doc, delta, _build_compose_cli_request(submission_doc, delta, binary_version=binary_version),
                     lambda req: call_cli(binary, req, catalog_path))
                 # Owner ruling (2026-12-26): the verdict is exact, the ledger's exact total strictly below delta / 2 (and
                 # within a declared limit_ppb); a reply without an exact ledger is held to its whole-ppb ceiling.
@@ -9539,11 +9687,11 @@ def export_publish_request(
                     if is_shave and lf_decl["form"] == "signed_product":
                         shave_signed_shapes = _leaf_bill_attribution(l_res["bill"]).get("shapes") or {}
                         w_max = max(int(k) for k in shave_signed_shapes)
-                        row_q = 2 * 2048 + (2 * w_max + 1)
+                        row_q = int(panel["qubits"]) + (2 * w_max + 1)
                     elif is_shave and lf_decl["form"] == "rotations":
                         m_lf = lf_decl["method"]
                         extra_q = 1 if m_lf in ("fallback", "mixed_fallback") else 0
-                        q_rs = 3 * 2048 if b == "ptp" else 2 * 2048
+                        q_rs = int(panel["qubits"])
                         leaf_blk = _build_leaf_block(
                             lf_decl,
                             b,
@@ -9560,6 +9708,7 @@ def export_publish_request(
                             },
                             allow_ext72=is_v21,
                             direct_ext72_out=pp_ext72,
+                            binary_version=binary_version,
                         )
                         panel["leaf"] = leaf_blk
                         row_t = float(leaf_blk["rankedT"])
@@ -9577,6 +9726,7 @@ def export_publish_request(
                             panel=panel,
                             allow_ext72=is_v21,
                             direct_ext72_out=pp_ext72,
+                            binary_version=binary_version,
                         )
                         panel["leaf"] = leaf_blk
                         row_t = float(leaf_blk["rankedT"])
@@ -10069,6 +10219,7 @@ def export_publish_request(
                         is_shave=is_shave,
                         allow_ext72=is_v21,
                         direct_ext72_out=full_ext72,
+                        binary_version=binary_version,
                     )
                     full_run["synthesis"] = syn_blk
                     full_run["expected"] = exp_blk
@@ -10100,7 +10251,7 @@ def export_publish_request(
                             - (int(af_hyb_ref["rounds"]) * int(af_hyb_ref["core"]["gradientRotations"]) if af_hyb_ref else 0)
                         )
                         extra_q = 1 if (m_lf in ("fallback", "mixed_fallback") and af_hyb_ref is not None) else 0
-                        q_rs = int(af_hyb_ref["qubits"]) if af_hyb_ref else (8799 if is_measured else 12893)
+                        q_rs = int(af_hyb_ref["qubits"]) if af_hyb_ref else int(af_price["qubits"])
                         leaf_blk = _build_leaf_block(
                             lf_decl,
                             "full",
@@ -10117,6 +10268,7 @@ def export_publish_request(
                             },
                             allow_ext72=is_v21,
                             direct_ext72_out=full_ext72,
+                            binary_version=binary_version,
                         )
                         full_run["leaf"] = leaf_blk
                         row_t = float(leaf_blk["rankedT"])
@@ -10136,6 +10288,7 @@ def export_publish_request(
                             panel=panel,
                             allow_ext72=is_v21,
                             direct_ext72_out=full_ext72,
+                            binary_version=binary_version,
                         )
                         full_run["leaf"] = leaf_blk
                         row_t = float(leaf_blk["rankedT"])

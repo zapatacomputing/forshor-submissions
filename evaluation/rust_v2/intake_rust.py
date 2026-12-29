@@ -628,7 +628,12 @@ def _validate_inv_cert(cert: Any, dim: int, where: str) -> Dict[str, Any]:
     return {"inv_t_flat": norm_flat, "scale_d": scale_d}
 
 
-def parse_strict_submission_json(raw: bytes, *, allow_experiment: bool = True) -> Dict[str, Any]:
+def parse_strict_submission_json(
+    raw: bytes,
+    *,
+    allow_experiment: bool = True,
+    allow_legacy_v110: bool = False,
+) -> Dict[str, Any]:
     """Parse and strictly validate raw UTF-8 `Submission/policy.json` bytes.
 
     Rejects:
@@ -667,7 +672,11 @@ def parse_strict_submission_json(raw: bytes, *, allow_experiment: bool = True) -
     except ValueError as err:
         raise StrictSubmissionError(f"invalid JSON syntax: {err}") from err
 
-    return validate_submission_doc(doc, allow_experiment=allow_experiment)
+    return validate_submission_doc(
+        doc,
+        allow_experiment=allow_experiment,
+        allow_legacy_v110=allow_legacy_v110,
+    )
 
 
 def _validate_tree_collection(val: Any, bands: List[Dict[str, Any]], field: str, *, mode: str = "PhaseProduct") -> Any:
@@ -1532,7 +1541,7 @@ def _validate_transforms(tr: Any, where: str, *, provider_active: bool) -> Dict[
     return dict(obj)
 
 
-def _validate_sizes(sizes: Any, where: str) -> List[Dict[str, Any]]:
+def _validate_sizes(sizes: Any, where: str, *, allow_legacy_v110: bool = False) -> List[Dict[str, Any]]:
     if not isinstance(sizes, list) or not (1 <= len(sizes) <= 16):
         raise StrictSubmissionError(f"{where}: composition_batch requires 1 to 16 size entries")
     out: List[Dict[str, Any]] = []
@@ -1555,11 +1564,11 @@ def _validate_sizes(sizes: Any, where: str) -> List[Dict[str, Any]]:
                     raise StrictSubmissionError(f"{where}[{idx}].rounds out of range 1..2^20")
         out.append(dict(s_obj))
     # The board is one instance (owner ruling 2026-12-24): a design is priced at exactly the board's sizes.
-    if not export_site_v2.sizes_are_board(out):
+    if not export_site_v2.sizes_are_board(out, allow_legacy_v110=allow_legacy_v110):
         raise StrictSubmissionError(
             f"{export_site_v2.SIZES_NOT_BOARD}: the Order Finding board scores one instance, "
             f"{json.dumps(list(export_site_v2.BOARD_SIZES), separators=(', ', ': '))} (n = 2048, a 2,347-qubit work "
-            f"register, 4,095 rounds); this design sets {where} to {json.dumps(out, separators=(', ', ': '))}: "
+            f"register, 4,096 rounds); this design sets {where} to {json.dumps(out, separators=(', ', ': '))}: "
             f"remove {where} or set it to exactly the board's value"
         )
     return out
@@ -1729,7 +1738,12 @@ def _validate_submitted_object(
     return dict(submitted)
 
 
-def _validate_compose_submission(doc: Dict[str, Any], *, allow_experiment: bool) -> Dict[str, Any]:
+def _validate_compose_submission(
+    doc: Dict[str, Any],
+    *,
+    allow_experiment: bool,
+    allow_legacy_v110: bool = False,
+) -> Dict[str, Any]:
     """Validate a direct `board: "compose"` submission matching `crates/forshor-cli/src/compose/mod.rs`."""
     unknown_top = sorted(set(doc.keys()) - ALLOWED_TOP_KEYS_COMPOSE)
     if unknown_top:
@@ -1978,7 +1992,7 @@ def _validate_compose_submission(doc: Dict[str, Any], *, allow_experiment: bool)
         out["synthesis"] = dict(syn)
 
     if "sizes" in doc:
-        out["sizes"] = _validate_sizes(doc["sizes"], "sizes")
+        out["sizes"] = _validate_sizes(doc["sizes"], "sizes", allow_legacy_v110=allow_legacy_v110)
 
     if "plan_sha256" in doc:
         ps = doc["plan_sha256"]
@@ -1993,7 +2007,12 @@ def _validate_compose_submission(doc: Dict[str, Any], *, allow_experiment: bool)
     return out
 
 
-def validate_submission_doc(doc: Any, *, allow_experiment: bool = True) -> Dict[str, Any]:
+def validate_submission_doc(
+    doc: Any,
+    *,
+    allow_experiment: bool = True,
+    allow_legacy_v110: bool = False,
+) -> Dict[str, Any]:
     """Structurally validate an already-parsed submission dict across all supported boards."""
     if not isinstance(doc, dict):
         raise StrictSubmissionError("submission JSON root must be an object")
@@ -2005,7 +2024,11 @@ def validate_submission_doc(doc: Any, *, allow_experiment: bool = True) -> Dict[
         raise StrictSubmissionError(f"board must be 'pp', 'ptp', 'full', or 'compose' (got {board!r})")
 
     if board == "compose":
-        return _validate_compose_submission(doc, allow_experiment=allow_experiment)
+        return _validate_compose_submission(
+            doc,
+            allow_experiment=allow_experiment,
+            allow_legacy_v110=allow_legacy_v110,
+        )
 
     allowed_top = ALLOWED_TOP_KEYS_FULL if board == "full" else ALLOWED_TOP_KEYS_PRODUCT
     unknown_top = sorted(set(doc.keys()) - allowed_top)
@@ -2117,7 +2140,7 @@ def validate_submission_doc(doc: Any, *, allow_experiment: bool = True) -> Dict[
     if "transforms" in doc:
         out["transforms"] = _validate_transforms(doc["transforms"], "transforms", provider_active=provider_active)
     if "sizes" in doc:
-        out["sizes"] = _validate_sizes(doc["sizes"], "sizes")
+        out["sizes"] = _validate_sizes(doc["sizes"], "sizes", allow_legacy_v110=allow_legacy_v110)
     if "preparations" in doc:
         if not isinstance(doc["preparations"], dict):
             raise StrictSubmissionError("preparations must be an object")
@@ -2345,7 +2368,12 @@ def _module_request_for_compose(req: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
-def build_compose_cli_request(canonical_sub: Dict[str, Any], delta: str) -> Dict[str, Any]:
+def build_compose_cli_request(
+    canonical_sub: Dict[str, Any],
+    delta: str,
+    *,
+    binary_version: Optional[Tuple[int, int, int]] = None,
+) -> Dict[str, Any]:
     """Build a canonical `ForShor-Rust` `board: "compose"` wire request for `delta`.
 
     Accepts either a direct `board: "compose"` submission or an extended `board: "full"`
@@ -2363,7 +2391,9 @@ def build_compose_cli_request(canonical_sub: Dict[str, Any], delta: str) -> Dict
         if delta != canonical_sub.get("delta", "1e-2") or "pool_ppb" not in cli:
             cli["pool_ppb"] = _compose_pool_ppb(canonical_sub, delta)
         if "sizes" not in cli:
-            cli["sizes"] = export_site_v2.board_sizes()
+            cli["sizes"] = export_site_v2.board_sizes(binary_version)
+        elif export_site_v2.sizes_are_board(cli["sizes"], allow_legacy_v110=True):
+            cli["sizes"] = export_site_v2.board_sizes(binary_version)
         return cli
 
     # Auto-route board: "full" -> board: "compose"
@@ -2372,7 +2402,9 @@ def build_compose_cli_request(canonical_sub: Dict[str, Any], delta: str) -> Dict
     sub = _normalize_submitted_selectors(raw_sub, req["mode"])
     readout = sub.get("submitted_readout", "coherent")
     power_order = canonical_sub.get("power_order") or ("descending" if readout == "semiclassical" else "ascending")
-    sizes = list(canonical_sub.get("sizes") or export_site_v2.board_sizes())
+    sizes = list(canonical_sub.get("sizes") or export_site_v2.board_sizes(binary_version))
+    if export_site_v2.sizes_are_board(sizes, allow_legacy_v110=True):
+        sizes = export_site_v2.board_sizes(binary_version)
     primary_n = int(sizes[0].get("n", 2048)) if sizes and isinstance(sizes[0], dict) and "n" in sizes[0] else 2048
 
     cli = {
@@ -2587,7 +2619,10 @@ def _is_standalone_only_pp_request(req: Dict[str, Any]) -> bool:
 def _resolve_intake_boards(
     canonical_sub: Dict[str, Any],
     submitted: Dict[str, Any],
+    boards_override: Optional[List[str]] = None,
 ) -> Tuple[List[str], Optional[str]]:
+    if boards_override is not None:
+        return export_site_v2.resolve_boards({**canonical_sub, "submitted": submitted}, boards_override=boards_override)
     board = canonical_sub["board"]
     if board == "compose":
         # `compose` is a wire format, not a board: an order-finding design is ranked on the Order Finding board.
@@ -2678,10 +2713,11 @@ def _build_cli_request(
     delta: str,
     *,
     is_shave: bool,
+    binary_version: Optional[Tuple[int, int, int]] = None,
 ) -> Dict[str, Any]:
     """Build a canonical `forshor --clean --envelope-v2` request for `(board, delta)`."""
     if board == "compose" or (board == "full" and needs_compose_route(canonical_sub)):
-        return build_compose_cli_request(canonical_sub, delta)
+        return build_compose_cli_request(canonical_sub, delta, binary_version=binary_version)
     req = canonical_sub["request"]
     submitted = _normalize_submitted_selectors(
         canonical_sub.get("submitted") or {},
@@ -2830,6 +2866,8 @@ def verify_only(
     require_circuit_ir: bool = False,
     runner: Optional[export_site_v2.CliRunner] = None,
     created_at: Optional[str] = None,
+    boards_override: Optional[List[str]] = None,
+    reprice: bool = False,
 ) -> Dict[str, Any]:
     """Run zero-Lean ForShor-Rust verification and emit `forshor.rust-policy-verification/v1`."""
     source_path = Path(source_path)
@@ -2849,11 +2887,11 @@ def verify_only(
     if legacy_compat:
         source_text = raw_bytes.decode("utf-8")
         canonical_sub = legacy_lean_bridge.translate_lean_source(source_text)
-        canonical_sub = validate_submission_doc(canonical_sub)
+        canonical_sub = validate_submission_doc(canonical_sub, allow_legacy_v110=reprice)
         source_format = "Policy.lean"
         rel_source_path = "TableGeneration/Submission/Policy.lean"
     else:
-        canonical_sub = parse_strict_submission_json(raw_bytes)
+        canonical_sub = parse_strict_submission_json(raw_bytes, allow_legacy_v110=reprice)
         source_text = raw_bytes.decode("utf-8")
         source_format = "policy.json"
         rel_source_path = "Submission/policy.json"
@@ -2913,9 +2951,13 @@ def verify_only(
 
     pin = epoch_rust.load_pin(pin_path)
     rel = epoch_rust.verifier_release(pin)
+    try:
+        binary_version = export_site_v2.forshor_binary_version(binary)
+    except RuntimeError:
+        binary_version = None
     # Every reply must be for the board's instance: the binary's own flags decide, the harness's reading cross-checks.
     call_cli = export_site_v2.board_instance_runner(runner or export_site_v2.run_forshor_clean)
-    boards, _ = _resolve_intake_boards(canonical_sub, submitted)
+    boards, _ = _resolve_intake_boards(canonical_sub, submitted, boards_override=boards_override)
 
     bills: Dict[str, Any] = {}
     skipped_boards: List[Dict[str, Any]] = []
@@ -2925,13 +2967,15 @@ def verify_only(
     for b in boards:
         if _is_compose_route(canonical_sub, b):
             # A catalytic cutoff that keeps no leaf on any step is refused before the design is priced.
-            probe_req = _build_cli_request(canonical_sub, b, canonical_sub.get("delta", "1e-2"), is_shave=is_shave)
+            probe_req = _build_cli_request(
+                canonical_sub, b, canonical_sub.get("delta", "1e-2"), is_shave=is_shave, binary_version=binary_version
+            )
             if export_site_v2.catalytic_cutoff_keeps_no_leaf(binary, probe_req, catalog_path, call_cli):
                 raise StrictSubmissionError(CATALYTIC_CUTOFF_REFUSAL)
             break
     for b in boards:
         def _price(delta: str, b: str = b) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
-            cli_req = _build_cli_request(canonical_sub, b, delta, is_shave=is_shave)
+            cli_req = _build_cli_request(canonical_sub, b, delta, is_shave=is_shave, binary_version=binary_version)
             refit: Optional[Dict[str, Any]] = None
             if _is_compose_route(canonical_sub, b):
                 # ForShor-Rust's combined ceiling (pool + reservations + driver omission + preparation + IQFT) must stay
@@ -3142,9 +3186,13 @@ def cold_reprice_mismatch(sub: Dict[str, Any], bills: Dict[str, Any], *, binary:
         is_shave = any(isinstance(m, dict) and m.get("overflow") == "shave" for m in (sub.get("modules") or {}).values())
     else:
         is_shave = sub["request"].get("overflow") == "shave"
+    try:
+        binary_version = export_site_v2.forshor_binary_version(binary)
+    except RuntimeError:
+        binary_version = None
     for bd_key, recorded_bill in bills.items():
         b_name, delta = bd_key.split("/", 1)
-        cli_req = _build_cli_request(sub, b_name, delta, is_shave=is_shave)
+        cli_req = _build_cli_request(sub, b_name, delta, is_shave=is_shave, binary_version=binary_version)
         if _is_compose_route(sub, b_name):
             _, _, cold_res, _, _ = _price_compose_fitting_pool(sub, delta, cli_req, binary, catalog_path, call_cli)
         else:
@@ -3174,8 +3222,8 @@ def archived_bills_reprice(archive: Path, row_id: str, *, binary: Path, catalog_
         source = (base / ("Policy.lean" if legacy else "Submission.policy.json")).read_text(encoding="utf-8")
         if hashlib.sha256(source.encode("utf-8")).hexdigest() != rec.get("sourceSha256"):
             return False
-        sub = (validate_submission_doc(legacy_lean_bridge.translate_lean_source(source)) if legacy
-               else parse_strict_submission_json(source.encode("utf-8")))
+        sub = (validate_submission_doc(legacy_lean_bridge.translate_lean_source(source), allow_legacy_v110=True) if legacy
+               else parse_strict_submission_json(source.encode("utf-8"), allow_legacy_v110=True))
         if epoch_rust.sha256_canonical(sub) != rec.get("canonicalSubmissionSha256"):
             return False
         return cold_reprice_mismatch(sub, rec["bills"], binary=binary, catalog_path=catalog_path, call_cli=call_cli) is None
@@ -3267,9 +3315,9 @@ def publish_from(
 
     # Cold re-parse submission from exact sourceText!
     if v.get("sourceFormat") == "Policy.lean":
-        re_sub = validate_submission_doc(legacy_lean_bridge.translate_lean_source(source_text))
+        re_sub = validate_submission_doc(legacy_lean_bridge.translate_lean_source(source_text), allow_legacy_v110=reprice)
     elif v.get("sourceFormat") == "policy.json":
-        re_sub = parse_strict_submission_json(source_text.encode("utf-8"))
+        re_sub = parse_strict_submission_json(source_text.encode("utf-8"), allow_legacy_v110=reprice)
     else:
         raise ValueError(f"unsupported sourceFormat {v.get('sourceFormat')!r}")
 
@@ -3372,6 +3420,21 @@ def publish_from(
             if v.get("sourceFormat") == "Policy.lean"
             else None
         )
+        eff_pf = re_sub.get("phaseProductEntry")
+        if eff_pf is None and v.get("sourceFormat") == "Policy.lean" and v.get("boards") == ["full"]:
+            try:
+                idx = archive_policy.read_index(archive_checkout)
+                for p_ent in idx.get("policies") or []:
+                    p_bds = p_ent.get("boards") or [p_ent.get("board", "pp")]
+                    p_log = (p_ent.get("source") or {}).get("github_login") or ""
+                    if (p_ent.get("policy_id") != head_sha
+                            and p_ent.get("digest") == v.get("digest")
+                            and "pp" in p_bds
+                            and p_log.lower() == login.lower()):
+                        eff_pf = p_ent["policy_id"]
+                        break
+            except Exception:
+                pass
         pub_req, sidecar = export_site_v2.export_publish_request(
             re_sub,
             binary,
@@ -3379,7 +3442,7 @@ def publish_from(
             github_login=login,
             submission_number=1,
             head_sha=head_sha,
-            primitive_from=re_sub.get("phaseProductEntry"),
+            primitive_from=eff_pf,
             pr_number=pull,
             run_id=int(run_id) if str(run_id).isdigit() else 1,
             submitted_at=eff_submitted_at,
@@ -3395,6 +3458,7 @@ def publish_from(
             rust_release=rust_release,
             sealed_deltas=sealed_deltas if mode_profile == "rust_v21" else None,
             skipped_boards=v.get("skippedBoards") or None,
+            boards_override=v.get("boards") if v.get("sourceFormat") == "Policy.lean" else None,
         )
         if mode_profile == "rust_v21":
             require_request_matches_bills(pub_req, v.get("bills") or {})
@@ -3568,6 +3632,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="with --publish-from: verify the record's exact source again under this checkout's rules and publish that")
     ap.add_argument("--head-check-pull", type=int, default=None,
                     help="with --publish-from: re-read this pull request's head (GH_TOKEN) before archiving and before each send")
+    ap.add_argument("--boards-override", default=None,
+                    help="comma-separated list of boards for legacy Policy.lean re-verification")
+    ap.add_argument("--reprice", action="store_true",
+                    help="with --verify-only: re-verifying an archived historical submission during operator re-price")
     args = ap.parse_args(argv)
 
     bin_path = args.binary or (Path(os.environ["FORSHOR_RUST_BIN"]) if os.environ.get("FORSHOR_RUST_BIN") else None)
@@ -3578,6 +3646,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.verify_only:
             if not args.policy or not args.verification_out:
                 ap.error("--verify-only requires --policy and --verification-out")
+            boards_ovr = [b.strip() for b in args.boards_override.split(",") if b.strip()] if args.boards_override else None
             verify_only(
                 source_path=args.policy,
                 binary=bin_path,
@@ -3591,6 +3660,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 seal_key_file=args.seal_key_file,
                 ir_compiler_path=args.ir_compiler,
                 require_circuit_ir=args.require_circuit_ir,
+                boards_override=boards_ovr,
+                reprice=args.reprice,
             )
             return 0
 

@@ -136,11 +136,13 @@ def verify_again(record: Dict[str, Any], binary: Path, work: Path, catalog: Opti
                  run: Callable[..., Any] = subprocess.run) -> Path:
     """Verify the archived source with today's main, as `scripts/rust_verifier.py` verifies a new submission."""
     receipt, result = work / "verification.json", work / "verify-result.json"
-    cmd = [sys.executable, "-B", str(REPO / "evaluation/rust_v2/intake_rust.py"), "--verify-only",
+    cmd = [sys.executable, "-B", str(REPO / "evaluation/rust_v2/intake_rust.py"), "--verify-only", "--reprice",
            "--policy", str(record["sourceFile"]), "--login", record["login"], "--binary", str(binary),
            "--verification-out", str(receipt), "--out", str(result)]
     if record["format"] == "Policy.lean":
         cmd.append("--legacy-compat")
+        if record.get("entry", {}).get("boards"):
+            cmd += ["--boards-override", ",".join(record["entry"]["boards"])]
     if record["summaryFile"] is not None:
         cmd += ["--summary", str(record["summaryFile"])]
     if catalog is not None:

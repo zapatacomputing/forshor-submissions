@@ -1,6 +1,6 @@
 """Owner ruling (2026-12-24): an order-finding design is priced at the board's sizes, and its error ledger stays strictly below delta / 2.
 
-1. `sizes` is omitted (the board's instance) or exactly `[{"n": 2048, "work": 2347, "rounds": 4095}]`; anything else is
+1. `sizes` is omitted (the board's instance) or exactly `[{"n": 2048, "work": 2347, "rounds": 4096}]`; anything else is
    `sizes_not_board`, in the intake, the starter pack and the exporter.
 2. The rotation pool and every fixed reservation share delta / 2 (the synthesis pool of every route, SUBMISSION_FORMAT
    section 1, `export_v2/pytests/test_synthesis_error_budget.py`): an omitted `pool_ppb` is delta / 2 less the reservations less
@@ -29,7 +29,7 @@ import intake_rust  # noqa: E402
 import starter  # noqa: E402
 
 TEMPLATES = REPO_ROOT / "evaluation" / "starter" / "pack" / "templates"
-BOARD = [{"n": 2048, "work": 2347, "rounds": 4095}]
+BOARD = [{"n": 2048, "work": 2347, "rounds": 4096}]
 
 
 def _template(name: str) -> Dict[str, Any]:
@@ -45,6 +45,7 @@ def _compose(**over: Any) -> Dict[str, Any]:
 @pytest.mark.parametrize("sizes", [
     [{"n": 1024, "work": 1323, "rounds": 2047}],
     [{"n": 2048, "work": 2060, "rounds": 4095}],
+    [{"n": 2048, "work": 2347, "rounds": 4095}],
     [{"n": 2048, "work": 2347}],
     BOARD + BOARD,
 ])
