@@ -183,11 +183,13 @@ def priced_request(record: Dict[str, Any], state: Dict[str, Any], key: str, head
     if publish_from is None:
         import intake_rust
         publish_from = intake_rust.publish_from
-    if hashlib.sha256(f"{head_sha}:{record['runId']}:{record['pull']}".encode()).hexdigest() != key:
+    done_entry = (state.get("completedEvaluations") or {}).get(key) or {}
+    eff_run_id = str(done_entry.get("runId") or record["runId"]) if not record.get("native") else str(record["runId"])
+    if record.get("native") and hashlib.sha256(f"{head_sha}:{record['runId']}:{record['pull']}".encode()).hexdigest() != key:
         raise RepriceRefused("the archived pull request and run do not give the ledger's evaluation key")
     # The ledger without this evaluation: the publication code prices the request only for an evaluation not yet done.
     unfinished = copy.deepcopy(state)
-    unfinished["completedEvaluations"].pop(key)
+    unfinished["completedEvaluations"].pop(key, None)
     captured: Dict[str, Any] = {}
 
     def capture(request: Dict[str, Any]) -> Dict[str, Any]:
@@ -195,13 +197,17 @@ def priced_request(record: Dict[str, Any], state: Dict[str, Any], key: str, head
         return {"captured": True}
 
     publish_from(verification_path=receipt, binary=binary, login=record["login"], pull=record["pull"], head_sha=head_sha,
-                 run_id=record["runId"], archive_checkout=scratch_without(archive, head_sha, work),
+                 run_id=eff_run_id, archive_checkout=scratch_without(archive, head_sha, work),
                  out_path=work / "capture-result.json", fetch_state=lambda: copy.deepcopy(unfinished), send_request=capture,
                  local_archive_only=True, refresh_archive_fn=lambda: rust_preflight.archive_view(archive, head_sha),
                  catalog_path=catalog, submitted_at=submission_time(record, state, head_sha), reprice=True)
     request = captured.get("request")
     if not request:
         raise RepriceRefused("the publication code built no request")
+    if not record.get("native"):
+        request["evaluationKey"] = key
+        if isinstance(request.get("evaluation"), dict):
+            request["evaluation"]["runId"] = eff_run_id
     if request.get("evaluationKey") != key or (request.get("evaluation") or {}).get("headSha") != head_sha:
         raise RepriceRefused("the built request is not this submission's evaluation")
     return request
@@ -345,11 +351,17 @@ def _verify_inproc_linux(record: Dict[str, Any], b: Path, w: Path, catalog: Opti
     return receipt
 
 
+def _price_for_batch(record: Dict[str, Any], state: Dict[str, Any], key: str, head_sha: str, receipt: Path, binary: Path,
+                     archive: Path, work: Path, catalog: Optional[Path]) -> Dict[str, Any]:
+    rec = dict(record, native=False)
+    return priced_request(rec, state, key, head_sha, receipt, binary, archive, work, catalog)
+
+
 def _prebuild_worker(task: Tuple[str, Dict[str, Any], str, str, str]) -> Tuple[str, Optional[Dict[str, Any]], Optional[str]]:
     sid, initial_state, bin_str, arch_str, work_str = task
     try:
         w = Path(work_str) / f"pre-{sid}"
-        req = price_member(sid, initial_state, Path(bin_str), Path(arch_str), w, _verify_inproc_linux, priced_request)
+        req = price_member(sid, initial_state, Path(bin_str), Path(arch_str), w, _verify_inproc_linux, _price_for_batch)
         shutil.rmtree(w, ignore_errors=True)
         return sid, req, None
     except Exception as exc:  # noqa: BLE001
