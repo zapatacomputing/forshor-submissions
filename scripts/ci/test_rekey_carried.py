@@ -88,6 +88,27 @@ class RekeyCarriedTests(unittest.TestCase):
             dirty = self.rekey(root, "--base", "main")
             self.assertNotEqual(dirty.returncode, 0)
             self.assertIn("uncommitted", dirty.stderr)
+            self.git(root, "checkout", "-q", "--", "scripts/ci/verification_identity.py")
+
+            # If main advances with a newer carry and the branch merges main keeping its stale CARRIED block,
+            # rekey reads the carried values from the merge base (main) rather than dropping main's newer carry.
+            self.git(root, "checkout", "-q", "main")
+            (root / "evaluation/rust_v2/m.py").write_text("m = 1\n")
+            self.git(root, "add", "--", ".")
+            self.git(root, "commit", "-qm", "main input move")
+            fm = load(root, "ident_main_next").identity(root, HEAD)["fingerprint"]
+            table_m = (f'CARRIED = {{\n    # main carries two earlier fingerprints.\n    "{fm}": (\n'
+                       f'        "{"c" * 64}",\n        "{f0}",\n    ),\n}}\n')
+            path.write_text(CARRIED_BLOCK.sub(lambda _: table_m, path.read_text()))
+            self.git(root, "commit", "-qam", "main rekeyed")
+
+            self.git(root, "checkout", "-q", "release")
+            self.git(root, "merge", "-q", "-s", "ours", "main", "-m", "merge main keeping stale branch table")
+            after_merge = self.rekey(root, "--base", "main", "--commit")
+            self.assertEqual(after_merge.returncode, 0, after_merge.stderr)
+            mod_merged = load(root, "ident_release_merged")
+            f_rel2 = mod_merged.identity(root, HEAD)["fingerprint"]
+            self.assertEqual(mod_merged.CARRIED, {f_rel2: ("c" * 64, f0, fm)})
 
 
 if __name__ == "__main__":

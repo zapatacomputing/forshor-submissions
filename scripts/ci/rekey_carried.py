@@ -64,19 +64,26 @@ def check(root: Path) -> int:
 
 
 def rekey(root: Path, base_ref: str, note: str) -> bool:
-    """Rewrite the table; returns whether the file changed."""
+    """Rewrite the table from the merge base's CARRIED; returns whether the file changed."""
     module = load(root)
     merge_base = git(root, "merge-base", "HEAD", base_ref).strip()
     own = fingerprint(root, module.INPUTS, "HEAD")
     base = fingerprint(root, module.INPUTS, merge_base)
     if len(module.CARRIED) != 1:
         sys.exit(f"rekey_carried: CARRIED has {len(module.CARRIED)} keys; this tool re-keys a one-entry table")
-    (old_key, values), = module.CARRIED.items()
-    values = list(values)
+    (old_key, cur_values), = module.CARRIED.items()
+    base_text = git(root, "show", f"{merge_base}:{FILE}")
+    b_start = base_text.index("CARRIED = {\n")
+    b_end = base_text.index("\n}\n", b_start) + 3
+    base_block = base_text[b_start:b_end]
+    base_found = ENTRY.search(base_block)
+    if not base_found:
+        sys.exit(f"rekey_carried: CARRIED at merge base {merge_base[:7]} is not in the expected one-entry form")
+    values = re.findall(r'"([0-9a-f]{64})"', base_found.group(2))
     added = base != own and base not in values
     if added:
         values.append(base)
-    if old_key == own and not added:
+    if old_key == own and list(cur_values) == values:
         print(f"rekey_carried: CARRIED already keyed by {own[:8]} and carries {base[:8]}; nothing to do")
         return False
     path = root / FILE
@@ -88,7 +95,7 @@ def rekey(root: Path, base_ref: str, note: str) -> bool:
     if not found or found[1] != old_key:
         sys.exit("rekey_carried: CARRIED is not in the expected one-entry form")
     entry = f'\n    "{own}": (\n' + "".join(f'        "{x}",\n' for x in values) + "    ),"
-    comment = block[len("CARRIED = {\n"):found.start() + 1]
+    comment = base_block[len("CARRIED = {\n"):base_found.start() + 1]
     if added and note:
         lines = comment.rstrip("\n").split("\n")
         if not lines[-1].rstrip().endswith("."):
