@@ -312,14 +312,191 @@ def run(head_sha: str, reason: str, dry_run: bool, *, url: str, token: str, bina
     return 400, request, {"reason": "the publisher kept naming new dependents; nothing was changed"}
 
 
+def _check_bills_against_report(row_id: str, after_list: list, rep_map: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+    if row_id not in rep_map:
+        return [], []
+    want = rep_map[row_id]["bills"]
+    after = {r["key"]: r for r in after_list or []}
+    bad = [
+        f"{row_id[:10]}:{k}"
+        for k, b in want.items()
+        if (after.get(k, {}).get("qubits"), after.get(k, {}).get("T")) != (b["new"].get("Q"), b["new"].get("T"))
+    ]
+    extra = [f"{row_id[:10]}:{k}" for k in sorted(set(after) - set(want))]
+    return bad, extra
+
+
+def _verify_inproc_linux(record: Dict[str, Any], b: Path, w: Path, catalog: Optional[Path]) -> Path:
+    import intake_rust
+    receipt, result_f = w / "verification.json", w / "verify-result.json"
+    bds = record.get("entry", {}).get("boards") if record["format"] == "Policy.lean" else None
+    intake_rust.verify_only(
+        source_path=record["sourceFile"],
+        binary=Path(b),
+        login=record["login"],
+        verification_out=receipt,
+        result_out=result_f,
+        legacy_compat=(record["format"] == "Policy.lean"),
+        boards_override=bds,
+        summary_path=record["summaryFile"],
+        catalog_path=catalog,
+        reprice=True,
+    )
+    return receipt
+
+
+def _prebuild_worker(task: Tuple[str, Dict[str, Any], str, str, str]) -> Tuple[str, Optional[Dict[str, Any]], Optional[str]]:
+    sid, initial_state, bin_str, arch_str, work_str = task
+    try:
+        w = Path(work_str) / f"pre-{sid}"
+        req = price_member(sid, initial_state, Path(bin_str), Path(arch_str), w, _verify_inproc_linux, priced_request)
+        shutil.rmtree(w, ignore_errors=True)
+        return sid, req, None
+    except Exception as exc:  # noqa: BLE001
+        return sid, None, f"{type(exc).__name__}: {exc}"
+
+
+def run_all(reason: str, dry_run: bool, *, url: str, token: str, binary: Path, archive: Path, work: Path,
+            caller: Callable[..., Tuple[int, Dict[str, Any]]] = call) -> Tuple[int, Dict[str, Any]]:
+    """Parallel multi-process pre-pricing + in-process batch operator re-price across all submissions in the v1.1.1 parity report."""
+    from concurrent.futures import ProcessPoolExecutor
+    import urllib.request
+
+    rep_path = REPO / "evaluation/rust_v2/data/compatible-release-1.1.1-parity.json"
+    rep = json.loads(rep_path.read_text(encoding="utf-8"))
+    target_edition = (rep.get("release") or {}).get("edition")
+    rep_map = rep["targets"]["x86_64-unknown-linux-gnu"]["reprice"]
+    priced = {k: e for k, e in rep_map.items() if all("refused" not in b["new"] for b in e["bills"].values())}
+    pp_roots = sorted(k for k, e in priced.items() if "pp" in (e.get("boards") or []))
+    others = sorted(k for k in priced if k not in set(pp_roots))
+    ids = pp_roots + others
+
+    status, release = caller(url, token, "GET", "/v2/release")
+    if status != 200:
+        return status, release
+    status, initial_state = caller(url, token, "GET", "/v2/state")
+    if status != 200:
+        return status, initial_state
+
+    done_ids: set[str] = set()
+    try:
+        dash = json.loads(urllib.request.urlopen("https://forshor.ai/results/v2/dashboard.json", timeout=15).read())
+        subs_path = (dash.get("submissions") or {}).get("path") or "/results/v2/submissions.json"
+        subs = json.loads(urllib.request.urlopen("https://forshor.ai" + subs_path, timeout=15).read()).get("submissions") or []
+        for s in subs:
+            sid = s.get("id")
+            fr = (s.get("verification") or {}).get("forshorRust") or {}
+            if sid and target_edition and fr.get("edition") == target_edition:
+                done_ids.add(sid)
+    except Exception as exc:
+        print(f"note: live dashboard seed skipped ({exc})", flush=True)
+
+    print(f"batch reprice: {len(done_ids)} already at target edition; {len(ids) - len(done_ids & set(ids))} remaining of {len(ids)}", flush=True)
+
+    todo_all = [sid for sid in priced if sid not in done_ids]
+    built: Dict[str, Dict[str, Any]] = {}
+    errors: Dict[str, str] = {}
+    tasks = [(sid, initial_state, str(binary), str(archive), str(work)) for sid in todo_all]
+
+    workers = min(8, max(2, os.cpu_count() or 4))
+    print(f"pre-pricing {len(todo_all)} submissions across {workers} parallel worker processes...", flush=True)
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        for idx, (sid, req, err) in enumerate(pool.map(_prebuild_worker, tasks, chunksize=4), 1):
+            if err is not None:
+                errors[sid] = err
+            elif req is not None:
+                built[sid] = req
+            if idx % 20 == 0 or idx == len(todo_all):
+                print(f"  pre-priced {idx}/{len(todo_all)} (ok={len(built)}, err={len(errors)})", flush=True)
+
+    if errors:
+        first_sid = sorted(errors)[0]
+        return 400, {"reason": f"pre-price failed on {first_sid}: {errors[first_sid]}"}
+
+    dispatched = 0
+    last_result: Dict[str, Any] = {"repriced": True, "dryRun": dry_run, "batchCount": 0}
+    for sid in ids:
+        if sid in done_ids:
+            continue
+        dispatched += 1
+        st_s, cur_state = caller(url, token, "GET", "/v2/state")
+        if st_s != 200:
+            return st_s, cur_state
+        closure: List[str] = [sid]
+        for _round in range(len(cur_state.get("submissionIds") or []) + 1):
+            for cid in closure:
+                if cid not in built:
+                    _, req_c, err_c = _prebuild_worker((cid, cur_state, str(binary), str(archive), str(work)))
+                    if err_c or req_c is None:
+                        return 400, {"reason": f"dependent {cid}: {err_c}"}
+                    built[cid] = req_c
+            req_dry = build_request(sid, reason, release, cur_state, built[sid], True, [(c, built[c]) for c in closure[1:]])
+            status, res_dry = caller(url, token, "POST", "/v2/reprice", req_dry)
+            more = _new_dependents(res_dry, closure) if status != 200 and isinstance(res_dry, dict) else []
+            if more:
+                closure.extend(more)
+                continue
+            if status != 200:
+                if "changes no price; nothing to re-price" in str(res_dry.get("reason", "")):
+                    print(f"[{dispatched}] SKIP {sid} (already at target price)", flush=True)
+                    done_ids.add(sid)
+                    break
+                return status, {"id": sid, "mode": "dry", **res_dry}
+            bad, extra = _check_bills_against_report(sid, res_dry.get("after") or [], rep_map)
+            for m in res_dry.get("cascade") or []:
+                mid = m.get("submissionId")
+                if isinstance(mid, str) and mid:
+                    b, e = _check_bills_against_report(mid, m.get("after") or [], rep_map)
+                    bad.extend(b); extra.extend(e)
+            if bad or extra:
+                return 400, {"id": sid, "mode": "dry", "mismatch": bad, "unexpected": extra}
+            if dry_run:
+                last_result = res_dry
+                done_ids.add(sid)
+                for m in res_dry.get("cascade") or []:
+                    if isinstance(m.get("submissionId"), str):
+                        done_ids.add(m["submissionId"])
+                break
+            req_real = build_request(sid, reason, release, cur_state, built[sid], False, [(c, built[c]) for c in closure[1:]])
+            status, res_real = caller(url, token, "POST", "/v2/reprice", req_real)
+            if status != 200:
+                return status, {"id": sid, "mode": "real", **res_real}
+            bad, extra = _check_bills_against_report(sid, res_real.get("after") or [], rep_map)
+            cascaded_ids = []
+            for m in res_real.get("cascade") or []:
+                mid = m.get("submissionId")
+                if isinstance(mid, str) and mid:
+                    cascaded_ids.append(mid)
+                    b, e = _check_bills_against_report(mid, m.get("after") or [], rep_map)
+                    bad.extend(b); extra.extend(e)
+            if bad or extra or res_real.get("repriced") is not True:
+                return 400, {"id": sid, "mode": "real", "mismatch": bad, "unexpected": extra}
+            done_ids.add(sid)
+            for c in cascaded_ids:
+                done_ids.add(c)
+            last_result = res_real
+            print(f"[{dispatched} dispatches, {len(done_ids)}/{len(priced)} repriced] OK {sid}" + (f" (+{len(cascaded_ids)} cascaded)" if cascaded_ids else ""), flush=True)
+            break
+
+    return 200, {"dryRun": dry_run, "repriced": not dry_run, "totalRepriced": len(done_ids), "dispatched": dispatched, "last": last_result}
+
+
 def main(argv: Optional[list] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--real", action="store_true", help="Write and move the pointer (default: dry run)")
     parser.add_argument("--archive", default="archive", help="The submission-results checkout")
     args = parser.parse_args(argv)
     dry_run = not args.real
-    head_sha = parse_id(os.environ.get("REPRICE_SUBMISSION", ""))
+    raw_sub = (os.environ.get("REPRICE_SUBMISSION", "") or "").strip()
     reason = parse_reason(os.environ.get("REPRICE_REASON", ""))
+    if raw_sub == "all":
+        with tempfile.TemporaryDirectory(prefix="reprice-all-") as tmp:
+            status, result = run_all(reason, dry_run, url=os.environ["PUBLISHER_URL"], token=os.environ["PUBLISHER_TOKEN"],
+                                     binary=Path(os.environ["FORSHOR_RUST_BIN"]), archive=Path(args.archive).resolve(), work=Path(tmp))
+        print(json.dumps({"dryRun": dry_run, "submissionId": "all", "status": status, "totalRepriced": result.get("totalRepriced")}))
+        Path("reprice-result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        return 0 if status == 200 else 1
+    head_sha = parse_id(raw_sub)
     with tempfile.TemporaryDirectory(prefix="reprice-") as tmp:
         status, request, result = run(head_sha, reason, dry_run, url=os.environ["PUBLISHER_URL"], token=os.environ["PUBLISHER_TOKEN"],
                                       binary=Path(os.environ["FORSHOR_RUST_BIN"]), archive=Path(args.archive).resolve(), work=Path(tmp))

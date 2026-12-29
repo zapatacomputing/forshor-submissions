@@ -501,7 +501,7 @@ jobs:
   reprice-submission:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.reprice_submission != '' && !inputs.migrate_epoch && inputs.retire_submissions == ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 90
     concurrency:
       group: forshor-publication
       cancel-in-progress: false
@@ -538,7 +538,7 @@ jobs:
           id_token_include_email: true
           create_credentials_file: false
       - name: Re-price the submission inside the publisher
-        timeout-minutes: 20
+        timeout-minutes: 55
         env:
           PUBLISHER_TOKEN: ${{ steps.google.outputs.id_token }}
           DRY_RUN: ${{ inputs.dry_run }}
