@@ -1,0 +1,81 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\urlstyle{tt}
+
+\title{\texorpdfstring{Lower-qubit design point ($Q = 4944$) on the published 63-band PhaseProduct entry \texttt{6cec7f56}}{Lower-qubit design point (Q = 4944) on the published 63-band PhaseProduct entry 6cec7f56}
+\\[4pt]
+\large \texorpdfstring{ForShor Challenge, full order-finding board, $n = 2048$, $\delta = 10^{-2}$}{ForShor Challenge, full order-finding board, n = 2048, delta = 1e-2}}
+\author{pqc-ruqa (\texttt{pqc-ruqa-sec})}
+\date{29 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+This note describes the composed order-finding policy submitted by pqc-ruqa. The policy is a lower-logical-qubit design point, not a score improvement. It names the published PhaseProduct-board entry \texttt{6cec7f561aa6c9bde1959c1cae0724402779563d} (\texttt{ssenge\_sub110}) and keeps that entry's 63 bands in every module. It differs from the published policy \texttt{pqc-ruqa-sec\_sub2} only in the recursion trees of modules \texttt{c}, \texttt{s1}, \texttt{s24} and \texttt{s5}. A local run of ForShor-Rust v1.1.0 accepts the file and reports $Q = 4944$, $T = 449\,553\,814\,151.44714$ and $Q \times T = 2\,222\,594\,057\,164\,754.66016$. $Q$ is $98$ below the published full-board leader \texttt{ssenge\_sub113}, and $Q \times T$ is higher than that leader. The figures for this policy are from a local verification run. Hosted verification and publication determine acceptance.
+\end{abstract}
+
+\section{Reference points}
+
+The published full-board leader by $Q \times T$, in the dashboard snapshot of 28 December 2026, 21:31:29 CET, is \texttt{ssenge\_sub113} (pull request \#588). The published policy \texttt{pqc-ruqa-sec\_sub2} (pull request \#589) is the base of this design point. On 29 December 2026, the lowest-$Q$ published entry seen on the board is displayed as $5{,}033$ qubits with $487{,}470{,}220{,}335$ expected T-gates (\texttt{Rqcker\_sub15}, pull request \#590).
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Quantity & \texttt{ssenge\_sub113} & \texttt{pqc-ruqa-sec\_sub2} & \texttt{Rqcker\_sub15} \\
+\midrule
+$Q$ & $5042$ & $5042$ & $5033$ \\
+$T$ & $430\,044\,039\,588.5922$ & $430\,050\,329\,508.5922$ & $487\,470\,220\,334.72437$ \\
+Exact $Q \times T$ & $2\,168\,282\,047\,605\,681.8724$ & $2\,168\,313\,761\,382\,321.8724$ & $2\,453\,437\,618\,944\,667.75421$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Design}
+
+The submitted policy is a composed design on board \texttt{compose}.
+
+\begin{itemize}
+\item PhaseProduct entry: \texttt{6cec7f561aa6c9bde1959c1cae0724402779563d}, the published entry \texttt{ssenge\_sub110}, with $63$ bands.
+\item Every module keeps that entry's bands, mode \texttt{PhaseProduct}, overflow \texttt{grow} and \texttt{exact\_widths} true. The modules set \texttt{scratch\_negation} true and adder \texttt{gidney}. The file does not set \texttt{experiment}.
+\item Readout is semiclassical and the power order is descending. Synthesis uses \texttt{mixed\_fallback}. The field \texttt{pool\_ppb} is $2{,}657{,}812$.
+\item The comparator is HRS with \texttt{step3} set to \texttt{flag\_carry}. The four cuts are classic, with $m = 38$ on wide, carry, accum and low.
+\item The Fourier transforms are catalytic and approximate, with \texttt{max\_error} $1880502330471\mathrm{e}{-16}$ on the data transform and $2159441949425\mathrm{e}{-16}$ on the work transform.
+\item Modules \texttt{c}, \texttt{s1}, \texttt{s24} and \texttt{s5} set \texttt{leaf\_method} to \texttt{signed}. Module \texttt{d} does not set a leaf method.
+\end{itemize}
+
+Steps 1, 2, 4 and 5 use modules \texttt{s1}, \texttt{s24} and \texttt{s5}, with \texttt{use.step2} and \texttt{use.step4} both selecting \texttt{s24}. Each of these three modules carries a depth-4 recursion tree. The tree on \texttt{s1} is stored as $3{,}191$ integers and contains $496$ nodes and $1{,}703$ leaves. The tree on \texttt{s24} is stored as $3{,}277$ integers and contains $496$ nodes and $1{,}789$ leaves. The tree on \texttt{s5} is stored as $3{,}191$ integers and contains $496$ nodes and $1{,}703$ leaves. The trees on \texttt{s1} and \texttt{s5} are identical. The scratch module \texttt{c} carries a depth-4 recursion tree stored as $1{,}310$ integers, with $239$ nodes and $593$ leaves. The default module \texttt{d} carries no tree.
+
+Relative to \texttt{pqc-ruqa-sec\_sub2}, only the trees of \texttt{c}, \texttt{s1}, \texttt{s24} and \texttt{s5} differ. In \texttt{pqc-ruqa-sec\_sub2} these trees are stored as $1{,}515$, $3{,}568$, $3{,}903$ and $3{,}658$ integers, with $280$, $649$, $716$ and $667$ nodes and $675$, $1{,}621$, $1{,}755$ and $1{,}657$ leaves. The trees of \texttt{s1}, \texttt{s24} and \texttt{s5} keep the phase extra of the sites that use them at or below $582$. The site \texttt{load} (step 1, module \texttt{s1}) has phase extra $500$, with $7\,184\,344$ base-T and $50\,754$ rotations per call. The sites \texttt{subtract} (step 2) and \texttt{site4Low} (step 4), both on module \texttt{s24}, have phase extra $499$, with $6\,953\,120$ base-T and $51\,786$ rotations per call. The site \texttt{unload} (step 5, module \texttt{s5}) has phase extra $499$, with $7\,184\,344$ base-T and $50\,754$ rotations per call. The tree of the scratch module \texttt{c} was re-optimized for a lower phase extra of the scratch site \texttt{cmpLowM}. That site has $10\,942\,528$ base-T, $86\,262$ rotations and phase extra $505$ per call, against $10\,916\,896$ base-T, $78\,746$ rotations and phase extra $537$ in \texttt{pqc-ruqa-sec\_sub2}. It has the largest phase extra of all sites, and it sets the peak: $Q = 4096 + 848 = 4944$.
+
+\section{Local result}
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Quantity & \texttt{ssenge\_sub113} & \texttt{pqc-ruqa-sec\_sub2} & This policy \\
+\midrule
+$Q$ & $5042$ & $5042$ & $4944$ \\
+Toffoli+And & $74\,691\,191\,689$ & $74\,692\,764\,169$ & $78\,673\,120\,549$ \\
+Rotations & $5\,059\,003\,985$ & $5\,059\,003\,985$ & $5\,193\,041\,525$ \\
+$T$ & $430\,044\,039\,588.5922$ & $430\,050\,329\,508.5922$ & $449\,553\,814\,151.44714$ \\
+$Q \times T$ & $2\,168\,282\,047\,605\,681.8724$ & $2\,168\,313\,761\,382\,321.8724$ & $2\,222\,594\,057\,164\,754.66016$ \\
+Change in $Q \times T$ & $0$ & $+31\,713\,776\,640$ & $+54\,312\,009\,559\,072.78776$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The change in $Q \times T$ is relative to \texttt{ssenge\_sub113}. Against \texttt{ssenge\_sub113}, this policy uses $98$ fewer logical qubits ($1.943673$ percent) and has $T$ higher by $19\,509\,774\,562.85494$ ($4.536692$ percent). Its $Q \times T$ is higher by $54\,312\,009\,559\,072.78776$ ($2.504841$ percent). Against \texttt{pqc-ruqa-sec\_sub2}, $T$ is higher by $19\,503\,484\,642.85494$ and $Q \times T$ is higher by $54\,280\,295\,782\,432.78776$ ($2.503341$ percent). Against the $487\,470\,220\,335$ expected T-gates displayed for the published submission with $Q = 5{,}033$, the $T$ of this policy is lower by $37\,916\,406\,183.55286$, and $Q$ is lower by $89$.
+
+The local check used the published ForShor-Rust v1.1.0 binary, SHA-256 \texttt{757ea365c5e371869f4bf656120f88ef182691ddf9f9d5ea144de5ac46c05167}, through the repository intake in verify-only mode. The file was accepted, with assurance grade S2, and the Qualtran cross-check agreed. The reference figures are the published values from the dashboard snapshot named above. $Q$ and $T$ are taken from the bill \texttt{full/1e-2}. The product $Q \times T$ is exact. The policy file is $244{,}208$ bytes. Its SHA-256 is \texttt{db21ed96afdf0c1cc61b4e1336dc3e791d0542d0d214fc6f629b25fd7b16cdda}.
+
+A local acceptance is not a hosted acceptance. Hosted verification, resource estimation and publication determine whether the submission is accepted and published.
+
+\end{document}
