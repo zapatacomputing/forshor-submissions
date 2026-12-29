@@ -9452,6 +9452,27 @@
     "full"
    ],
    "summarySha256": "27ccb388ae783f2b473b77b3f9657528af6fa7d40d7d85296981849cc25c1dee"
+  },
+  {
+   "policy_id": "8425cfedd1bcba7b43ddd1a348604d8249b2fa75",
+   "digest": "7c44f291d1f4e34e29a603b428861587674e62493d06fab41273b2203f36d8e9",
+   "mode": "Compose",
+   "board": "compose",
+   "sha256": "80fc994c21715cffb50c53165c8d85ca1c0b186109579f536a0700590dd2e97a",
+   "path": "results/policy-submissions/8425cfedd1bcba7b43ddd1a348604d8249b2fa75",
+   "sourceFormat": "policy.json",
+   "forshorRustVersion": "1.1.0",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 592,
+    "github_login": "pqc-ruqa-sec",
+    "run_id": "52511312003",
+    "created_at": "2026-12-29T11:31:40Z"
+   },
+   "boards": [
+    "full"
+   ],
+   "summarySha256": "d0514e131210df8c5a0f0652543e396f31552f5529ca250a635a8c9c1b29abce"
   }
  ]
 }

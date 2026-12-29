@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\urlstyle{tt}
+
+\title{\texorpdfstring{Low T-count design point ($T = 252\,040\,158\,063.7952$) on the published 41-band PhaseProduct entry \texttt{ad561c05}}{Low T-count design point (T = 252,040,158,063.7952) on the published 41-band PhaseProduct entry ad561c05}
+\\[4pt]
+\large \texorpdfstring{ForShor Challenge, full order-finding board, $n = 2048$, $\delta = 10^{-2}$}{ForShor Challenge, full order-finding board, n = 2048, delta = 1e-2}}
+\author{pqc-ruqa (\texttt{pqc-ruqa-sec})}
+\date{29 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+This note describes the composed order-finding policy submitted by pqc-ruqa. The policy is a lower-T-count design point, not a score improvement. It is the lowest expected T-count that pqc-ruqa found. It names the published PhaseProduct-board entry \texttt{ad561c05f1b0574acee71257174ad93bcbba3d8d} (pull request \#540) and keeps that entry's 41 bands unchanged in every module. A local run of ForShor-Rust v1.1.0 accepts the file and reports $Q = 13232$, $T = 252\,040\,158\,063.7952$ and $Q \times T = 3\,334\,995\,371\,500\,138.0864$. $T$ is $855\,278\,051.0645$ below the published entry \texttt{ZaMalik123} (pull request \#568), and $Q$ is $3688$ higher. $Q \times T$ is higher than that of the published full-board leader \texttt{ssenge\_sub113}. The figures for this policy are from a local verification run. Hosted verification and publication determine acceptance.
+\end{abstract}
+
+\section{Reference points}
+
+The published full-board leader by $Q \times T$, in the published archive on the \texttt{submission-results} branch (latest archive commit 28 December 2026, 21:31:27 CET, checked on 29 December 2026), is \texttt{ssenge\_sub113} (pull request \#588). Among the published full-board entries verified with ForShor-Rust v1.1.0 in that archive, the lowest $T$ belongs to \texttt{ZaMalik123} (pull request \#568).
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Quantity & \texttt{ssenge\_sub113} & \texttt{ZaMalik123} (\#568) \\
+\midrule
+$Q$ & $5042$ & $9544$ \\
+Toffoli+And & $74\,691\,191\,689$ & $54\,729\,589\,005$ \\
+Rotations & $5\,059\,003\,985$ & $1\,360\,485\,979$ \\
+$T$ & $430\,044\,039\,588.5922$ & $252\,895\,436\,114.8597$ \\
+Exact $Q \times T$ & $2\,168\,282\,047\,605\,681.8724$ & $2\,413\,634\,042\,280\,220.9768$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Design}
+
+The submitted policy is a composed design on board \texttt{compose}.
+
+\begin{itemize}
+\item PhaseProduct entry: \texttt{ad561c05f1b0574acee71257174ad93bcbba3d8d}, a published 41-band entry from pull request \#540. Its bands include bands with $k$ from $2$ to $8$.
+\item The policy has five modules: \texttt{m}, \texttt{g1}, \texttt{g2}, \texttt{g4} and \texttt{g5}. The field \texttt{use} selects \texttt{g1}, \texttt{g2}, \texttt{g4} and \texttt{g5} for steps 1, 2, 4 and 5, and \texttt{m} as the default module. Every module keeps the entry's 41 bands, mode \texttt{PhaseProduct}, overflow \texttt{grow}, \texttt{exact\_widths} true and \texttt{scratch\_negation} true. Every module, including \texttt{m}, sets adder \texttt{gidney}. The file does not set \texttt{experiment}.
+\item The file does not set a comparator, so the default comparator is used.
+\item Readout is semiclassical and the power order is descending. Synthesis uses \texttt{mixed\_fallback}. The leaf form is \texttt{signed\_product}. The field \texttt{pool\_ppb} is $2\,559\,559$.
+\item The Fourier transforms are catalytic and approximate, with \texttt{max\_error} $376287673892000874273422154\mathrm{e}{-30}$ on the data transform, $432075597682954237722914592\mathrm{e}{-30}$ on the work transform and $1632077582582320209908305638\mathrm{e}{-30}$ on the scratch transform.
+\end{itemize}
+
+Every module carries a depth-4 recursion tree whose root is a $k = 8$ node. The trees on \texttt{g1} and \texttt{g5} are identical. Each is stored as $2\,352$ integers and contains $385$ nodes and $1\,197$ leaves. The trees on \texttt{g2}, \texttt{g4} and \texttt{m} are identical. Each is stored as $3\,566$ integers and contains $629$ nodes and $1\,679$ leaves.
+
+The published entry \texttt{ZaMalik123} (pull request \#568) has the same module layout, the same Fourier transforms, leaf form, \texttt{pool\_ppb}, synthesis, readout and power order, and it also does not set a comparator. It names the published 6-band PhaseProduct entry \texttt{b7f25a41e02fc2cdcf94a72606a266f342851a9a} (pull request \#436) and carries different trees. In that entry, the default module \texttt{m} does not set an adder. This policy differs from it in the PhaseProduct entry and its bands, in the trees, and in setting adder \texttt{gidney} on \texttt{m}.
+
+\section{Local result}
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Quantity & \texttt{ssenge\_sub113} & \texttt{ZaMalik123} (\#568) & This policy \\
+\midrule
+$Q$ & $5042$ & $9544$ & $13232$ \\
+Toffoli+And & $74\,691\,191\,689$ & $54\,729\,589\,005$ & $55\,079\,584\,560$ \\
+Rotations & $5\,059\,003\,985$ & $1\,360\,485\,979$ & $1\,272\,779\,269$ \\
+$T$ & $430\,044\,039\,588.5922$ & $252\,895\,436\,114.8597$ & $252\,040\,158\,063.7952$ \\
+$Q \times T$ & $2\,168\,282\,047\,605\,681.8724$ & $2\,413\,634\,042\,280\,220.9768$ & $3\,334\,995\,371\,500\,138.0864$ \\
+Change in $Q \times T$ & $0$ & $+245\,351\,994\,674\,539.1044$ & $+1\,166\,713\,323\,894\,456.2140$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The change in $Q \times T$ is relative to \texttt{ssenge\_sub113}. Against \texttt{ZaMalik123} (pull request \#568), this policy has $T$ lower by $855\,278\,051.0645$ ($0.338194$ percent), with $87\,706\,710$ fewer rotations and $349\,995\,555$ more Toffoli+And operations. Its $Q$ is higher by $3688$ ($38.642079$ percent), and its $Q \times T$ is higher by $921\,361\,329\,219\,917.1096$ ($38.173199$ percent). Against \texttt{ssenge\_sub113}, $T$ is lower by $178\,003\,881\,524.7970$ ($41.392012$ percent), $Q$ is higher by $8190$ ($162.435541$ percent), and $Q \times T$ is higher by $1\,166\,713\,323\,894\,456.2140$ ($53.808190$ percent). The peak ancilla count is $9136$, so $Q = 4096 + 9136 = 13232$.
+
+The local check used the published ForShor-Rust v1.1.0 binary, SHA-256 \texttt{757ea365c5e371869f4bf656120f88ef182691ddf9f9d5ea144de5ac46c05167}, through the repository intake in verify-only mode. The file was accepted, with assurance grade S2, and the Qualtran cross-check agreed. The reference figures are the published values in the archive named above. $Q$ and $T$ are taken from the bill \texttt{full/1e-2}. The product $Q \times T$ is exact. The policy file is $340\,853$ bytes. Its SHA-256 is \texttt{80fc994c21715cffb50c53165c8d85ca1c0b186109579f536a0700590dd2e97a}.
+
+A local acceptance is not a hosted acceptance. Hosted verification, resource estimation and publication determine whether the submission is accepted and published.
+
+\end{document}
