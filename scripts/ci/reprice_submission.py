@@ -357,22 +357,48 @@ def _price_for_batch(record: Dict[str, Any], state: Dict[str, Any], key: str, he
     return priced_request(rec, state, key, head_sha, receipt, binary, archive, work, catalog)
 
 
-def _prebuild_worker(task: Tuple[str, Dict[str, Any], str, str, str]) -> Tuple[str, Optional[Dict[str, Any]], Optional[str]]:
+CACHED_REPRICE_URL = "https://github.com/zapatacomputing/ForShor-Rust/releases/download/v1.1.1/reprice-requests-v1.1.1.json.gz"
+CACHED_REPRICE_SHA256 = "796fc9127c6b4896a0c571f4833552c91829996c49ca2aea53f8f3888a89e47b"
+
+
+def _prebuild_worker(task: Tuple[str, Dict[str, Any], str, str, str]) -> Tuple[str, Optional[str], Optional[str]]:
     sid, initial_state, bin_str, arch_str, work_str = task
     try:
         w = Path(work_str) / f"pre-{sid}"
         req = price_member(sid, initial_state, Path(bin_str), Path(arch_str), w, _verify_inproc_linux, _price_for_batch)
         shutil.rmtree(w, ignore_errors=True)
-        return sid, req, None
+        out_f = Path(work_str) / f"built-{sid}.json"
+        out_f.write_text(json.dumps(req), encoding="utf-8")
+        return sid, str(out_f), None
     except Exception as exc:  # noqa: BLE001
         return sid, None, f"{type(exc).__name__}: {exc}"
 
 
+def _stamp_publish_for_live_state(pub_doc: Dict[str, Any], mid: str, state: Dict[str, Any], policy_ids: List[str]) -> Dict[str, Any]:
+    doc = copy.deepcopy(pub_doc)
+    key, done = finished_evaluation(state, mid)
+    doc["evaluationKey"] = key
+    if isinstance(doc.get("evaluation"), dict) and done.get("runId") is not None:
+        doc["evaluation"]["runId"] = str(done["runId"])
+    sub_at = (state.get("submittedAtOf") or {}).get(mid)
+    if isinstance(sub_at, str) and sub_at:
+        if isinstance(doc.get("evaluation"), dict):
+            doc["evaluation"]["submittedAt"] = sub_at
+        if isinstance(doc.get("submission"), dict):
+            doc["submission"]["submittedAt"] = sub_at
+    if isinstance(doc.get("archive"), dict):
+        doc["archive"].pop("policyIds", None)
+        doc["archive"]["acceptedIds"] = sorted(set(policy_ids) | {mid})
+    return doc
+
+
 def run_all(reason: str, dry_run: bool, *, url: str, token: str, binary: Path, archive: Path, work: Path,
             caller: Callable[..., Tuple[int, Dict[str, Any]]] = call) -> Tuple[int, Dict[str, Any]]:
-    """Parallel multi-process pre-pricing + in-process batch operator re-price across all submissions in the v1.1.1 parity report."""
+    """Fast pre-verified batch operator re-price across all submissions in the v1.1.1 parity report."""
     from concurrent.futures import ProcessPoolExecutor
+    import gzip
     import urllib.request
+    import archive_policy
 
     rep_path = REPO / "evaluation/rust_v2/data/compatible-release-1.1.1-parity.json"
     rep = json.loads(rep_path.read_text(encoding="utf-8"))
@@ -391,103 +417,167 @@ def run_all(reason: str, dry_run: bool, *, url: str, token: str, binary: Path, a
         return status, initial_state
 
     done_ids: set[str] = set()
-    try:
-        dash = json.loads(urllib.request.urlopen("https://forshor.ai/results/v2/dashboard.json", timeout=15).read())
-        subs_path = (dash.get("submissions") or {}).get("path") or "/results/v2/submissions.json"
-        subs = json.loads(urllib.request.urlopen("https://forshor.ai" + subs_path, timeout=15).read()).get("submissions") or []
-        for s in subs:
-            sid = s.get("id")
-            fr = (s.get("verification") or {}).get("forshorRust") or {}
-            if sid and target_edition and fr.get("edition") == target_edition:
-                done_ids.add(sid)
-    except Exception as exc:
-        print(f"note: live dashboard seed skipped ({exc})", flush=True)
+    if url.startswith("https://"):
+        try:
+            dash = json.loads(urllib.request.urlopen("https://forshor.ai/results/v2/dashboard.json", timeout=15).read())
+            subs_path = (dash.get("submissions") or {}).get("path") or "/results/v2/submissions.json"
+            subs = json.loads(urllib.request.urlopen("https://forshor.ai" + subs_path, timeout=15).read()).get("submissions") or []
+            for s in subs:
+                sid = s.get("id")
+                fr = (s.get("verification") or {}).get("forshorRust") or {}
+                if sid and target_edition and fr.get("edition") == target_edition:
+                    done_ids.add(sid)
+        except Exception as exc:
+            print(f"note: live dashboard seed skipped ({exc})", flush=True)
 
     print(f"batch reprice: {len(done_ids)} already at target edition; {len(ids) - len(done_ids & set(ids))} remaining of {len(ids)}", flush=True)
 
-    todo_all = [sid for sid in priced if sid not in done_ids]
+    current_policy_ids = sorted(set(archive_policy.policy_ids(archive)))
     built: Dict[str, Dict[str, Any]] = {}
+    known_cascades: Dict[str, List[str]] = {}
+
+    try:
+        req_dl = urllib.request.Request(CACHED_REPRICE_URL, headers={"User-Agent": "forshor-submissions-ci"})
+        gz_bytes = urllib.request.urlopen(req_dl, timeout=60).read()
+        if hashlib.sha256(gz_bytes).hexdigest() == CACHED_REPRICE_SHA256:
+            cached_bundle = json.loads(gzip.decompress(gz_bytes).decode("utf-8"))
+            for sid, item in cached_bundle.items():
+                if isinstance(item, dict) and isinstance(item.get("publish"), dict):
+                    built[sid] = _stamp_publish_for_live_state(item["publish"], sid, initial_state, current_policy_ids)
+                    c_list = []
+                    for cm in item.get("cascade") or []:
+                        cid = cm.get("submissionId") if isinstance(cm, dict) else None
+                        cpub = cm.get("publish") if isinstance(cm, dict) else None
+                        if isinstance(cid, str) and isinstance(cpub, dict):
+                            built[cid] = _stamp_publish_for_live_state(cpub, cid, initial_state, current_policy_ids)
+                            c_list.append(cid)
+                    if c_list:
+                        known_cascades[sid] = c_list
+            print(f"loaded {len(built)} pre-verified publish payloads from release asset ({len(known_cascades)} cascades)", flush=True)
+    except Exception as exc:
+        print(f"note: cached bundle download skipped ({exc}); falling back to worker pool", flush=True)
+
+    todo_all = [sid for sid in priced if sid not in done_ids and sid not in built]
     errors: Dict[str, str] = {}
-    tasks = [(sid, initial_state, str(binary), str(archive), str(work)) for sid in todo_all]
+    if todo_all:
+        tasks = [(sid, initial_state, str(binary), str(archive), str(work)) for sid in todo_all]
+        workers = min(4, max(2, os.cpu_count() or 4))
+        print(f"pre-pricing {len(todo_all)} remaining submissions across {workers} worker processes...", flush=True)
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            for idx, (sid, out_f, err) in enumerate(pool.map(_prebuild_worker, tasks, chunksize=1), 1):
+                if err is not None:
+                    errors[sid] = err
+                elif out_f is not None:
+                    built[sid] = json.loads(Path(out_f).read_text(encoding="utf-8"))
+                if idx % 20 == 0 or idx == len(todo_all):
+                    print(f"  pre-priced {idx}/{len(todo_all)} (ok={len(built)}, err={len(errors)})", flush=True)
 
-    workers = min(8, max(2, os.cpu_count() or 4))
-    print(f"pre-pricing {len(todo_all)} submissions across {workers} parallel worker processes...", flush=True)
-    with ProcessPoolExecutor(max_workers=workers) as pool:
-        for idx, (sid, req, err) in enumerate(pool.map(_prebuild_worker, tasks, chunksize=4), 1):
-            if err is not None:
-                errors[sid] = err
-            elif req is not None:
-                built[sid] = req
-            if idx % 20 == 0 or idx == len(todo_all):
-                print(f"  pre-priced {idx}/{len(todo_all)} (ok={len(built)}, err={len(errors)})", flush=True)
+    from datetime import datetime, timedelta, timezone
 
-    if errors:
-        first_sid = sorted(errors)[0]
-        return 400, {"reason": f"pre-price failed on {first_sid}: {errors[first_sid]}"}
+    def _parse_iso(ts: str) -> datetime:
+        return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+
+    def _fmt_iso(dt_val: datetime) -> str:
+        return dt_val.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+    def _call_gzip(u: str, tok: str, meth: str, pth: str, body: Optional[Dict[str, Any]] = None, timeout: float = 330) -> Tuple[int, Dict[str, Any]]:
+        if body is None:
+            return caller(u, tok, meth, pth, None)
+        raw_json = json.dumps(body).encode("utf-8")
+        gz_data = gzip.compress(raw_json, compresslevel=6)
+        headers = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json", "Content-Encoding": "gzip"}
+        req = urllib.request.Request(u.rstrip("/") + pth, data=gz_data, method=meth, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.status, json.load(resp)
+        except urllib.error.HTTPError as err_http:
+            try:
+                return err_http.code, json.load(err_http)
+            except ValueError:
+                return err_http.code, {"error": f"HTTP {err_http.code}"}
+
+    def _stamp_monotonic_times(c_ids: List[str], cur_state: Dict[str, Any]) -> None:
+        prev_ts = str((cur_state.get("publication") or {}).get("updatedAt") or "2026-12-29T00:00:00.000Z")
+        base_dt = max(datetime.now(timezone.utc), _parse_iso(prev_ts) + timedelta(milliseconds=10))
+        for idx, cid in enumerate(c_ids):
+            if cid in built and isinstance(built[cid].get("evaluation"), dict):
+                built[cid]["evaluation"]["evaluatedAt"] = _fmt_iso(base_dt + timedelta(milliseconds=idx + 1))
+
+    # Build closure-complete units and pack them into super-batches (<= 35 members and <= 30 MB uncompressed JSON)
+    # so repriceV2 only loads the 1,408 GCS panels ~8 times instead of 428 times.
+    units: List[List[str]] = []
+    seen_in_units: set[str] = set(done_ids)
+    for sid in ids:
+        if sid in seen_in_units:
+            continue
+        u = [sid] + [c for c in known_cascades.get(sid, []) if c not in seen_in_units]
+        for x in u:
+            seen_in_units.add(x)
+        units.append(u)
+
+    batches: List[List[str]] = []
+    cur_batch: List[str] = []
+    cur_bytes = 0
+    for u in units:
+        u_bytes = sum(len(json.dumps(built.get(x, {}))) for x in u)
+        if cur_batch and (len(cur_batch) + len(u) > 35 or cur_bytes + u_bytes > 28_000_000):
+            batches.append(cur_batch)
+            cur_batch = list(u)
+            cur_bytes = u_bytes
+        else:
+            cur_batch.extend(u)
+            cur_bytes += u_bytes
+    if cur_batch:
+        batches.append(cur_batch)
+
+    print(f"packed {sum(len(b) for b in batches)} remaining submissions into {len(batches)} super-batches", flush=True)
 
     dispatched = 0
-    last_result: Dict[str, Any] = {"repriced": True, "dryRun": dry_run, "batchCount": 0}
-    for sid in ids:
-        if sid in done_ids:
+    last_result: Dict[str, Any] = {"repriced": True, "dryRun": dry_run, "batchCount": len(batches)}
+    for b_idx, batch_ids in enumerate(batches, 1):
+        closure = [x for x in batch_ids if x not in done_ids]
+        if not closure:
             continue
         dispatched += 1
         st_s, cur_state = caller(url, token, "GET", "/v2/state")
         if st_s != 200:
             return st_s, cur_state
-        closure: List[str] = [sid]
         for _round in range(len(cur_state.get("submissionIds") or []) + 1):
             for cid in closure:
                 if cid not in built:
-                    _, req_c, err_c = _prebuild_worker((cid, cur_state, str(binary), str(archive), str(work)))
-                    if err_c or req_c is None:
+                    _, out_c, err_c = _prebuild_worker((cid, cur_state, str(binary), str(archive), str(work)))
+                    if err_c or out_c is None:
                         return 400, {"reason": f"dependent {cid}: {err_c}"}
-                    built[cid] = req_c
-            req_dry = build_request(sid, reason, release, cur_state, built[sid], True, [(c, built[c]) for c in closure[1:]])
-            status, res_dry = caller(url, token, "POST", "/v2/reprice", req_dry)
-            more = _new_dependents(res_dry, closure) if status != 200 and isinstance(res_dry, dict) else []
+                    built[cid] = json.loads(Path(out_c).read_text(encoding="utf-8"))
+            _stamp_monotonic_times(closure, cur_state)
+            head_sid = closure[0]
+            req_send = build_request(head_sid, reason, release, cur_state, built[head_sid], dry_run, [(c, built[c]) for c in closure[1:]])
+            status, res_out = _call_gzip(url, token, "POST", "/v2/reprice", req_send)
+            more = _new_dependents(res_out, closure) if status != 200 and isinstance(res_out, dict) else []
             if more:
                 closure.extend(more)
                 continue
             if status != 200:
-                if "changes no price; nothing to re-price" in str(res_dry.get("reason", "")):
-                    print(f"[{dispatched}] SKIP {sid} (already at target price)", flush=True)
-                    done_ids.add(sid)
+                if "changes no price; nothing to re-price" in str(res_out.get("reason", "")):
+                    print(f"[batch {b_idx}] SKIP {head_sid} (already at target price)", flush=True)
+                    done_ids.update(closure)
                     break
-                return status, {"id": sid, "mode": "dry", **res_dry}
-            bad, extra = _check_bills_against_report(sid, res_dry.get("after") or [], rep_map)
-            for m in res_dry.get("cascade") or []:
-                mid = m.get("submissionId")
-                if isinstance(mid, str) and mid:
-                    b, e = _check_bills_against_report(mid, m.get("after") or [], rep_map)
-                    bad.extend(b); extra.extend(e)
-            if bad or extra:
-                return 400, {"id": sid, "mode": "dry", "mismatch": bad, "unexpected": extra}
-            if dry_run:
-                last_result = res_dry
-                done_ids.add(sid)
-                for m in res_dry.get("cascade") or []:
-                    if isinstance(m.get("submissionId"), str):
-                        done_ids.add(m["submissionId"])
-                break
-            req_real = build_request(sid, reason, release, cur_state, built[sid], False, [(c, built[c]) for c in closure[1:]])
-            status, res_real = caller(url, token, "POST", "/v2/reprice", req_real)
-            if status != 200:
-                return status, {"id": sid, "mode": "real", **res_real}
-            bad, extra = _check_bills_against_report(sid, res_real.get("after") or [], rep_map)
+                return status, {"id": head_sid, "mode": "dry" if dry_run else "real", **res_out}
+            bad, extra = _check_bills_against_report(head_sid, res_out.get("after") or [], rep_map)
             cascaded_ids = []
-            for m in res_real.get("cascade") or []:
+            for m in res_out.get("cascade") or []:
                 mid = m.get("submissionId")
                 if isinstance(mid, str) and mid:
                     cascaded_ids.append(mid)
                     b, e = _check_bills_against_report(mid, m.get("after") or [], rep_map)
                     bad.extend(b); extra.extend(e)
-            if bad or extra or res_real.get("repriced") is not True:
-                return 400, {"id": sid, "mode": "real", "mismatch": bad, "unexpected": extra}
-            done_ids.add(sid)
+            if bad or extra or (not dry_run and res_out.get("repriced") is not True):
+                return 400, {"id": head_sid, "mode": "dry" if dry_run else "real", "mismatch": bad, "unexpected": extra}
+            done_ids.add(head_sid)
             for c in cascaded_ids:
                 done_ids.add(c)
-            last_result = res_real
-            print(f"[{dispatched} dispatches, {len(done_ids)}/{len(priced)} repriced] OK {sid}" + (f" (+{len(cascaded_ids)} cascaded)" if cascaded_ids else ""), flush=True)
+            last_result = res_out
+            print(f"[batch {b_idx}/{len(batches)}, {len(done_ids)}/{len(priced)} repriced] OK {head_sid} (+{len(cascaded_ids)} cascaded in super-batch)", flush=True)
             break
 
     return 200, {"dryRun": dry_run, "repriced": not dry_run, "totalRepriced": len(done_ids), "dispatched": dispatched, "last": last_result}
