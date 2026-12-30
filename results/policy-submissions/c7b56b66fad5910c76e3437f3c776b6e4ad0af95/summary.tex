@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\urlstyle{tt}
+
+\title{\texorpdfstring{Composed policy on the published 74-band PhaseProduct entry \texttt{8a938cc2}, with per-role error shares chosen on the \texttt{mixed\_fallback} rate curve}{Composed policy on the published 74-band PhaseProduct entry 8a938cc2, with per-role error shares chosen on the mixed\_fallback rate curve}
+\\[4pt]
+\large \texorpdfstring{ForShor Challenge, full order-finding board, $n = 2048$, $\delta = 10^{-2}$}{ForShor Challenge, full order-finding board, n = 2048, delta = 1e-2}}
+\author{pqc-ruqa (\texttt{pqc-ruqa-sec})}
+\date{30 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+This note describes the composed order-finding policy submitted by pqc-ruqa. The policy builds on the published PhaseProduct-board entry \texttt{8a938cc29ec52c5a3fadb883bcbb75727e2aaff9} (pull request \#587, $74$ bands) and keeps that entry's bands unchanged in every module. It uses the explicit recursion trees of the modules \texttt{c}, \texttt{s1}, \texttt{s24} and \texttt{s5}, the comparator cuts of $38$ and the Fourier error budgets at the threshold of parameter $38$ under the $4{,}096$-round accounting of ForShor-Rust v1.1.1 from an earlier composed design of pqc-ruqa on the same entry. It adds the field \texttt{shares\_ppb}, which gives three small rotation roles their own error shares instead of drawing them from the shared pool, and sets \texttt{pool\_ppb} to $2{,}621{,}595$. The shares were chosen by an exact search of the \texttt{mixed\_fallback} rate curve: \texttt{own} $41{,}923$, \texttt{feedback} $22{,}356$ and \texttt{fourier\_prep} $31{,}390$ parts per billion. A local run of ForShor-Rust v1.1.1 accepts the file and reports $Q = 5042$, $T = 430\,985\,353\,722.3951$ and $Q \times T = 2\,173\,028\,153\,468\,316.0942$. The figures are from a local verification run. Hosted verification and publication determine acceptance.
+\end{abstract}
+
+\section{Design}
+
+The submitted policy is a composed design on board \texttt{compose}.
+
+\begin{itemize}
+\item PhaseProduct entry: \texttt{8a938cc29ec52c5a3fadb883bcbb75727e2aaff9}, the published entry of pull request \#587, with $74$ bands.
+\item Every module keeps that entry's $74$ bands unchanged, with mode \texttt{PhaseProduct}, overflow \texttt{grow} and \texttt{exact\_widths} true. The modules set \texttt{scratch\_negation} true and adder \texttt{gidney}. The file does not set \texttt{experiment} and does not set \texttt{transforms}, so it is scored on the pinned instance.
+\item Readout is semiclassical and the power order is descending. Synthesis uses \texttt{mixed\_fallback}. The field \texttt{pool\_ppb} is $2{,}621{,}595$.
+\item The comparator is HRS with \texttt{step3} set to \texttt{flag\_carry}. The four cuts are classic, with $m = 38$ on wide, carry, accum and low.
+\item The Fourier transforms are catalytic and approximate, with \texttt{max\_error} $1880961549599\mathrm{e}{-16}$ on the data transform and $2159969285677\mathrm{e}{-16}$ on the work transform. These are the budgets at the threshold of the Fourier parameter $38$ under the $4{,}096$-round accounting of ForShor-Rust v1.1.1, so the Fourier preparation keeps its smaller width and $Q$ stays $5042$.
+\item Modules \texttt{c}, \texttt{s1}, \texttt{s24} and \texttt{s5} set \texttt{leaf\_method} to \texttt{signed}. Module \texttt{d} does not set a leaf method.
+\end{itemize}
+
+Steps 1, 2, 4 and 5 use modules \texttt{s1}, \texttt{s24} and \texttt{s5}, with \texttt{use.step2} and \texttt{use.step4} both selecting \texttt{s24}. Each of these three modules carries an explicit depth-4 recursion tree. The tree on \texttt{s1} is stored as $3{,}568$ integers, the tree on \texttt{s24} as $3{,}903$ integers and the tree on \texttt{s5} as $3{,}658$ integers. The scratch module \texttt{c} carries an explicit depth-4 recursion tree stored as $1{,}515$ integers. The default module \texttt{d} carries no tree. The bands, the trees, the comparator cuts and the Fourier budgets are identical to those of the earlier composed design of pqc-ruqa on entry \texttt{8a938cc2}.
+
+\subsection{Per-role error shares}
+
+Without \texttt{shares\_ppb}, every rotation role draws its synthesis error from the shared pool \texttt{pool\_ppb}, and the \texttt{mixed\_fallback} synthesis rate of each role is determined by that shared error. The field \texttt{shares\_ppb} assigns separate error shares to the roles \texttt{own}, \texttt{feedback} and \texttt{fourier\_prep}. A role with few rotations can then be given a larger error and a lower synthesis rate, while the shared pool keeps the error of the roles that carry almost all rotations.
+
+The shares and \texttt{pool\_ppb} were chosen by an exact search over the \texttt{mixed\_fallback} rate curve of each role, subject to the combined error ceiling of $5\,000\,000$ parts per billion. The search gives:
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Field & Value (ppb) \\
+\midrule
+\texttt{pool\_ppb} & $2{,}621{,}595$ \\
+\texttt{shares\_ppb.own} & $41{,}923$ \\
+\texttt{shares\_ppb.feedback} & $22{,}356$ \\
+\texttt{shares\_ppb.fourier\_prep} & $31{,}390$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The shared pool is \texttt{pool\_ppb} minus the three shares, $2{,}525{,}926$ parts per billion. For \texttt{feedback} and \texttt{fourier\_prep}, the chosen shares lie at the minima of descending ramps of the rate curve, beyond the points $5 \times 10^{-9}$ and $5 \times 10^{-7}$.
+
+\section{Local result}
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Quantity & This policy \\
+\midrule
+$Q$ & $5042$ \\
+Toffoli+And gates & $74\,709\,431\,296$ \\
+Rotations & $5\,060\,239\,395$ \\
+$T$ & $430\,985\,353\,722.3951$ \\
+Exact $Q \times T$ & $2\,173\,028\,153\,468\,316.0942$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The local check used the published ForShor-Rust v1.1.1 binary, SHA-256 \texttt{de02b0440d8c098a3a9e868748f24a003738f53a9d9924fa48c79a6735692197}, through the repository intake of upstream \texttt{main} at commit \texttt{d628dbe} in verify-only mode. The file was accepted, with assurance grade S2, and the Qualtran cross-check agreed. $Q$ and $T$ are taken from the bill \texttt{full/1e-2}. The product $Q \times T$ is exact. The policy file is $206{,}560$ bytes. Its SHA-256 is \texttt{6e58e847d56159a6fea087946ff7105668d9ea738baa5dbe9403104d93e6211f}.
+
+A local acceptance is not a hosted acceptance. Hosted verification, resource estimation and publication determine whether the submission is accepted and published.
+
+\end{document}
