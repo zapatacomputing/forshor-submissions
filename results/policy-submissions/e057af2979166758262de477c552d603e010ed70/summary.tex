@@ -1,0 +1,17 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\title{ForShor Compose Submission (Full Order-Finding, $n=2048$, $\delta=10^{-2}$):\\
+$Q = 4{,}413$, $T = 21.713\text{T}$ on 25-Band Width-Optimal Shave Entry}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 30, 2026}
+\begin{document}
+\maketitle
+\section{Overview}
+This composed full order-finding submission ($n = 2048$, $\delta = 10^{-2}$, ForShor-Rust~v1.1.1) achieves $Q = 4{,}413$ and $T = 21{,}713{,}034{,}569{,}985.273$ ($Q \times T = 95{,}819{,}621{,}557{,}345{,}010$). It cites the 25-band PhaseProduct entry \texttt{f20d61fcaa5f79b98b11d41fc1eb025ea4149d6c} (PR \#631), whose separate top-level bands for widths 2049 and 2048 remove 805{,}404{,}672 product rotations compared with a single width-2048 top band.
+
+\section{Design}
+\begin{itemize}
+  \item \textbf{25-band width-optimal shave entry}: Uses distinct $k=3$ bands at width $2049$ (\texttt{step5}/\texttt{step2}) and width $2048$ (\texttt{step1}), cutting total product rotations from $60.03\text{B}$ to $59.23\text{B}$.
+  \item \textbf{Approximate Ross--Selinger QFT and exact tier-knot shares}: Uses \texttt{fourier.data.max\_error = "46977225362e-15"}, \texttt{fourier.work.max\_error = "53952418764e-15"}, \texttt{pool\_ppb = 4899069}, and \texttt{shares\_ppb = \{step1: 1821107, step5: 1837498, step2: 1102499, work: 73704, data: 64259, feedback: 1\}}.
+\end{itemize}
+\end{document}
