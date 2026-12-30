@@ -1,0 +1,2786 @@
+{
+ "bills": {
+  "full/1e-2": {
+   "Q": 12894,
+   "T": 42025256624381.65,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "full",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "full/1e-4": {
+   "Q": 12894,
+   "T": 47983878207278.375,
+   "T_den": "7036874417766400",
+   "T_num": "337656525022015852205308566413",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "full",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "full/1e-6": {
+   "Q": 12894,
+   "T": 74769920632127.86,
+   "T_den": "1759218604441600",
+   "T_num": "131536635428661167321238679157",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "full",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "full/3e-4": {
+   "Q": 12894,
+   "T": 46609501738122.7,
+   "T_den": "7036874417766400",
+   "T_num": "327985210405834202611736825963",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "full",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "pp/1e-2": {
+   "Q": 4097,
+   "T": 208486742.17077675,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "pp",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "pp/1e-4": {
+   "Q": 4097,
+   "T": 255607924.7559777,
+   "T_den": "8796093022208",
+   "T_num": "2248351083367122971937",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "pp",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "pp/1e-6": {
+   "Q": 4097,
+   "T": 304421173.8805527,
+   "T_den": "17592186044416",
+   "T_num": "5355433926766196362299",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "pp",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "pp/3e-4": {
+   "Q": 4097,
+   "T": 244737475.00858638,
+   "T_den": "17592186044416",
+   "T_num": "4305467192391662939103",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "pp",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  }
+ },
+ "board": "pp",
+ "boards": [
+  "pp",
+  "full"
+ ],
+ "canonicalSubmission": {
+  "board": "pp",
+  "request": {
+   "bands": [
+    {
+     "k": 3,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       1
+      ],
+      [
+       3,
+       0,
+       2,
+       0,
+       2
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       2,
+       1,
+       2
+      ],
+      [
+       3,
+       0,
+       2,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       1
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ],
+      [
+       3,
+       0,
+       2,
+       1,
+       0
+      ],
+      [
+       4,
+       2
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       false,
+       -2
+      ],
+      [
+       false,
+       -1
+      ],
+      [
+       false,
+       1
+      ],
+      [
+       true,
+       0
+      ]
+     ],
+     "threshold": 2049
+    },
+    {
+     "k": 3,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       0,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       1,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       0,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       0,
+       3
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       1
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       1,
+       4
+      ],
+      [
+       3,
+       2,
+       1,
+       1,
+       2
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ],
+      [
+       true,
+       -2
+      ],
+      [
+       true,
+       4
+      ]
+     ],
+     "threshold": 2048
+    },
+    {
+     "k": 3,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       1
+      ],
+      [
+       3,
+       0,
+       2,
+       0,
+       2
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       2,
+       1,
+       2
+      ],
+      [
+       3,
+       0,
+       2,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       1
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ],
+      [
+       3,
+       0,
+       2,
+       1,
+       0
+      ],
+      [
+       4,
+       2
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       false,
+       -2
+      ],
+      [
+       false,
+       -1
+      ],
+      [
+       false,
+       1
+      ],
+      [
+       true,
+       0
+      ]
+     ],
+     "threshold": 684
+    },
+    {
+     "k": 3,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       0,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       1,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       2,
+       0,
+       1,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       0
+      ],
+      [
+       3,
+       2,
+       0,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ],
+      [
+       true,
+       -2
+      ],
+      [
+       false,
+       -1
+      ]
+     ],
+     "threshold": 682
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       1
+      ]
+     ],
+     "threshold": 228
+    },
+    {
+     "k": 3,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       0,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       1,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       2,
+       0,
+       1,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       0
+      ],
+      [
+       3,
+       2,
+       0,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ],
+      [
+       true,
+       -2
+      ],
+      [
+       false,
+       -1
+      ]
+     ],
+     "threshold": 227
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       1
+      ]
+     ],
+     "threshold": 226
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       1
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ]
+     ],
+     "threshold": 115
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       1
+      ]
+     ],
+     "threshold": 114
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       1
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ]
+     ],
+     "threshold": 113
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       1
+      ]
+     ],
+     "threshold": 112
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       1
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ]
+     ],
+     "threshold": 77
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       1
+      ]
+     ],
+     "threshold": 76
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       1
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ]
+     ],
+     "threshold": 75
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       1
+      ]
+     ],
+     "threshold": 58
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       1
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ]
+     ],
+     "threshold": 57
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       1
+      ]
+     ],
+     "threshold": 56
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       1
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ]
+     ],
+     "threshold": 39
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       1
+      ]
+     ],
+     "threshold": 38
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       1
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ]
+     ],
+     "threshold": 37
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       1
+      ]
+     ],
+     "threshold": 30
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       1
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ]
+     ],
+     "threshold": 29
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       1
+      ]
+     ],
+     "threshold": 28
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       1
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       true,
+       2
+      ]
+     ],
+     "threshold": 27
+    }
+   ],
+   "exact_widths": true,
+   "mode": "PhaseProduct",
+   "overflow": "shave",
+   "scratch_negation": false
+  },
+  "schema": "forshor-rust.submission/v1",
+  "submitted": {
+   "submitted_phase_leaf": {
+    "form": "rotations",
+    "method": "direct",
+    "schema": "forshor.phase-leaf/v1"
+   }
+  },
+  "title": "Phase product: Full-tuned ancilla-free shave policy (24 bands)"
+ },
+ "canonicalSubmissionSha256": "ca379ecd021daee367fd1e9e15515e0a28fa63379eefda77736f6d41502ff45f",
+ "createdAt": "2026-12-30T15:24:27Z",
+ "digest": "a1254a39bdd1b56f337470f4d812fe78352d3dd53537cd8f50f455da2dfc5452",
+ "forshorRust": {
+  "assuranceGrade": "S2",
+  "binarySha256": "de02b0440d8c098a3a9e868748f24a003738f53a9d9924fa48c79a6735692197",
+  "c_post": "UNPRICED",
+  "commit": "a10178c9b56036ddd91058b3a1183dcceef8726e",
+  "costBasis": "MODEL",
+  "edition": "f6274d6994b22a8bdbf075501070485c97a3cebfeb7d354f355b589fdf493453",
+  "inputSha256": "1eff039e87e3e3b0c10e165d96930ab8a2bbf36c5d19044745fd2f4704b11845",
+  "repo": "https://github.com/zapatacomputing/ForShor-Rust",
+  "s5Modules": [
+   "OrderFindingS5",
+   "GadgetDagCore",
+   "F2PhaseVerus",
+   "RnsArithS5Core",
+   "SFCheck_1cfce483",
+   "SFCheck_7af78413"
+  ],
+  "version": "1.1.1"
+ },
+ "login": "ssenge",
+ "mode": "PhaseProduct",
+ "policy": {
+  "bands": [
+   {
+    "k": 3,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      0
+     ],
+     [
+      "phaseProduct",
+      2
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "-2",
+     "-1",
+     "1",
+     "inf"
+    ],
+    "threshold": 2049
+   },
+   {
+    "k": 3,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      -1,
+      2
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      3
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      4
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      -1,
+      2
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1/2",
+     "-1/2",
+     "1/4"
+    ],
+    "threshold": 2048
+   },
+   {
+    "k": 3,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      2,
+      -1,
+      0
+     ],
+     [
+      "phaseProduct",
+      2
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "-2",
+     "-1",
+     "1",
+     "inf"
+    ],
+    "threshold": 684
+   },
+   {
+    "k": 3,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      -1,
+      2
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1/2",
+     "-1/2",
+     "-1"
+    ],
+    "threshold": 682
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1"
+    ],
+    "threshold": 228
+   },
+   {
+    "k": 3,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      -1,
+      2
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1/2",
+     "-1/2",
+     "-1"
+    ],
+    "threshold": 227
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1"
+    ],
+    "threshold": 226
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      -1,
+      1
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1/2"
+    ],
+    "threshold": 115
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1"
+    ],
+    "threshold": 114
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      -1,
+      1
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1/2"
+    ],
+    "threshold": 113
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1"
+    ],
+    "threshold": 112
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      -1,
+      1
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1/2"
+    ],
+    "threshold": 77
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1"
+    ],
+    "threshold": 76
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      -1,
+      1
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1/2"
+    ],
+    "threshold": 75
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1"
+    ],
+    "threshold": 58
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      -1,
+      1
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1/2"
+    ],
+    "threshold": 57
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1"
+    ],
+    "threshold": 56
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      -1,
+      1
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1/2"
+    ],
+    "threshold": 39
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1"
+    ],
+    "threshold": 38
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      -1,
+      1
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1/2"
+    ],
+    "threshold": 37
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1"
+    ],
+    "threshold": 30
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      -1,
+      1
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1/2"
+    ],
+    "threshold": 29
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1"
+    ],
+    "threshold": 28
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      -1,
+      1
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1/2"
+    ],
+    "threshold": 27
+   }
+  ],
+  "mode": "PhaseProduct",
+  "name": "Phase product: Full-tuned ancilla-free shave policy (24 bands)"
+ },
+ "qualtranCheck": {
+  "agree": true,
+  "checked": true,
+  "circuitIr": {
+   "circuit_ir_sha256": "8bdabea681cf85db71d93ef26b32253f4d394f15fde439b66550d1df13c1ab27",
+   "engine_id": "forshor_rust_pp",
+   "live_qubits": 4097,
+   "ops": [
+    {
+     "ctrl0_reg": 0,
+     "ctrl1_reg": 0,
+     "label": "pp_phase_product_core",
+     "live_ancilla_peak": 1,
+     "op_code": 2,
+     "op_kind": "windowed_lookup_add",
+     "ordered_ctrl_sense": 0,
+     "repeat_count": 1,
+     "rotations_each": 2395092,
+     "target_reg": 1,
+     "toffoli_and_each": 258720,
+     "under_coherent_control": false,
+     "width_bits": 2048
+    }
+   ],
+   "peak_ancilla_qubits": 1,
+   "persistent_qubits": 4096,
+   "schema_version": "forshor.circuit_ir/v1",
+   "t_per_rot": 87,
+   "toffoli_to_t": 4,
+   "total_rotations": 2395092,
+   "total_t_per_shot": 209407884,
+   "total_toffoli_and": 258720
+  },
+  "circuitIrSha256": "8bdabea681cf85db71d93ef26b32253f4d394f15fde439b66550d1df13c1ab27",
+  "deltaQ": 0,
+  "deltaRot": 0,
+  "deltaT": 0,
+  "deltaToffoliAnd": 0,
+  "verifierBackend": "structural-cost-verifier"
+ },
+ "route": "rust_v2",
+ "schema": "forshor.rust-policy-verification/v1",
+ "seal": {
+  "method": "sha256-content",
+  "payloadSha256": "b175fae5f2d821dbf674de2334a97afc497c63097969c868ced48212603711a6",
+  "sha256": "b175fae5f2d821dbf674de2334a97afc497c63097969c868ced48212603711a6"
+ },
+ "sourceFormat": "policy.json",
+ "sourcePath": "Submission/policy.json",
+ "sourceSha256": "51d3970e803b8376f8e55070a4fe917707337e7b82160142d0ac1ae6118b584a",
+ "ciVerification": {
+  "schema": "forshor-verification/v1",
+  "key": "1f04f392b0007d6637021e1a67f1a6cd2d74f11335429336ed00cccd3e222bad",
+  "headSha": "34f6deb1eecd0b98445948aa4dc4d0f7be0f4c67",
+  "fingerprint": "a28a4c123ef3f21d499d864ffc83f316ae8b3089aee57105a67eaf15ad47d999",
+  "runId": "52780086988",
+  "runAttempt": 1,
+  "pullRequest": 633
+ }
+}
