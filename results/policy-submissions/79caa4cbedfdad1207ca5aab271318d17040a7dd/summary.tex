@@ -1,0 +1,16 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\title{ForShor Compose Submission (Full Order-Finding, $n=2048$, $\delta=10^{-2}$):\\
+Non-Transforms Lowest-T Design ($T = 251.67\text{B}$, $Q = 13{,}232$)}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 30, 2026}
+\begin{document}
+\maketitle
+\section{Overview}
+This composed full order-finding submission ($n = 2048$, $\delta = 10^{-2}$, ForShor-Rust~v1.1.1 and v1.2.0, no \texttt{transforms}) achieves $T = 251{,}674{,}009{,}418.96$ at $Q = 13{,}232$, improving upon our PR \#622 ($252{,}091{,}163{,}662.75$) by $-417{,}154{,}243.79\text{ T}$.
+\section{Design}
+\begin{itemize}
+  \item \textbf{Exact sliced-add DP trees}: Separate controlled (\texttt{g1}/\texttt{g5}) and uncontrolled (\texttt{g2}/\texttt{g4}) recursion trees computed by exact bottom-up dynamic programming under \texttt{sliced\_add = true}, \texttt{adder = "gidney"}, and \texttt{signed\_product} leaves over our 10-band PhaseProduct entry \texttt{5bdb27ef0ff5583d13a85abbec9b1815a28b4780} (PR \#649).
+  \item \textbf{Catalytic QFT and synthesis}: Uses \texttt{mixed\_fallback} synthesis with \texttt{fourier} errors \texttt{data = 1506e-6}, \texttt{work = 865e-6}, \texttt{scratch = 1633e-6}, \texttt{shares\_ppb = \{feedback: 100000, fourier\_prep: 100000\}}, and \texttt{pool\_ppb = 995999}.
+\end{itemize}
+\end{document}
