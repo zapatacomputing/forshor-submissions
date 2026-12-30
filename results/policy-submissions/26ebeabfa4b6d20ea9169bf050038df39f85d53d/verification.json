@@ -1,0 +1,315 @@
+{
+ "bills": {
+  "ptp/1e-2": {
+   "Q": 6846,
+   "T": 258616591.18634918,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "ptp",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "ptp/1e-4": {
+   "Q": 6846,
+   "T": 262749980.85512352,
+   "T_den": "68719476736",
+   "T_num": "18056041196758105803",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "ptp",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "ptp/1e-6": {
+   "Q": 6846,
+   "T": 267034813.9719465,
+   "T_den": "68719476736",
+   "T_num": "18350492686447266133",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "ptp",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "ptp/3e-4": {
+   "Q": 6846,
+   "T": 261800502.48823428,
+   "T_den": "34359738368",
+   "T_num": "8995396770106662719",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "ptp",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  }
+ },
+ "board": "ptp",
+ "boards": [
+  "ptp"
+ ],
+ "canonicalSubmission": {
+  "board": "ptp",
+  "request": {
+   "bands": [
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       0,
+       1
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       1
+      ],
+      [
+       3,
+       0,
+       1,
+       1,
+       0
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       1
+      ],
+      [
+       false,
+       3
+      ]
+     ],
+     "threshold": 80
+    }
+   ],
+   "exact_widths": true,
+   "mode": "PhaseTripleProduct",
+   "overflow": "grow",
+   "scratch_negation": false,
+   "sliced_add": true
+  },
+  "schema": "forshor-rust.submission/v1",
+  "submitted": {
+   "submitted_phase_leaf": {
+    "form": "rotations",
+    "method": "direct",
+    "schema": "forshor.phase-leaf/v1"
+   }
+  },
+  "title": "PhaseTripleProduct single k2 band"
+ },
+ "canonicalSubmissionSha256": "d53a1aaad73935689a7510719f258541deccdc0f24aa6b26fd01c56238ca4921",
+ "createdAt": "2026-12-30T13:06:06Z",
+ "digest": "ae5191eec86598b4c2f34da4351ef1d0ed53bad54c18a073fb80263a25dc617e",
+ "forshorRust": {
+  "assuranceGrade": "S2",
+  "binarySha256": "de02b0440d8c098a3a9e868748f24a003738f53a9d9924fa48c79a6735692197",
+  "c_post": "UNPRICED",
+  "commit": "a10178c9b56036ddd91058b3a1183dcceef8726e",
+  "costBasis": "MODEL",
+  "edition": "f6274d6994b22a8bdbf075501070485c97a3cebfeb7d354f355b589fdf493453",
+  "inputSha256": "c1a0fe0602a72a1b8db8e35cdee0de27ce8eedb098f3a0607971220ad531e463",
+  "repo": "https://github.com/zapatacomputing/ForShor-Rust",
+  "s5Modules": [
+   "OrderFindingS5",
+   "GadgetDagCore",
+   "F2PhaseVerus",
+   "RnsArithS5Core",
+   "SFCheck_1cfce483",
+   "SFCheck_7af78413"
+  ],
+  "version": "1.1.1"
+ },
+ "login": "ssenge",
+ "mode": "PhaseTripleProduct",
+ "policy": {
+  "bands": [
+   {
+    "k": 2,
+    "mode": "PhaseTripleProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      1,
+      1
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      1
+     ],
+     [
+      "addScaled",
+      0,
+      1,
+      -1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1",
+     "3"
+    ],
+    "threshold": 80
+   }
+  ],
+  "mode": "PhaseTripleProduct",
+  "name": "PhaseTripleProduct single k2 band"
+ },
+ "qualtranCheck": {
+  "agree": true,
+  "checked": true,
+  "circuitIr": {
+   "circuit_ir_sha256": "e40bcb4db9b2ef613990cbe0906c0308b3364d1b44c17d0a70866535c08b3f05",
+   "engine_id": "forshor_rust_ptp",
+   "live_qubits": 6846,
+   "ops": [
+    {
+     "ctrl0_reg": 0,
+     "ctrl1_reg": 1,
+     "label": "ptp_ordered_two_ctrl_core",
+     "live_ancilla_peak": 702,
+     "op_code": 11,
+     "op_kind": "ordered_two_ctrl_mod_step",
+     "ordered_ctrl_sense": 1,
+     "repeat_count": 1,
+     "rotations_each": 209920,
+     "target_reg": 2,
+     "toffoli_and_each": 60665602,
+     "under_coherent_control": false,
+     "width_bits": 2048
+    }
+   ],
+   "peak_ancilla_qubits": 702,
+   "persistent_qubits": 6144,
+   "schema_version": "forshor.circuit_ir/v1",
+   "t_per_rot": 77,
+   "toffoli_to_t": 4,
+   "total_rotations": 209920,
+   "total_t_per_shot": 258826248,
+   "total_toffoli_and": 60665602
+  },
+  "circuitIrSha256": "e40bcb4db9b2ef613990cbe0906c0308b3364d1b44c17d0a70866535c08b3f05",
+  "deltaQ": 0,
+  "deltaRot": 0,
+  "deltaT": 0,
+  "deltaToffoliAnd": 0,
+  "verifierBackend": "structural-cost-verifier"
+ },
+ "route": "rust_v2",
+ "schema": "forshor.rust-policy-verification/v1",
+ "seal": {
+  "method": "sha256-content",
+  "payloadSha256": "93e1a564fa56b9a3d4ca3ad1ccb6189c2bc113225a9af87e2e67fda23aec4368",
+  "sha256": "93e1a564fa56b9a3d4ca3ad1ccb6189c2bc113225a9af87e2e67fda23aec4368"
+ },
+ "sourceFormat": "policy.json",
+ "sourcePath": "Submission/policy.json",
+ "sourceSha256": "d53a1aaad73935689a7510719f258541deccdc0f24aa6b26fd01c56238ca4921",
+ "ciVerification": {
+  "schema": "forshor-verification/v1",
+  "key": "3d012e613081930d5ce4d1c5ad9079e5815c398373e04a12cd00058a15504bd8",
+  "headSha": "26ebeabfa4b6d20ea9169bf050038df39f85d53d",
+  "fingerprint": "a28a4c123ef3f21d499d864ffc83f316ae8b3089aee57105a67eaf15ad47d999",
+  "runId": "52756011760",
+  "runAttempt": 1,
+  "pullRequest": 621
+ }
+}
