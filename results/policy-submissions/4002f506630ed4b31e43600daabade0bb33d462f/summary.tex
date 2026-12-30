@@ -1,0 +1,75 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{A PhaseTripleProduct submission with width-specialised $k=5$ tables}
+\author{ZhangJ83}
+\date{2026-12-31}
+\begin{document}
+\maketitle
+
+\section{Summary}
+This submission is a PhaseTripleProduct policy for $n=2048$ at $\delta=10^{-2}$,
+evaluated with ForShor-Rust v1.2.0 (edition \texttt{f8738ea1...}). It keeps the
+$k=8$ root table and the top $k=5$ table and uses three newly synthesised,
+width-specialised $k=5$ tables, together with a tightened CMA leaf error budget
+$49889\cdot10^{-7}$. The v1.2.0 bill is
+\begin{equation*}
+  Q = 7234,\qquad T = 53{,}873{,}018.70736498,\qquad Q\times T = 389{,}717{,}417{,}329.07825.
+\end{equation*}
+Our earlier published PTP top (PR \#648) is
+\begin{equation*}
+  Q = 7234,\qquad T = 53{,}897{,}424.16429148,\qquad Q\times T = 389{,}893{,}966{,}404.48456.
+\end{equation*}
+The new submission keeps $Q$ unchanged and lowers $T$ by
+$24{,}405.4569265$ ($0.04528\%$), for a net $Q\times T$ reduction of
+$176{,}549{,}075.41$. Against the original competitor reference
+$Q\times T=434{,}459{,}666{,}732.6518$, the reduction is
+$44{,}742{,}249{,}403.57$ ($10.2984\%$).
+
+\section{Construction}
+The five band tables are:
+\begin{itemize}
+  \item $k=8$ at threshold 276: 22 points, 163 adds (the current top root table);
+  \item $k=5$ top at threshold 67: 13 points, 48 adds;
+  \item \textbf{new $k=5$ table B$'$} at threshold 66: 13 points, 64 adds, shift sum 352;
+  \item \textbf{new $k=5$ table C2$'$} at threshold 65: 13 points, 61 adds, shift sum 384;
+  \item \textbf{new $k=5$ table Cw1} at threshold 64: 13 points, 61 adds, shift sum 347.
+\end{itemize}
+The new point orders are:
+B$'$: $[0,\infty,-1,1,-3,3,2,-2,1/4,-1/4,-1/3,1/3,1/2,-1/2]$;
+C2$'$: $[0,\infty,1,-1,3,2,-2,1/4,-1/4,-1/3,1/3,1/2,-1/2]$;
+Cw1: $[0,\infty,1/4,-1/4,-1/3,1/3,1/2,-1/2,-1,1,-3,-2,2]$.
+The tree is the explicit preorder list of length 355: one $k=8$ root with 22
+$k=5$ children, each with 13 leaves (286 leaves). The routing is:
+\begin{itemize}
+  \item table B$'$ at widths 257 (1 child) and 272 (2 children), 3 in total;
+  \item table C2$'$ at widths 269 (3 children) and 274 (2 children), 5 in total;
+  \item table Cw1 at widths 268 (1 child) and 273 (2 children), 3 in total;
+  \item the top $k=5$ table at widths 256, 260, 265, 271 and 275, 11 children in total.
+\end{itemize}
+The request uses \texttt{adder: cuccaro}, \texttt{sliced\_add: true},
+\texttt{overflow: grow}, \texttt{exact\_widths: true}, and the CMA leaf
+$\{\text{form: cma},\ \text{max\_error: }49889\text{e-}7,\ \text{max\_leaf\_bits: }201,\ \text{rest: mixed\_fallback}\}$.
+The root threshold remains 276.
+
+\section{Verification evidence}
+The exact file in this PR was verified with the v1.2.0 verification stack
+(\texttt{intake\_rust.py --verify-only}, ForShor-Rust v1.2.0 binary):
+\begin{itemize}
+  \item \texttt{verified = true}; boards = \texttt{["ptp"]};
+  \item policy digest =
+        \texttt{97fb13229eb65832f950f1d1be021d4956c12cc2df90b102e0bd4c32f951426c};
+  \item $1e-2$ bill: $Q=7234$, $T=53{,}873{,}018.70736498$, cost basis MODEL,
+        state \texttt{native\_synthesis};
+  \item source SHA-256 =
+        \texttt{1fac5c3c34c9ee769d990d5ec62ee4b50c4e1ded124460429cd7c0fe26259f63}.
+\end{itemize}
+The digest is new relative to the published set (it changes because the three
+new table programs, their point orders and thresholds change; the tree and CMA
+error budget are not part of the digest).
+
+\section{Submission state}
+Hosted intake is open and the v1.2.0 release is live. Our previous PTP rows
+(PR \#641 and PR \#648) are published; this branch is based on current
+\texttt{main} at \texttt{06ce970f...}.
+\end{document}
