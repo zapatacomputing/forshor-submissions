@@ -1,0 +1,14 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\title{ForShor PhaseProduct ($n=2048$, $\delta=10^{-2}$): Two-Band Ancilla-Free Shave Policy (Thresholds 255 / 24)}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 30, 2026}
+\begin{document}
+\maketitle
+
+\section{Overview}
+This submission publishes a two-band ancilla-free PhaseProduct policy (\texttt{overflow="shave"}, \texttt{exact\_widths=true}, direct rotation leaves) tuned for minimum $T$-count under composed \texttt{quotient\_stream} order finding at $Q=4{,}413$. The policy uses a $13$-operation $k=3$ table down to threshold $255$ and a $5$-operation $k=2$ table down to threshold $24$, reducing composed \texttt{quotient\_stream} $T$-count by $752.52\text{B}$ gates relative to the $(300, 50)$ threshold pair while preserving $Q=4{,}413$.
+
+\end{document}
