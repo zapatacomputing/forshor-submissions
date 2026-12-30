@@ -1,0 +1,10 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\title{ForShor PhaseProduct Submission: 25-Band Width-Optimal Ancilla-Free Shave Policy (Separate 2049/2048 Top Bands)}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 30, 2026}
+\begin{document}
+\maketitle
+\section{Overview}
+This PhaseProduct submission registers a 25-band ancilla-free (\texttt{overflow = "shave"}, \texttt{exact\_widths = true}) width-optimal band schedule. Crucially, it assigns distinct $k=3$ bands to width $2049$ (\texttt{step5} and \texttt{step2}, threshold $2049$) and width $2048$ (\texttt{step1}, threshold $2048$), followed by parity-matched $k=3$ and $k=2$ bands across all lower widths down to threshold $27$. When cited by our composed \texttt{quotient\_stream} full order-finding policy, it achieves $Q = 4{,}413$ and $T = 21{,}713{,}034{,}569{,}985.273$ under ForShor-Rust~v1.1.1.
+\end{document}
