@@ -1,0 +1,23 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+
+\title{ForShor PhaseProduct Entry: 51-Band Ancilla-Free Shave Table with Intermediate $k=3$ Splits and Full Parity-Matched $k=2$ Ladder}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Design}
+This PhaseProduct submission provides a 51-band ancilla-free (\texttt{overflow: "shave"}) multiplication table engineered for $Q = 4{,}413$ \texttt{quotient\_stream} order-finding under direct phase-rotation leaves:
+\begin{enumerate}
+\item \textbf{Top-level $k=3$ width specialization:} Retains distinct $k=3$ kernels at widths $2049$ (\texttt{step5}/\texttt{step2}), $2048$ (\texttt{step1}), and $684$ (\texttt{step1} child), with the 13-op $\{0, \infty, \tfrac{1}{2}, -\tfrac{1}{2}, -1\}$ kernel covering $683$ and $682$.
+\item \textbf{Intermediate $k=3$ promotions ($299, 298, 254, 227$):} Replaces $k=2$ splits at intermediate shave-overhang widths $w = 299$ and $w = 254$ with the 13-op $\{0, \infty, \tfrac{1}{2}, -\tfrac{1}{2}, -1\}$ $k=3$ kernel, and at $w = 298$ with the $\{-\tfrac{1}{2}, 1, -1, 0, \infty\}$ $k=3$ kernel, while keeping $k=3$ at $w = 227$.
+\item \textbf{Complete parity-matched $k=2$ ladder ($261 \to 22$):} Covers every actually visited intermediate and lower width down to the optimal cutoff $w_{\min} = 22$ with parity-matched $k=2$ kernels ($[0, \infty, 1]$ for even widths, $[0, \infty, \tfrac{1}{2}]$ for odd widths), eliminating parity mismatches at shave-induced widths such as $261, 229, 131, 130, 101\text{--}99, 86\text{--}84, 66\text{--}65, 51\text{--}48, 43\text{--}42, 36, 33\text{--}32$, and $27\text{--}24$.
+\end{enumerate}
+
+\section{Downstream Impact}
+When paired with the companion compose policy on the \texttt{full} ($\delta = 10^{-2}$) board, this table achieves $Q = 4{,}413$ and $T = 21{,}645{,}965{,}358{,}559.31$ in ForShor-Rust v1.1.1.
+\end{document}
