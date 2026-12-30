@@ -1,0 +1,78 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{A PhaseTripleProduct submission with new $k=5$ tables, an explicit narrow-width tree and a CMA leaf}
+\author{ZhangJ83}
+\date{2026-12-31}
+\begin{document}
+\maketitle
+
+\section{Summary}
+This submission is a PhaseTripleProduct policy for $n=2048$ at $\delta=10^{-2}$,
+evaluated with ForShor-Rust v1.2.0 (edition \texttt{f8738ea1...}). It combines
+the current $k=8$ table with two newly synthesized $k=5$ tables, an explicit
+narrow-width tree and the v1.2.0 CMA leaf. The v1.2.0 bill is
+\begin{equation*}
+  Q = 7234,\qquad T = 53{,}905{,}512.16429148,\qquad Q\times T = 389{,}952{,}474{,}996.4846.
+\end{equation*}
+The current PhaseTripleProduct leaderboard top is
+\begin{equation*}
+  Q = 7312,\qquad T = 59{,}417{,}350.483130716,\qquad Q\times T = 434{,}459{,}666{,}732.6518.
+\end{equation*}
+The submitted policy lowers $Q$ by 78 (1.067\%) and $T$ by
+5{,}511{,}838.32 (9.276\%), for a net $Q\times T$ reduction of
+44{,}507{,}191{,}736.17, or $10.244\%$. The current v1.1.1 binary refuses the
+v1.2.0 explicit PTP tree/CMA combination; the submission is intended for the
+v1.2.0 verifier and its intake.
+
+\section{Construction}
+The policy uses four band tables:
+\begin{itemize}
+  \item $k=8$ at threshold 276: 22 points, 503 operations (same table as the current top);
+  \item $k=5$ at threshold 67: 13 points, 149 operations (same table as the current top);
+  \item \textbf{new $k=5$ table B} at threshold 66: 13 points, 177 operations;
+  \item \textbf{new $k=5$ table C} at threshold 65: 13 points, 193 operations.
+\end{itemize}
+The new $k=5$ point sets are tailored to the narrow child widths of the tree:
+$B=\{0,\infty,\pm1,\pm2,\pm1/2,\pm1/3,\pm3,-1/4\}$ and
+$C=\{0,\infty,\pm1,\pm2,\pm1/2,\pm1/3,\pm1/4,-3\}$.
+The tree is an explicit preorder list of length 355: one $k=8$ root with 22
+$k=5$ children, each with 13 leaves (286 leaves). The $k=5$ children are routed
+to the table best suited to their narrow width (B for widths 257/268/272/273,
+C for 269/274, and the original $k=5$ table for the remaining 16 children).
+The request uses \texttt{adder: cuccaro}, \texttt{sliced\_add: true},
+\texttt{overflow: grow}, \texttt{exact\_widths: true}, and the CMA leaf
+$\{\text{form: cma},\ \text{max\_error: }49\text{e-}4,\ \text{max\_leaf\_bits: }201,\ \text{rest: mixed\_fallback}\}$.
+
+The two new table programs and the new policy digest make this a genuine new
+arithmetic submission, not just a tree/leaf variant. The digest is
+\texttt{2808fa61a664d6113627243736884d1a81c58cbb9d14201696d603a8f0326cd5}.
+Because the fixed CMA reservation ($49\cdot10^{-4}$) exceeds half of the tighter
+presets, only the $1e-2$ preset is priced for this policy.
+
+\section{Verification evidence}
+The exact file in this PR was verified with the v1.2.0 verification stack
+(\texttt{intake\_rust.py --verify-only}, ForShor-Rust v1.2.0 binary, Qualtran
+cross-check):
+\begin{itemize}
+  \item \texttt{verified = true}; boards = \texttt{["ptp"]};
+  \item policy digest =
+        \texttt{2808fa61a664d6113627243736884d1a81c58cbb9d14201696d603a8f0326cd5};
+  \item Qualtran cross-check: \texttt{agree = true}, \texttt{checked = true};
+  \item $1e-2$ bill: $Q=7234$, $T=53{,}905{,}512.16429148$, cost basis MODEL,
+        state \texttt{native\_synthesis};
+  \item source SHA-256 =
+        \texttt{00065b7eada4854ce229c756e83c9bb6d10aac83df17c1b2eae73bc07902d92f}.
+\end{itemize}
+The digest depends only on the mode and band table programs; the tree, adder
+and leaf are not part of it. The digest is new relative to the published set.
+The current v1.1.1 binary refuses the explicit PTP tree, so verification must
+happen after the v1.2.0 release window opens.
+
+\section{Submission state}
+At the time of writing, upstream \texttt{main} is at the v1.2.0 release-window
+pause commit and hosted intake is paused; the v1.2.0 epoch PR (#640) is still
+open. This branch is based on that current main. If the release merge moves
+\texttt{main} before verification, the branch must be rebased or merged onto
+the new main so the admission check does not stop it as stale.
+\end{document}
