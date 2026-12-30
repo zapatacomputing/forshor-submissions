@@ -1,0 +1,484 @@
+{
+ "bills": {
+  "full/1e-2": {
+   "Q": 12894,
+   "T": 43295482627128.97,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "full",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "full/1e-4": {
+   "Q": 12894,
+   "T": 49437731837987.77,
+   "T_den": "28147497671065600",
+   "T_num": "1391548441772526577907800416099",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "full",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "full/1e-6": {
+   "Q": 12894,
+   "T": 77049244749157.61,
+   "T_den": "28147497671065600",
+   "T_num": "2168743437134277249040657237239",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "full",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "full/3e-4": {
+   "Q": 12894,
+   "T": 48021001031090.11,
+   "T_den": "14073748835532800",
+   "T_num": "675835507342423773219093320847",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "full",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "pp/1e-2": {
+   "Q": 4097,
+   "T": 222028207.3284297,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "pp",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "pp/1e-4": {
+   "Q": 4097,
+   "T": 274240013.07222545,
+   "T_den": "70368744177664",
+   "T_num": "19297925323158664214255",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "pp",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "pp/1e-6": {
+   "Q": 4097,
+   "T": 324353309.06042737,
+   "T_den": "70368744177664",
+   "T_num": "22824335028452000723039",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "pp",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  },
+  "pp/3e-4": {
+   "Q": 4097,
+   "T": 260693781.92327398,
+   "T_den": "70368744177664",
+   "T_num": "18344694048866594502707",
+   "assurance_grade": "S2",
+   "c_post": "UNPRICED",
+   "cli_board": "pp",
+   "cost_basis": "MODEL",
+   "state": "native_synthesis"
+  }
+ },
+ "board": "pp",
+ "boards": [
+  "pp",
+  "full"
+ ],
+ "canonicalSubmission": {
+  "board": "pp",
+  "request": {
+   "bands": [
+    {
+     "k": 3,
+     "ops": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       1,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       0,
+       1,
+       0
+      ],
+      [
+       3,
+       2,
+       1,
+       1,
+       0
+      ],
+      [
+       3,
+       2,
+       0,
+       0,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2,
+       1,
+       0,
+       1
+      ],
+      [
+       3,
+       2,
+       0,
+       1,
+       2
+      ]
+     ],
+     "points": [
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       1
+      ],
+      [
+       false,
+       -1
+      ],
+      [
+       true,
+       -2
+      ]
+     ],
+     "threshold": 300
+    },
+    {
+     "k": 2,
+     "ops": [
+      [
+       4,
+       1
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       0
+      ]
+     ],
+     "points": [
+      [
+       true,
+       0
+      ],
+      [
+       false,
+       0
+      ],
+      [
+       true,
+       -1
+      ]
+     ],
+     "threshold": 50
+    }
+   ],
+   "exact_widths": true,
+   "mode": "PhaseProduct",
+   "overflow": "shave",
+   "scratch_negation": false
+  },
+  "schema": "forshor-rust.submission/v1",
+  "submitted": {
+   "submitted_phase_leaf": {
+    "form": "rotations",
+    "method": "direct",
+    "schema": "forshor.phase-leaf/v1"
+   }
+  },
+  "title": "PP ancilla-free shave policy, minimum qubits"
+ },
+ "canonicalSubmissionSha256": "dd9049a5be2f33ec8fc8d27dc335646a88f4b9c9f39451f2ff42904c2b7f2931",
+ "createdAt": "2026-12-30T11:58:54Z",
+ "digest": "f1cc194f01c9425d553e27762e72c3ad13e0a2f3708999cc3ed2f348e8c79d43",
+ "forshorRust": {
+  "assuranceGrade": "S2",
+  "binarySha256": "de02b0440d8c098a3a9e868748f24a003738f53a9d9924fa48c79a6735692197",
+  "c_post": "UNPRICED",
+  "commit": "a10178c9b56036ddd91058b3a1183dcceef8726e",
+  "costBasis": "MODEL",
+  "edition": "f6274d6994b22a8bdbf075501070485c97a3cebfeb7d354f355b589fdf493453",
+  "inputSha256": "473be12cc97d3504121b1ed952ce12c5526af6d1704fb88b7cf998feaf2d4e18",
+  "repo": "https://github.com/zapatacomputing/ForShor-Rust",
+  "s5Modules": [
+   "OrderFindingS5",
+   "GadgetDagCore",
+   "F2PhaseVerus",
+   "RnsArithS5Core",
+   "SFCheck_1cfce483",
+   "SFCheck_7af78413"
+  ],
+  "version": "1.1.1"
+ },
+ "login": "ssenge",
+ "mode": "PhaseProduct",
+ "policy": {
+  "bands": [
+   {
+    "k": 3,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      0
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      -1,
+      1
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      -1,
+      0
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      1,
+      2
+     ],
+     [
+      "phaseProduct",
+      2
+     ],
+     [
+      "addScaled",
+      2,
+      1,
+      1,
+      1
+     ],
+     [
+      "addScaled",
+      2,
+      0,
+      -1,
+      2
+     ]
+    ],
+    "pointOrder": [
+     "0",
+     "inf",
+     "1",
+     "-1",
+     "-1/2"
+    ],
+    "threshold": 300
+   },
+   {
+    "k": 2,
+    "mode": "PhaseProduct",
+    "operations": [
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "phaseProduct",
+      0
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      -1,
+      0
+     ],
+     [
+      "phaseProduct",
+      1
+     ],
+     [
+      "addScaled",
+      1,
+      0,
+      1,
+      0
+     ]
+    ],
+    "pointOrder": [
+     "inf",
+     "0",
+     "-1/1"
+    ],
+    "threshold": 50
+   }
+  ],
+  "mode": "PhaseProduct",
+  "name": "PP ancilla-free shave policy, minimum qubits"
+ },
+ "qualtranCheck": {
+  "agree": true,
+  "checked": true,
+  "circuitIr": {
+   "circuit_ir_sha256": "6593b559843f1f340468742daa9f462e64342647948cfefcf13e1a03f40cec6b",
+   "engine_id": "forshor_rust_pp",
+   "live_qubits": 4097,
+   "ops": [
+    {
+     "ctrl0_reg": 0,
+     "ctrl1_reg": 0,
+     "label": "pp_phase_product_core",
+     "live_ancilla_peak": 1,
+     "op_code": 2,
+     "op_kind": "windowed_lookup_add",
+     "ordered_ctrl_sense": 0,
+     "repeat_count": 1,
+     "rotations_each": 2554641,
+     "target_reg": 1,
+     "toffoli_and_each": 189236,
+     "under_coherent_control": false,
+     "width_bits": 2048
+    }
+   ],
+   "peak_ancilla_qubits": 1,
+   "persistent_qubits": 4096,
+   "schema_version": "forshor.circuit_ir/v1",
+   "t_per_rot": 87,
+   "toffoli_to_t": 4,
+   "total_rotations": 2554641,
+   "total_t_per_shot": 223010711,
+   "total_toffoli_and": 189236
+  },
+  "circuitIrSha256": "6593b559843f1f340468742daa9f462e64342647948cfefcf13e1a03f40cec6b",
+  "deltaQ": 0,
+  "deltaRot": 0,
+  "deltaT": 0,
+  "deltaToffoliAnd": 0,
+  "verifierBackend": "structural-cost-verifier"
+ },
+ "route": "rust_v2",
+ "schema": "forshor.rust-policy-verification/v1",
+ "seal": {
+  "method": "sha256-content",
+  "payloadSha256": "b683207bc2122de81b5af418415d3e835a6f63946b32277e00dbcbb43ca976b2",
+  "sha256": "b683207bc2122de81b5af418415d3e835a6f63946b32277e00dbcbb43ca976b2"
+ },
+ "sourceFormat": "policy.json",
+ "sourcePath": "Submission/policy.json",
+ "sourceSha256": "a591926d23d8a0cc84da8b162dc8b0eda54c6e17f30fe0e97f6926760bee4310",
+ "ciVerification": {
+  "schema": "forshor-verification/v1",
+  "key": "6feb6dccd7d34701ea4e946ceaadbab62bbed4158d7a73682b3fb585ce3a65bc",
+  "headSha": "284f5e7024285479ddc1996484e6089734f75bb6",
+  "fingerprint": "a28a4c123ef3f21d499d864ffc83f316ae8b3089aee57105a67eaf15ad47d999",
+  "runId": "52745174752",
+  "runAttempt": 1,
+  "pullRequest": 615
+ }
+}
