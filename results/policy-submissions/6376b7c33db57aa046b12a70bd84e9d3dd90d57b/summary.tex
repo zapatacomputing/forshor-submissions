@@ -1,0 +1,35 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\title{ForShor Full Order-Finding ($n=2048$, $\delta=10^{-2}$): Legitimate Minimum-$T$ Composed Policy ($T = 252.09\text{B}$)}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 30, 2026}
+\begin{document}
+\maketitle
+
+\section{Overview}
+This submission minimizes the single-run expected $T$-count on the Full order-finding board ($n=2048$, $\delta=10^{-2}$) under ForShor-Rust v1.1.1 without custom instance transforms. Building on our previous legitimate lowest-$T$ entry \texttt{pqc-ruqa-sec\_sub4} (PR \#592, $Q=13{,}233$, $T=254{,}477{,}228{,}414.495$) and citing the same published 41-band PhaseProduct entry \texttt{ad561c05f1b0574acee71257174ad93bcbba3d8d} with unchanged bands, we introduce three orthogonal optimizations:
+\begin{enumerate}
+  \item \textbf{Bit-sliced Gidney additions (\texttt{sliced\_add: true}, \texttt{scratch\_negation: false}):} prices each shifted \texttt{addScaled} at its effective bit-sliced width $e = w_2 - \text{sh}$ across all product modules, saving $1.248\text{B}$ $T$-gates with zero qubit penalty.
+  \item \textbf{Loosened catalytic Fourier precision thresholds:} sets \texttt{data} $= 1506\times 10^{-6}$, \texttt{work} $= 865\times 10^{-6}$, and \texttt{scratch} $= 1633\times 10^{-6}$, dropping the catalytic QFT precision by $1$--$2$ bits per register (saving $1.138\text{B}$ $T$-gates and $1$ qubit) while keeping the shared rotation pool above the \texttt{mixed\_fallback} rate-jump knot.
+  \item \textbf{Explicit \texttt{shares\_ppb} for low-multiplicity roles:} allocates $100{,}000$~ppb each to \texttt{feedback} and \texttt{fourier\_prep} within \texttt{pool\_ppb} $= 995{,}999$.
+\end{enumerate}
+
+\section{Verification Results (ForShor-Rust v1.1.1)}
+Verified locally with \texttt{intake\_rust.py --verify-only} against the pinned ForShor-Rust v1.1.1 binary (\texttt{sha256:de02b044...692197}), passing with assurance grade \texttt{S2}, Qualtran cross-check agreement, and exact error ledger strictly below $\delta/2 = 5{,}000{,}000$~ppb (Fourier $= 4{,}004{,}000$~ppb, rotation pool $= 995{,}999$~ppb, combined ceiling $= 4{,}999{,}999$~ppb).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Design (no \texttt{transforms}) & $Q$ & $T$ & $Q \times T$ \\
+\midrule
+\texttt{pqc-ruqa-sec\_sub4} (PR \#592) & $13{,}233$ & $254{,}477{,}228{,}414.495$ & $3{,}367{,}497{,}163{,}609{,}012.732$ \\
+This submission (\texttt{pqc-ruqa-sec}) & $13{,}232$ & $252{,}091{,}163{,}662.749$ & $3{,}335{,}670{,}277{,}585{,}489.872$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact ForShor-Rust v1.1.1 full/1e-2 legitimate lowest-$T$ comparison.}
+\end{table}
+
+\end{document}
