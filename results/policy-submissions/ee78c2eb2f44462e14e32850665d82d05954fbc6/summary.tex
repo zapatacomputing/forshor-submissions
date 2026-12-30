@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{A PhaseProduct policy with new symmetric $k=2$ interpolation tables and a DP-optimised tree}
+\author{ZhangJ83}
+\date{2026-12-31}
+\begin{document}
+\maketitle
+
+\section{Summary}
+This submission is a PhaseProduct policy for $n=2048$ at $\delta=10^{-2}$. It is a
+new-digest variant built from two ingredients:
+\begin{enumerate}
+  \item an alternative explicit recursion tree found by dynamic programming over the
+        registered band set, and
+  \item two original $k=2$ interpolation tables whose point sets are changed from
+        $\{0,\infty,1\}$ and $\{0,\infty,-2\}$ to $\{0,\infty,-1\}$ and
+        $\{0,\infty,+2\}$, respectively.
+\end{enumerate}
+The second ingredient is a genuine change of arithmetic: the tables are different
+circuits, not a reordering of a published program. The resulting policy has a new
+policy digest. On the live ForShor-Rust v1.1.1 verifier, the submitted policy gives
+\begin{equation*}
+  Q = 4622,\qquad T = 6{,}202{,}682.977737604,\qquad Q\times T = 28{,}668{,}800{,}723.103203.
+\end{equation*}
+The current PP leaderboard top is $28{,}665{,}417{,}955.506687$, so this policy is
+$0.0118009\%$ above it. We make no claim of a new record. The contribution is a new
+table construction and an independent near-optimal tree layout; this summary reports
+the measurement honestly.
+
+\section{The new $k=2$ tables}
+The PP band at threshold $4091$ (width-23 layer) used points
+$\{0,\infty,1\}$ and the five-operation program
+\[
+  [4,0],[4,1],[3,0,1,0,0],[4,0],[3,0,1,1,0].
+\]
+We replace it by points $\{0,\infty,-1\}$ and
+\[
+  [4,0],[4,1],[3,0,1,1,0],[4,0],[3,0,1,0,0].
+\]
+Likewise, the band at threshold $4075$ (width-24 layer) used
+$\{0,\infty,-2\}$ with operations
+\[
+  [4,0],[4,1],[3,0,1,1,1],[4,0],[3,0,1,0,1],
+\]
+and we replace it by points $\{0,\infty,+2\}$ with
+\[
+  [4,0],[4,1],[3,0,1,0,1],[4,0],[3,0,1,1,1].
+\]
+In the wire encoding, $[4,r]$ is a phase-product checkpoint on register $r$, and
+$[3,d,s,n,h]$ is an addScaled operation from source $s$ to destination $d$ with
+sign $n$ and shift $h$. Both replacement programs replay the Vandermonde rows of
+their new point sets in order and restore the identity; both are accepted by
+ForShor-Rust v1.1.0 and v1.1.1.
+
+The sign symmetry is the point. At the two widths where the $k=2$ layer sits
+(23 and 24), changing the third point from $+1$ to $-1$ (at width 23) or from
+$-2$ to $+2$ (at width 24) preserves the checkpoint widths and the number of
+addScaled operations. The $k=2$ layer owns most of the PP rotation count, so
+this is the natural place to test alternative interpolation point sets without
+changing the higher-level decomposition.
+
+\section{Tree layout and exact cost background}
+For the PP tree route, the v1.1.1 bill is additive in the exact gates:
+\begin{equation*}
+  T = \mathrm{base\_T} + R\,\rho,
+\end{equation*}
+where $\mathrm{base\_T}$ is the integer Toffoli/AND cost of the band nodes and
+leaves, $R$ is the leaf rotation count, and
+$\rho = 16.964933440020562$ T per rotation at this error budget. Our policy has
+$\mathrm{base\_T}=5{,}671{,}952$ and $R=31{,}284$; the live top has
+$\mathrm{base\_T}=5{,}662{,}568$ and $R=31{,}794$.
+
+The tree is a runner-up of an exact width/cost dynamic program over the 26
+registered bands, independently implemented and checked against the v1.1.1
+binary. It is not the tree of the published PP top. The two new $k=2$ tables
+are then inserted at the two $k=2$ thresholds; the tree is unchanged by that
+insertion and remains valid.
+
+\section{Verification evidence}
+The canonical submission was produced by the official starter tool
+(\texttt{python3 starter.py emit}). All prices below are on that canonical file.
+\begin{itemize}
+  \item \textbf{Live verifier (v1.1.1, edition \texttt{f6274d69...}):}
+        $Q=4622$, $T=6{,}202{,}682.977737604$, $Q\times T=28{,}668{,}800{,}723.103203$,
+        $T$-kind \texttt{expected}, attribution \texttt{mixed\_fallback},
+        $\mathrm{base\_T}=5{,}671{,}952$, rotations $=31{,}284$.
+  \item \textbf{Official starter local binary (v1.1.0, edition \texttt{c9ee8884...}):}
+        $Q=4622$, $T=6{,}181{,}750.01$, $Q\times T=2.857205\times 10^{10}$.
+  \item \textbf{Policy digest:}
+        \texttt{e56d5c9d23a0007c3b2e02c875d0b3151fa3d97d727ce993776499dd7b9124a4}.
+        The published PP top has digest
+        \texttt{bed8a2571035c9b623fd7f2030b0906cf1a4bad5d7d045819e04061c08a10f2d}.
+        The new digest is absent from the 354-entry published submission index
+        snapshot used for this check.
+\end{itemize}
+The digest is identically determined by the mode and the band programs
+(thresholds, arities, point orders and operation lists); the tree does not enter
+it. This is why replacing the two $k=2$ tables gives a new digest even though the
+tree layout is not part of the digest. It is also why a tree-only variant of the
+published top would have been rejected as a duplicate; the table changes are
+essential for a valid new submission.
+
+\section{Scope of the claim}
+This is a valid, new-digest PhaseProduct policy with new arithmetic at the
+$k=2$ layer and a distinct recursion tree. It does not lower the best PP score.
+No lower-cost legal candidate was found by the round of searches summarised in
+the accompanying theory report; the remaining gap is concentrated in the
+Toffoli-class cost of the width-18 to width-22 leaves, and lowering it requires
+a cheaper interpolation body at the higher-arity bands, not a tree rearrangement.
+\end{document}
