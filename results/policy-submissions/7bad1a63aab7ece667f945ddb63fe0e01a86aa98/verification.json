@@ -1,0 +1,487 @@
+{
+ "bills": {
+  "full/1e-2": {
+   "Q": 4413,
+   "Q_disjoint": 4413,
+   "T": 31194626659750.17,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "compose",
+   "cost_basis": "FIT",
+   "state": "composition_evaluation"
+  },
+  "full/1e-4": {
+   "Q": 4413,
+   "Q_disjoint": 4413,
+   "T": 33738516178817.727,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "compose",
+   "cost_basis": "FIT",
+   "state": "composition_evaluation"
+  },
+  "full/1e-6": {
+   "Q": 4413,
+   "Q_disjoint": 4413,
+   "T": 44617354346258.0,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "compose",
+   "cost_basis": "FIT",
+   "state": "composition_evaluation"
+  },
+  "full/3e-4": {
+   "Q": 4413,
+   "Q_disjoint": 4413,
+   "T": 33149364214698.36,
+   "T_den": null,
+   "T_num": null,
+   "assurance_grade": "S5",
+   "c_post": "UNPRICED",
+   "cli_board": "compose",
+   "cost_basis": "FIT",
+   "state": "composition_evaluation"
+  }
+ },
+ "board": "compose",
+ "boards": [
+  "full"
+ ],
+ "canonicalSubmission": {
+  "board": "compose",
+  "contract_version": 1,
+  "delta": "1e-2",
+  "modules": {
+   "d": {
+    "bands": [
+     {
+      "k": 3,
+      "ops": [
+       [
+        3,
+        1,
+        2,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        2,
+        0,
+        1
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        2,
+        0,
+        1
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        1,
+        2,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        2,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ]
+      ],
+      "points": [
+       [
+        false,
+        0
+       ],
+       [
+        false,
+        1
+       ],
+       [
+        true,
+        0
+       ],
+       [
+        false,
+        -1
+       ],
+       [
+        false,
+        -2
+       ]
+      ],
+      "threshold": 81
+     }
+    ],
+    "exact_widths": true,
+    "mode": "PhaseProduct",
+    "overflow": "shave",
+    "scratch_negation": false
+   }
+  },
+  "multiplier": "quotient_stream",
+  "phaseProductEntry": "519c77bc09f4edb32001ca626f83ced8c895c09e",
+  "pool_ppb": 4999999,
+  "power_order": "descending",
+  "readout": "semiclassical",
+  "schema": "forshor-rust.submission/v1",
+  "synthesis": {
+   "default": "direct"
+  },
+  "title": "Compose full/1e-2: ancilla-free shave + quotient_stream minimum-qubit policy (Q=4413)",
+  "use": {
+   "default": "d"
+  }
+ },
+ "canonicalSubmissionSha256": "245911fcff2f62660eb778387d3bce7bf6f11e9bb9547b880d558d7017fd98ba",
+ "createdAt": "2026-12-30T12:46:29Z",
+ "digest": "01203dafdfd18021d92c25900e31b2d032528d0acffefb6b276a081b70be5619",
+ "forshorRust": {
+  "assuranceGrade": "S5",
+  "binarySha256": "de02b0440d8c098a3a9e868748f24a003738f53a9d9924fa48c79a6735692197",
+  "c_post": "UNPRICED",
+  "commit": "a10178c9b56036ddd91058b3a1183dcceef8726e",
+  "costBasis": "FIT",
+  "edition": "f6274d6994b22a8bdbf075501070485c97a3cebfeb7d354f355b589fdf493453",
+  "inputSha256": "18d9e04e4c7dca3fab4b46fa4dd59b1668a4320820e909a7af2ac4370c2a8270",
+  "repo": "https://github.com/zapatacomputing/ForShor-Rust",
+  "s5Modules": [
+   "OrderFindingS5",
+   "GadgetDagCore",
+   "F2PhaseVerus",
+   "RnsArithS5Core",
+   "SFCheck_1cfce483",
+   "SFCheck_7af78413"
+  ],
+  "version": "1.1.1"
+ },
+ "login": "pqc-ruqa-sec",
+ "mode": "Compose",
+ "policy": {
+  "mode": "Compose",
+  "modules": {
+   "d": {
+    "bands": [
+     {
+      "k": 3,
+      "ops": [
+       [
+        3,
+        1,
+        2,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        2,
+        0,
+        1
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        2,
+        0,
+        1
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        1,
+        2,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       [
+        3,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        2,
+        0,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ]
+      ],
+      "points": [
+       [
+        false,
+        0
+       ],
+       [
+        false,
+        1
+       ],
+       [
+        true,
+        0
+       ],
+       [
+        false,
+        -1
+       ],
+       [
+        false,
+        -2
+       ]
+      ],
+      "threshold": 81
+     }
+    ],
+    "exact_widths": true,
+    "mode": "PhaseProduct",
+    "overflow": "shave",
+    "scratch_negation": false
+   }
+  },
+  "name": "Compose full/1e-2: ancilla-free shave + quotient_stream minimum-qubit policy (Q=4413)",
+  "use": {
+   "default": "d"
+  }
+ },
+ "qualtranCheck": {
+  "agree": true,
+  "checked": true,
+  "circuitIr": {
+   "circuit_ir_sha256": "55d39405c35a03704600470f0a43a78aeb9d5b33ca52603cc480a39bc1130a03",
+   "engine_id": "forshor_rust_compose",
+   "live_qubits": 4413,
+   "ops": [
+    {
+     "ctrl0_reg": 0,
+     "ctrl1_reg": 1,
+     "label": "compose_modmul_phase_product",
+     "live_ancilla_peak": 317,
+     "op_code": 11,
+     "op_kind": "ordered_two_ctrl_mod_step",
+     "ordered_ctrl_sense": 1,
+     "repeat_count": 1,
+     "rotations_each": 129358700543,
+     "target_reg": 2,
+     "toffoli_and_each": 3457495904256,
+     "under_coherent_control": false,
+     "width_bits": 2048
+    },
+    {
+     "ctrl0_reg": 0,
+     "ctrl1_reg": 0,
+     "label": "compose_semiclassical_iqft",
+     "live_ancilla_peak": 0,
+     "op_code": 8,
+     "op_kind": "semiclassical_qft",
+     "ordered_ctrl_sense": 0,
+     "repeat_count": 1,
+     "rotations_each": 0,
+     "target_reg": 3,
+     "toffoli_and_each": 0,
+     "under_coherent_control": false,
+     "width_bits": 2048
+    }
+   ],
+   "peak_ancilla_qubits": 317,
+   "persistent_qubits": 4096,
+   "schema_version": "forshor.circuit_ir/v1",
+   "t_per_rot": 135,
+   "toffoli_to_t": 4,
+   "total_rotations": 129358700543,
+   "total_t_per_shot": 31293408190329,
+   "total_toffoli_and": 3457495904256
+  },
+  "circuitIrSha256": "55d39405c35a03704600470f0a43a78aeb9d5b33ca52603cc480a39bc1130a03",
+  "deltaQ": 0,
+  "deltaRot": 0,
+  "deltaT": 0,
+  "deltaToffoliAnd": 0,
+  "verifierBackend": "structural-cost-verifier"
+ },
+ "route": "rust_v2",
+ "schema": "forshor.rust-policy-verification/v1",
+ "seal": {
+  "method": "sha256-content",
+  "payloadSha256": "e31964bb0f5f26cc277b0b6ad3a718636a35ae85e96645882e2bd88b1d4afc5e",
+  "sha256": "e31964bb0f5f26cc277b0b6ad3a718636a35ae85e96645882e2bd88b1d4afc5e"
+ },
+ "sourceFormat": "policy.json",
+ "sourcePath": "Submission/policy.json",
+ "sourceSha256": "4c5b63383e8824cb63144cba5881c2d7007d9d5dc5cd463991678782068ec99c",
+ "summaryBytes": 2320,
+ "summarySha256": "269ad304d1b72df75c7f7461c28dd39d3831ce4dc3709ae9e803eed2befd7f15",
+ "ciVerification": {
+  "schema": "forshor-verification/v1",
+  "key": "e9cc27991bb53f33f897d65c20a698133b90861626ca0a97345c37a7e3ce58db",
+  "headSha": "7bad1a63aab7ece667f945ddb63fe0e01a86aa98",
+  "fingerprint": "a28a4c123ef3f21d499d864ffc83f316ae8b3089aee57105a67eaf15ad47d999",
+  "runId": "52752835136",
+  "runAttempt": 1,
+  "pullRequest": 619
+ }
+}

@@ -1,0 +1,33 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\title{ForShor Full Order-Finding ($n=2048$, $\delta=10^{-2}$): Ancilla-Free Shave + Quotient-Stream Policy ($Q=4{,}413$)}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 30, 2026}
+\begin{document}
+\maketitle
+
+\section{Overview}
+This submission targets low peak live logical qubit count $Q$ on the Full order-finding board ($n=2048$, $\delta=10^{-2}$) under ForShor-Rust v1.1.1 without custom instance transforms. It pairs the ancilla-free internal-borrow PhaseProduct kernel (\texttt{overflow="shave"}) with the verified scratch-free \texttt{quotient\_stream} multiplier, semiclassical readout (\texttt{power\_order="descending"}), and direct rotation synthesis, citing the published ancilla-free PhaseProduct entry \texttt{519c77bc09f4edb32001ca626f83ced8c895c09e} (\texttt{courtneyjzapata\_sub10}, PR \#403, KMY $k=3$ at threshold $81$) with unchanged bands.
+
+\section{Qubit Decomposition}
+The \texttt{quotient\_stream} multiplier eliminates the scratch register (leaving $4{,}399$ base register qubits) and requires \texttt{phase\_extra} $= 14$ qubits for its streamed quotient lowering, while the ancilla-free \texttt{shave} product kernel runs in-place without rectangular padding. Peak live qubits are $Q_{\text{live}} = Q_{\text{disjoint}} = 4{,}399 + 14 = 4{,}413$, reducing $Q$ by $287$ qubits below \texttt{ssenge\_sub120} (PR \#613, $Q=4{,}700$).
+
+\section{Verification Results (ForShor-Rust v1.1.1)}
+Verified locally with \texttt{intake\_rust.py --verify-only} against the pinned ForShor-Rust v1.1.1 binary (\texttt{sha256:de02b044...692197}), passing with assurance grade \texttt{S5}, Qualtran cross-check agreement, and exact error ledger strictly below $\delta/2 = 5{,}000{,}000$~ppb (\texttt{pool\_ppb} $= 4{,}999{,}999$).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Design & $Q$ & $T$ & $Q \times T$ \\
+\midrule
+\texttt{ssenge\_sub120} (PR \#613) & $4{,}700$ & $3{,}719{,}093{,}424{,}003.749$ & $17{,}479{,}739{,}092{,}817{,}620.300$ \\
+This submission (\texttt{pqc-ruqa-sec}) & $4{,}413$ & $31{,}194{,}626{,}659{,}750.17$ & $137{,}661{,}887{,}449{,}477{,}500.21$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact ForShor-Rust v1.1.1 full/1e-2 comparison.}
+\end{table}
+
+\end{document}

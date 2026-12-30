@@ -1,0 +1,170 @@
+{
+  "board": "compose",
+  "contract_version": 1,
+  "delta": "1e-2",
+  "modules": {
+    "d": {
+      "bands": [
+        {
+          "k": 3,
+          "ops": [
+            [
+              3,
+              1,
+              2,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              2,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              2,
+              0,
+              1
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1,
+              2,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              2,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "points": [
+            [
+              false,
+              0
+            ],
+            [
+              false,
+              1
+            ],
+            [
+              true,
+              0
+            ],
+            [
+              false,
+              -1
+            ],
+            [
+              false,
+              -2
+            ]
+          ],
+          "threshold": 81
+        }
+      ],
+      "exact_widths": true,
+      "mode": "PhaseProduct",
+      "overflow": "shave"
+    }
+  },
+  "multiplier": "quotient_stream",
+  "phaseProductEntry": "519c77bc09f4edb32001ca626f83ced8c895c09e",
+  "pool_ppb": 4999999,
+  "power_order": "descending",
+  "readout": "semiclassical",
+  "schema": "forshor-rust.submission/v1",
+  "synthesis": {
+    "default": "direct"
+  },
+  "title": "Compose full/1e-2: ancilla-free shave + quotient_stream minimum-qubit policy (Q=4413)",
+  "use": {
+    "default": "d"
+  }
+}
