@@ -1,0 +1,35 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+
+\title{ForShor Full Order-Finding ($\delta = 10^{-2}$): $Q = 4{,}413$, $T = 21.646\text{T}$ via 51-Band Shave Table, Tier-Knot Shares, and Approximate Ross--Selinger QFT}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This compose submission targets the lowest-qubit Full order-finding board ($n = 2048$, $\delta = 10^{-2}$) at $Q = 4{,}413$ logical qubits. It combines our 51-band ancilla-free shave PhaseProduct table (PR \#639, entry \texttt{587b563518c93f3119358101d04fcb3e6b0d9c2b}, bands unchanged) with \texttt{multiplier: "quotient\_stream"}, direct phase-rotation leaves, Ross--Selinger synthesis, approximate Ross--Selinger QFT, and exact discrete tier-knot \texttt{shares\_ppb} allocation.
+
+\section{Architecture and Optimization}
+\begin{itemize}
+\item \textbf{51-band shave table:} Promotes intermediate widths $299$, $298$, and $254$ to $k=3$ and fixes every parity mismatch across all visited widths down to $w_{\min} = 22$, reducing total product rotations across \texttt{step1}, \texttt{step5}, and \texttt{step2} from $59.108\text{B}$ to $58.723\text{B}$.
+\item \textbf{Exact tier-knot shares and QFT knot shift:} Lower product rotation counts reduce the exact discrete Ross--Selinger tier-knot thresholds to \texttt{step1} $= 1{,}801{,}358$, \texttt{step5} $= 1{,}824{,}579$, and \texttt{step2} $= 1{,}094{,}747\text{ ppb}$ (sum $4{,}720{,}684\text{ ppb}$, down $30{,}956\text{ ppb}$ vs.\ PR \#636). This frees sufficient pool budget to shift approximate QFT truncation to the tighter \texttt{data} / looser \texttt{work} knot (\texttt{data.max\_error} $= 46977225362\times 10^{-15}$, \texttt{work.max\_error} $= 107951650947\times 10^{-15}$) at \texttt{pool\_ppb} $= 4{,}845{,}070$ (\texttt{work} $= 65{,}631$, \texttt{data} $= 58{,}754$, \texttt{feedback} $= 1$).
+\end{itemize}
+
+\section{Verified Results (ForShor-Rust v1.1.1)}
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Design & $Q$ & Single-run $T$ & $\Delta T$ vs.\ PR \#636 \\
+\midrule
+PR \#632 (25-band shave) & $4{,}413$ & $21{,}713{,}034{,}569{,}985.273$ & $+15{,}920{,}965{,}523.367$ \\
+PR \#636 (26-band shave) & $4{,}413$ & $21{,}697{,}113{,}604{,}461.906$ & $0$ \\
+\textbf{This work (51-band shave)} & $\mathbf{4{,}413}$ & $\mathbf{21{,}645{,}965{,}358{,}559.31}$ & $\mathbf{-51{,}148{,}245{,}902.60}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{document}
