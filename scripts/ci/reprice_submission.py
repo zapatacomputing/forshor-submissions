@@ -378,8 +378,12 @@ def _stamp_publish_for_live_state(pub_doc: Dict[str, Any], mid: str, state: Dict
     doc = copy.deepcopy(pub_doc)
     key, done = finished_evaluation(state, mid)
     doc["evaluationKey"] = key
-    if isinstance(doc.get("evaluation"), dict) and done.get("runId") is not None:
-        doc["evaluation"]["runId"] = str(done["runId"])
+    if done.get("runId") is not None:
+        rid_str = str(done["runId"])
+        if isinstance(doc.get("evaluation"), dict):
+            doc["evaluation"]["runId"] = rid_str
+        if isinstance(doc.get("archive"), dict):
+            doc["archive"]["runId"] = rid_str
     sub_at = (state.get("submittedAtOf") or {}).get(mid)
     if isinstance(sub_at, str) and sub_at:
         if isinstance(doc.get("evaluation"), dict):
