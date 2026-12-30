@@ -1,0 +1,65 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{A Full order-finding policy on the 74-band HRS baseline with a refined Fourier-preparation error share}
+\author{ZhangJ83}
+\date{2026-12-31}
+\begin{document}
+\maketitle
+
+\section{Summary}
+This submission is a Full-board order-finding policy at $n=2048$ and
+$\delta=10^{-2}$, evaluated with ForShor-Rust v1.2.0 (and identically with
+v1.1.1). It keeps the published 74-band HRS compose program and its trees,
+and changes only the error-budget allocation. The v1.2.0 bill is
+\begin{equation*}
+  Q = 5044,\qquad T = 419{,}874{,}412{,}979.6995,\qquad
+  Q\times T = 2{,}117{,}846{,}539{,}069{,}604.5.
+\end{equation*}
+The current Full leaderboard top is
+\begin{equation*}
+  Q = 5044,\qquad T = 419{,}874{,}412{,}982.1854,\qquad
+  Q\times T = 2{,}117{,}846{,}539{,}082{,}143.2.
+\end{equation*}
+The submitted policy lowers $Q\times T$ by $12{,}538.8$ ($T$ by $2.4859$),
+a strict but very small improvement ($5.9\times10^{-12}$ relative).
+
+\section{Policy and mechanism}
+The policy retains the published 74-band PhaseProduct program
+(policy digest \texttt{a9730bc8...}) and every module tree of the live
+74-band submission.  Two numeric fields change:
+\begin{itemize}
+  \item \texttt{pool\_ppb}: $2{,}331{,}207 \to 2{,}332{,}554$, the largest
+        value for which the error ledger stays strictly below $5{,}000{,}000$
+        ($2{,}332{,}554 + 2{,}371{,}397 + 296{,}048 = 4{,}999{,}999$);
+  \item \texttt{shares\_ppb.fourier\_prep}: $185 \to 500$ (the remaining
+        shares are unchanged).
+\end{itemize}
+Raising the Fourier-preparation share raises its per-occurrence precision
+and crosses one grid step of the sampled per-role rate law: the
+Fourier-preparation rate moves from $18.944975$ to $18.8778$.  On the fixed
+37 rotations of that role this saves $2.4859\,T$.  The shared rotation rate
+remains on its plateau ($26.1179467$) because the shared pool stays at
+$2{,}326{,}293$, above the $2{,}325{,}261$ rate-cliff floor; the step and
+feedback rates are unchanged.  Shares in the range $300$--$1532$ for
+\texttt{fourier\_prep} give the same price; further redistribution raises a
+step or feedback rate and is worse.  This is therefore the largest
+legal gain in the pool/share axis.
+
+\section{Verification and submission state}
+The v1.2.0 \texttt{verify\_only} run and Qualtran check return
+\texttt{verified=true} for \texttt{boards=["full"]}; the internal
+verification digest is \texttt{7e25a087...}.  The published policy digest
+is unchanged at \texttt{a9730bc8...}, because the title, trees, pool and
+share allocation are not part of the program digest.  The same policy
+therefore prices as an error-allocation variant of the existing published
+program; PRs \#610 and \#611 are earlier same-digest Full rows.  The
+v1.1.1 binary gives exactly the same $Q$ and $T$.
+
+At the time of writing, upstream \texttt{main} is at the v1.2.0
+release-window pause commit and hosted intake is paused; the v1.2.0 epoch
+PR (\#640) is still open.  If the release moves \texttt{main} before
+verification, the branch must be rebased or merged onto the new
+\texttt{main} so that admission does not stop it as stale.  The policy is
+v1.1.1-legal and does not use any new v1.2.0-only leaf or program.
+\end{document}
