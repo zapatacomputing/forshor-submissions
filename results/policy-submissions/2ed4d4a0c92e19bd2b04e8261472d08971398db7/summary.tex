@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\title{ForShor Compose Submission (Full Order-Finding, $n=2048$, $\delta=10^{-2}$):\\
+$Q = 4{,}413$, $T = 21.87\text{T}$ Ancilla-Free Shave Design with Tuned Approximate Ross--Selinger QFT}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This submission provides a composed full order-finding design for $n = 2048$ and failure tolerance $\delta = 10^{-2}$ scored under ForShor-Rust~v1.1.1. It maintains the ancilla-free logical qubit footprint of $Q = 4{,}413$ while reducing the single-run T-gate count to $T = 21{,}870{,}890{,}642{,}917.105$ ($Q \times T = 96{,}516{,}240{,}407{,}193{,}184$).
+
+\section{Design Architecture}
+\begin{itemize}
+  \item \textbf{Ancilla-free quotient-stream multiplier}: Uses \texttt{multiplier = "quotient\_stream"}, \texttt{overflow = "shave"}, \texttt{exact\_widths = true}, \texttt{readout = "semiclassical"}, and \texttt{power\_order = "descending"}, achieving peak logical width $Q = 4{,}413$.
+  \item \textbf{Published 2-band shave PhaseProduct entry}: Cites published PhaseProduct entry \texttt{d71b011338c0eafee26d1d36988d58716f3a9b4f} (thresholds $255$ for $k=3$ and $24$ for $k=2$) with unchanged \texttt{modules.d.bands}. Tightening the band thresholds from $300/50$ to $255/24$ lowers the \texttt{step1}, \texttt{step5}, and \texttt{step2} rotation counts across the $4{,}096$ order-finding steps.
+  \item \textbf{Ross--Selinger synthesis with direct leaf rotations}: Sets \texttt{synthesis.default = "ross\_selinger"} while preserving \texttt{leaf = \{"form": "rotations", "method": "direct", "schema": "forshor.phase-leaf/v1"\}}.
+  \item \textbf{Tuned approximate Ross--Selinger QFT}: Sets \texttt{fourier.data.max\_error = "118e-7"} and \texttt{fourier.work.max\_error = "135e-7"} (both \texttt{backend = "ross\_selinger"}, \texttt{target = "approximate"}), leaving \texttt{pool\_ppb = 4974699} for the shared rotation synthesis pool. Sitting directly above the discrete approximate-QFT truncation thresholds for both the data and work registers maximizes the shared synthesis error budget without crossing into a coarser synthesis tier.
+\end{itemize}
+
+\section{Exact ForShor-Rust v1.1.1 Ledger ($n=2048$, $\delta=10^{-2}$)}
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Role & Base $T$ & Rotations \\
+\midrule
+\texttt{own}      & $13{,}712{,}079{,}732{,}736$ & $0$ \\
+\texttt{step1}    & $42{,}666{,}000{,}384$       & $23{,}217{,}664{,}000$ \\
+\texttt{step5}    & $42{,}631{,}462{,}912$       & $23{,}197{,}429{,}760$ \\
+\texttt{step2}    & $5{,}515{,}575{,}296$        & $13{,}918{,}457{,}856$ \\
+\texttt{data}     & $2{,}807{,}128{,}064$        & $664{,}043{,}520$ \\
+\texttt{work}     & $3{,}219{,}693{,}568$        & $761{,}692{,}160$ \\
+\texttt{feedback} & $0$                          & $4{,}095$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact single-run component ledger at $n=2048$, $\delta=10^{-2}$ ($Q = 4{,}413$, $T = 21{,}870{,}890{,}642{,}917.105$).}
+\end{table}
+
+\section{Comparison Against Prior $Q = 4{,}413$ Baseline}
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Submission & $Q$ & $T$ & $\Delta T$ \\
+\midrule
+Prior $Q=4{,}413$ baseline (PP \texttt{284f5e70}, \texttt{1e-4/5e-4}) & $4{,}413$ & $22{,}252{,}035{,}297{,}841.406$ & --- \\
+This submission (PP \texttt{d71b0113}, \texttt{118e-7/135e-7}) & $4{,}413$ & $21{,}870{,}890{,}642{,}917.105$ & $-381{,}144{,}654{,}924.301$ ($-1.71\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
