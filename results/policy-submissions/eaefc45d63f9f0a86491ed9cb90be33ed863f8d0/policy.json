@@ -1,0 +1,375 @@
+{
+ "digest": "68f3ccd876c18a840fcc1793041b06a7dda2047e9d8c5a83042942bd3658b525",
+ "mode": "Compose",
+ "board": "compose",
+ "policy": {
+  "mode": "Compose",
+  "modules": {
+   "d": {
+    "bands": [
+     {
+      "k": 3,
+      "ops": [
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        3,
+        2,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        2,
+        1,
+        0,
+        0
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        3,
+        2,
+        1,
+        1,
+        1
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        3,
+        2,
+        0,
+        1,
+        0
+       ],
+       [
+        3,
+        2,
+        1,
+        1,
+        0
+       ],
+       [
+        3,
+        2,
+        0,
+        0,
+        2
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        3,
+        2,
+        1,
+        0,
+        1
+       ],
+       [
+        3,
+        2,
+        0,
+        1,
+        2
+       ]
+      ],
+      "points": [
+       [
+        false,
+        0
+       ],
+       [
+        true,
+        0
+       ],
+       [
+        false,
+        1
+       ],
+       [
+        false,
+        -1
+       ],
+       [
+        true,
+        -2
+       ]
+      ],
+      "threshold": 255
+     },
+     {
+      "k": 2,
+      "ops": [
+       [
+        4,
+        1
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        3,
+        1,
+        0,
+        0,
+        0
+       ]
+      ],
+      "points": [
+       [
+        true,
+        0
+       ],
+       [
+        false,
+        0
+       ],
+       [
+        true,
+        -1
+       ]
+      ],
+      "threshold": 24
+     }
+    ],
+    "exact_widths": true,
+    "mode": "PhaseProduct",
+    "overflow": "shave",
+    "scratch_negation": false
+   }
+  },
+  "name": "Compose full/1e-2: Q=4413 ancilla-free quotient_stream, 255/24 shave entry, per-role pool shares, tuned QFT",
+  "use": {
+   "default": "d"
+  }
+ },
+ "canonicalSubmission": {
+  "board": "compose",
+  "contract_version": 1,
+  "delta": "1e-2",
+  "fourier": {
+   "data": {
+    "backend": "ross_selinger",
+    "max_error": "46977225362e-15",
+    "target": "approximate"
+   },
+   "work": {
+    "backend": "ross_selinger",
+    "max_error": "53952418764e-15",
+    "target": "approximate"
+   }
+  },
+  "leaf": {
+   "form": "rotations",
+   "method": "direct",
+   "schema": "forshor.phase-leaf/v1"
+  },
+  "modules": {
+   "d": {
+    "bands": [
+     {
+      "k": 3,
+      "ops": [
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        3,
+        2,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        2,
+        1,
+        0,
+        0
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        3,
+        2,
+        1,
+        1,
+        1
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        3,
+        2,
+        0,
+        1,
+        0
+       ],
+       [
+        3,
+        2,
+        1,
+        1,
+        0
+       ],
+       [
+        3,
+        2,
+        0,
+        0,
+        2
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        3,
+        2,
+        1,
+        0,
+        1
+       ],
+       [
+        3,
+        2,
+        0,
+        1,
+        2
+       ]
+      ],
+      "points": [
+       [
+        false,
+        0
+       ],
+       [
+        true,
+        0
+       ],
+       [
+        false,
+        1
+       ],
+       [
+        false,
+        -1
+       ],
+       [
+        true,
+        -2
+       ]
+      ],
+      "threshold": 255
+     },
+     {
+      "k": 2,
+      "ops": [
+       [
+        4,
+        1
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        3,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        3,
+        1,
+        0,
+        0,
+        0
+       ]
+      ],
+      "points": [
+       [
+        true,
+        0
+       ],
+       [
+        false,
+        0
+       ],
+       [
+        true,
+        -1
+       ]
+      ],
+      "threshold": 24
+     }
+    ],
+    "exact_widths": true,
+    "mode": "PhaseProduct",
+    "overflow": "shave",
+    "scratch_negation": false
+   }
+  },
+  "multiplier": "quotient_stream",
+  "phaseProductEntry": "d71b011338c0eafee26d1d36988d58716f3a9b4f",
+  "pool_ppb": 4899070,
+  "power_order": "descending",
+  "readout": "semiclassical",
+  "schema": "forshor-rust.submission/v1",
+  "shares_ppb": {
+   "data": 22789,
+   "feedback": 1,
+   "step1": 1866439,
+   "step2": 1118888,
+   "step5": 1864813,
+   "work": 26139
+  },
+  "synthesis": {
+   "default": "ross_selinger"
+  },
+  "title": "Compose full/1e-2: Q=4413 ancilla-free quotient_stream, 255/24 shave entry, per-role pool shares, tuned QFT",
+  "use": {
+   "default": "d"
+  }
+ }
+}
