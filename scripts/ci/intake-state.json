@@ -1,7 +1,7 @@
 {
-  "state": "paused",
-  "reason": "ForShor-Rust v1.1.1 release window: hosted verification resumes when the release is live.",
-  "updatedAt": "2026-12-29T17:58:43Z",
+  "state": "open",
+  "reason": "ForShor-Rust v1.1.1 release window is over: hosted verification is open.",
+  "updatedAt": "2026-12-30T02:24:04Z",
   "windowingIntake": "open",
   "rustIntake": "staged",
   "legacyLeanCompat": "open"
