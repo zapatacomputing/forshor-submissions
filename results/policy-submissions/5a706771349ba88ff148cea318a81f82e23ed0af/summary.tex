@@ -1,0 +1,19 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\title{ForShor Compose Submission (Full Order-Finding, $n=2048$, $\delta=10^{-2}$):\\
+Lowest-T Design with $r$-Exact Shift-Padded $k=10/11$ DP Trees ($T = 238.02\text{B}$, $Q = 13{,}232$)}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 31, 2026}
+\begin{document}
+\maketitle
+\section{Overview}
+This composed full order-finding submission ($n = 2048$, $\delta = 10^{-2}$, pinned ForShor-Rust~v1.2.0) achieves $Q = 13{,}232$ and $T = 238{,}020{,}367{,}864.07$, reducing $T$ by $-4{,}119{,}274{,}302.58\text{ T}$ ($-1.701\%$) relative to published leader PR \#629 ($242{,}139{,}642{,}166.65$, $Q = 13{,}233$).
+\section{Design Levers}
+\begin{itemize}
+  \item \textbf{$r$-exact shift-padded higher-arity Toom--Cook bands and exact DP trees}: Cites our 15-band PhaseProduct library (PR~1) with separate post-transform controlled (\texttt{g1}/\texttt{g5}, root $k=10$, $208$ \texttt{op3}) and uncontrolled (\texttt{g2}/\texttt{g4}/\texttt{m}, root $k=11$ with $+1/16$ single point, $251$ \texttt{op3}) recursion trees under \texttt{sliced\_add = true}, \texttt{adder = "gidney"}, and \texttt{signed\_product} leaves. Wrapping every \texttt{op3} in zero-T \texttt{[0, dst, pad] / [1, dst, pad]} bit-shift padding to the exact residue-$r$ peak width at $w = 2348$ eliminates global peak-width overhead across all non-peak additions, and replacing $-1/6$ with $+1/16$ on $k=11$ cuts $20$ \texttt{op3} per call.
+  \item \textbf{Custom instance transforms}: Uses $N = 2^{2048}-1$, $\text{base} = 2^{1024}$, and \texttt{selective\_kick} (\texttt{max\_gradient\_bits = 4}) on \texttt{step1} and \texttt{step5}.
+  \item \textbf{Exact catalytic QFT and \texttt{shares\_ppb} tier-knot alignment}: Retains the exact catalytic Fourier knots (\texttt{data = 377e-6}, \texttt{scratch = 3266e-6}, \texttt{work = 865e-6}, \texttt{pool\_ppb = 491999}) under \texttt{mixed\_fallback} synthesis, and allocates \texttt{shares\_ppb = \{step1: 30000, step5: 30000, feedback: 30000, fourier\_prep: 2000\}} to drop \texttt{step1}/\texttt{step5} to $20.72\text{ T/rot}$, \texttt{feedback} to $18.88\text{ T/rot}$, and \texttt{fourier\_prep} to $17.08\text{ T/rot}$ while keeping \texttt{step2}/\texttt{step4} on the $26.12\text{ T/rot}$ tier.
+\end{itemize}
+\section{Verification}
+Double-verified locally with \texttt{intake\_rust.py --verify-only} on pinned ForShor-Rust~v1.2.0 ($Q = 13{,}232$, $T = 238{,}020{,}367{,}864.0680$, assurance grade S2) and end-to-end local \texttt{publish\_from} against upstream \texttt{main}.
+\end{document}
