@@ -1,0 +1,28 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{A PhaseTripleProduct submission with minimised restoration suffixes}
+\author{ZhangJ83}
+\date{2027-01-01}
+\begin{document}
+\maketitle
+\section{Summary}
+This submission is a PhaseTripleProduct policy for $n=2048$ at $\delta=10^{-2}$,
+evaluated with ForShor-Rust v1.2.0 (edition \texttt{f8738ea1...}). It uses the
+$k=8$ root, width-specialised $k=5$ and $k=3$ tables and a CMA leaf error budget
+$499836\cdot10^{-8}$, with newly synthesised restoration suffixes for all five
+$k=5$ bands. For each band the suffix after the final checkpoint is recompiled by
+an exact width-bounded restoration search that maximises the total adder shift
+while preserving the common width and the checkpoint order. The resulting
+shift sums are 281, 294, 255, 277 and 246 (previous 277, 292, 253, 276, 245),
+lowering the sliced Cuccaro node cost by $1008$ T at unchanged $Q=7227$.
+\begin{equation*}
+  Q = 7227,\qquad T = 53{,}695{,}809.33964084,\qquad Q\times T = 388{,}059{,}614{,}097.58435.
+\end{equation*}
+The current published PTP leader row (PR \#659) has
+\begin{equation*}
+  Q = 7227,\qquad T = 53{,}696{,}817.33964084,\qquad Q\times T = 388{,}066{,}898{,}913.58435.
+\end{equation*}
+This submission lowers $T$ by $1008$ ($0.00188\%$) and $Q\times T$ by
+$7{,}284{,}816.0$. The policy digest is \texttt{3b3d5b6d60933a9aac025c82680d419fd772fa8be9b3944cd37832df8746bae6}.
+\end{document}
