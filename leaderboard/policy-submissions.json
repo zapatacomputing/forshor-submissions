@@ -10643,6 +10643,26 @@
    "boards": [
     "full"
    ]
+  },
+  {
+   "policy_id": "7f6f71e74dd8682789744e846b810702cfad3e8b",
+   "digest": "94ec4d0f409cd056b5e4e502f77aceb6854cf3c819f24639379c5c0968deafda",
+   "mode": "PhaseTripleProduct",
+   "board": "ptp",
+   "sha256": "8f967c1b5664207e5cd857dd2597034a96bf5a25f87c3c05eefc08a9b68c6f8d",
+   "path": "results/policy-submissions/7f6f71e74dd8682789744e846b810702cfad3e8b",
+   "sourceFormat": "policy.json",
+   "forshorRustVersion": "1.2.1",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 675,
+    "github_login": "ZhangJ83",
+    "run_id": "53055915254",
+    "created_at": "2026-12-31T23:32:41Z"
+   },
+   "boards": [
+    "ptp"
+   ]
   }
  ]
 }
