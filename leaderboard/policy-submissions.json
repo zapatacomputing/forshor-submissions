@@ -10479,6 +10479,28 @@
    "boards": [
     "ptp"
    ]
+  },
+  {
+   "policy_id": "cbd818d949763b6429b7898c9b58595ba2f575e1",
+   "digest": "aa526df4c72660ebc7abe868a83a528f93d49395fd9f74376ea9379ee355caee",
+   "mode": "PhaseProduct",
+   "board": "pp",
+   "sha256": "45a4945f30ab004f52cb78a27a18bf4f90d42e02cdce768dc722ffebfa8377ba",
+   "path": "results/policy-submissions/cbd818d949763b6429b7898c9b58595ba2f575e1",
+   "sourceFormat": "policy.json",
+   "forshorRustVersion": "1.2.0",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 660,
+    "github_login": "pqc-ruqa-sec",
+    "run_id": "52970752764",
+    "created_at": "2026-12-31T13:12:15Z"
+   },
+   "boards": [
+    "pp",
+    "full"
+   ],
+   "summarySha256": "1ffabdf0d43c35d6be3ad3a1adcf1a9892fc5f10b61fc4e8e984335164d149e4"
   }
  ]
 }

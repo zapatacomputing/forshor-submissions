@@ -1,0 +1,19 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\title{ForShor PhaseProduct Submission: 15-Band $r$-Exact Shift-Padded Library ($k=2\dots 11$) for Sliced-Add Full Order-Finding}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 31, 2026}
+\begin{document}
+\maketitle
+\section{Overview}
+This PhaseProduct submission registers a 15-band library ($k \in \{2, 3, 5, 6, 8, 10, 11\}$) selected by exact 1D pure-T dynamic programming under \texttt{sliced\_add = true}, \texttt{adder = "gidney"}, and \texttt{signed\_product} leaves on pinned ForShor-Rust~v1.2.0.
+\section{Higher-Arity $r$-Exact Shift-Padded Band Construction}
+The library pairs compact lower-arity bands (including width-residue $r=0$ shift-padded $k=3$ and $k=6$ variants) with two higher-arity Toom--Cook evaluation bands tailored to $w = 2348$:
+\begin{itemize}
+  \item $k = 10$ ($19$ points: $0, \infty, \pm 1, \pm 1/2, \pm 2, \pm 1/4, \pm 4, \pm 1/3, \pm 3, \pm 1/8, +8$; $208$ \texttt{op3}, $639$ total ops), shift-padded with exact \texttt{[0, dst, pad] / [1, dst, pad]} wrappers for residue $r = 2348 \bmod 10 = 8$.
+  \item $k = 11$ ($21$ points: $0, \infty, \pm 1, \pm 1/2, \pm 2, \pm 1/4, \pm 4, \pm 1/3, \pm 3, \pm 1/8, \pm 8, +1/16$; $251$ \texttt{op3}, $764$ total ops), replacing the non-power-of-two single point $-1/6$ with the power-of-two point $+1/16$ and shift-padding every \texttt{op3} to the exact peak width at residue $r = 2348 \bmod 11 = 5$.
+\end{itemize}
+Every \texttt{op3} in the higher-arity bands uses reversible direct-shift accumulation for power-of-two points and in-place Horner chains for $\pm 3, \pm 1/3$, wrapped in zero-T bit-shift padding up to the band's peak width so \texttt{sliced\_add = true} charges only each operation's local operand width.
+\section{Verification}
+Verified locally with \texttt{intake\_rust.py --verify-only} on pinned ForShor-Rust~v1.2.0 (\texttt{pp/1e-2}: $Q = 4{,}621$, $T = 8{,}119{,}374.43$, assurance grade S5). When cited by our composed full order-finding policy, this library achieves $Q = 13{,}232$, $T = 238{,}020{,}367{,}864.07$.
+\end{document}
