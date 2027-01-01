@@ -1,7 +1,7 @@
 {
-  "state": "open",
-  "reason": "Admitting in-flight PR #692 (commit 97584386df, sent at 2026-12-31 23:44:11 EST prior to the 23:59:59 EST deadline).",
-  "updatedAt": "2027-01-01T12:25:00Z",
+  "state": "closed",
+  "reason": "The ForShor Challenge concluded at 23:59:59 EST on December 31, 2026 (including in-flight PR #692 submitted at 23:44:11 EST prior to the deadline).",
+  "updatedAt": "2027-01-01T04:59:59Z",
   "windowingIntake": "open",
   "rustIntake": "staged",
   "legacyLeanCompat": "open",
