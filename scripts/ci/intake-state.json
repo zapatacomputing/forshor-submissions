@@ -1,7 +1,7 @@
 {
-  "state": "open",
-  "reason": "ForShor-Rust v1.2.1 release window is over: hosted verification is open.",
-  "updatedAt": "2026-12-31T23:00:34Z",
+  "state": "closed",
+  "reason": "The ForShor Challenge concluded at 23:59 EST on December 31, 2026.",
+  "updatedAt": "2027-01-01T04:59:00Z",
   "windowingIntake": "open",
   "rustIntake": "staged",
   "legacyLeanCompat": "open",
