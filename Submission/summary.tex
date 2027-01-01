@@ -1,0 +1,41 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\title{ForShor Full Order-Finding ($n=2048$, $\delta=10^{-2}$): Minimum-Qubit Leaf-Only Composed Policy ($Q=4{,}401$)}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 30, 2026}
+\begin{document}
+\maketitle
+
+\section{Overview}
+This submission targets the minimum peak live logical qubit count $Q$ on the Full order-finding board ($n=2048$, $\delta=10^{-2}$) under ForShor-Rust v1.1.1 without custom instance transforms. Building on the published minimum-qubit HRS approach of \texttt{ssenge\_sub120} (PR \#613, $Q=4{,}700$, $T=3{,}719{,}093{,}424{,}003.749$) and citing the published PhaseProduct entry \texttt{8a938cc29ec52c5a3fadb883bcbb75727e2aaff9}, we replace the banded \texttt{tree:[0]} product modules with the native unbalanced terminal \texttt{"leaf"} module and direct rotation synthesis. This eliminates the $299$-qubit rectangular-to-square padding overhead on the unbalanced product sites and reduces peak live qubits to $Q=4{,}401$ while also reducing $T$ to $3{,}704{,}331{,}765{,}776.182$.
+
+\section{Qubit Decomposition}
+Under the HRS comparator (\texttt{step3="flag\_carry"}, classic cuts $m=38$), semiclassical readout (\texttt{power\_order="descending"}), and no Fourier preparation stage, the persistent base register ledger consists of:
+\begin{itemize}
+  \item \texttt{data}: $2{,}049$ qubits ($[0, 2049)$),
+  \item \texttt{work}: $2{,}347$ qubits ($[2049, 4396)$),
+  \item \texttt{flag}: $1$ qubit ($[4396, 4397)$),
+  \item \texttt{step4\_helper}: $1$ qubit ($[4397, 4398)$),
+  \item \texttt{exponent}: $1$ qubit ($[4398, 4399)$),
+\end{itemize}
+for $4{,}399$ persistent base qubits. In \texttt{ssenge\_sub120}, each banded \texttt{PhaseProduct} module with \texttt{tree:[0]} pads rectangular sites such as \texttt{step1} ($x_w=2{,}049$, $z_w=2{,}348$) to a square of side $2{,}348$, requiring $300+1=301$ serial temporary qubits ($Q = 4{,}399 + 301 = 4{,}700$). Binding every site to the native \texttt{"leaf"} module invokes the unbalanced terminal kernel with \texttt{phase\_extra} $= 2$ across all product sites, yielding $Q_{\text{live}} = 4{,}399 + 2 = 4{,}401$ ($Q_{\text{disjoint}} = 4{,}403$).
+
+\section{Verification Results (ForShor-Rust v1.1.1)}
+Verified locally with \texttt{intake\_rust.py --verify-only} against the pinned ForShor-Rust v1.1.1 binary (\texttt{sha256:de02b044...692197}), passing with assurance grade \texttt{S5}, Qualtran cross-check agreement, and exact error ledger strictly below $\delta/2 = 5{,}000{,}000$~ppb (\texttt{pool\_ppb} $= 3{,}061{,}332$, HRS cuts $= 1{,}938{,}667$~ppb, combined ceiling $= 4{,}999{,}999$~ppb).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Design & $Q$ & $T$ & $Q \times T$ \\
+\midrule
+\texttt{ssenge\_sub120} (PR \#613) & $4{,}700$ & $3{,}719{,}093{,}424{,}003.749$ & $17{,}479{,}739{,}092{,}817{,}620.300$ \\
+This submission (\texttt{pqc-ruqa-sec}) & $4{,}401$ & $3{,}704{,}331{,}765{,}776.182$ & $16{,}302{,}764{,}101{,}180{,}976.982$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact ForShor-Rust v1.1.1 full/1e-2 comparison.}
+\end{table}
+
+\end{document}
