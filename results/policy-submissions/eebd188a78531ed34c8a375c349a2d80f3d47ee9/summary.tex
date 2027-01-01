@@ -1,0 +1,49 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[margin=1in]{geometry}
+
+\title{Full Order-Finding ($n=4096$): Gidney Newton-EO $U_1/U_5$ $(11,11,10)$ + True-Width Exact-Wrap $d_1$ + Power-of-Two $U_2$ $(9,8)$ + Exact $10^{-6}$ Ledger}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{2027-01-01}
+
+\begin{document}
+\maketitle
+
+\section{Headline Result}
+For $n=4096$ full windowed modular exponentiation ($158$ select-swap windows: $12\times 25 + 146\times 26$), verified under \texttt{ForShor-Rust/v1.2.1} across all four assurance grades ($\delta \in \{10^{-2}, 3\times 10^{-4}, 10^{-4}, 10^{-6}\}$):
+\begin{itemize}
+  \item \textbf{Peak Qubits ($Q$):} \texttt{20,679}
+  \item \textbf{Total T-count ($T$):} \texttt{41,554,100,263.47}
+  \item \textbf{Space-Time Volume ($Q \times T$):} \texttt{8.5929724 \times 10^{14}}
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Site & Per-Window $T$ & Rotations & $\varepsilon_s$ \\
+\midrule
+$U_1$ & 58,281,770.42 & 56,304 & $1.370175321 \times 10^{-9}$ \\
+$U_2$ & 10,550,778.06 & 17,374 & $4.22801684 \times 10^{-10}$ \\
+$U_5$ & 58,224,524.71 & 56,094 & $1.365064905 \times 10^{-9}$ \\
+\bottomrule
+\end{tabular}
+\caption{Per-site verified costs under \texttt{ForShor-Rust/v1.2.1}.}
+\end{table}
+
+\section{Architecture and Optimization Method}
+\begin{enumerate}
+  \item \textbf{Gidney Carry-Ripple Adder with Shaved Depth-5 Leaf (\texttt{adder: gidney}):}
+  Uses the Gidney adder across $U_1$, $U_2$, and $U_5$ with a single shaved depth-5 leaf per site (keeping \texttt{sliced\_add} unset for full intake compliance), maintaining peak qubits strictly at $Q = 20,679$.
+  \item \textbf{Per-Child Specialized \& True-Width Exact-Wrap Depth-1 Bands:}
+  $U_1$ and $U_5$ use $(11,11,10)$ 30-point Newton-EO roots ($382$ \texttt{op3}) and $U_2$ uses a $(9,8)$ 16-point root ($118$ \texttt{op3}). Every pure-leaf depth-1 child pair is unshared, arity-specialized across $(4,5,5)/(5,4,5)/(5,5,4)$ and $(6,6,5)/(6,5,6)/(5,6,6)$ (plus $(5,6)/(6,5)$ on $U_2$), and wrapped at its exact per-child widths derived from true site input widths $(2049, 2048, 2106)$ ($U_1/U_5$) and $(2106, 2048)$ ($U_2$), with each accepted band verified in \texttt{ForShor-Rust}.
+  \item \textbf{Exact Lagrange Error Ledger ($\delta = 10^{-6}$):}
+  Mixed-fallback synthesis with \texttt{readout\_eps} $= 10^{-14}$ and rotation-proportional \texttt{site\_eps} binary-searched to the exact $\delta = 10^{-6}$ ledger ceiling, achieving \texttt{S2} across all four assurance grades.
+\end{enumerate}
+
+\section{Reproducibility}
+Verified twice independently via \texttt{intake\_rust.py --verify-only} and local \texttt{publish\_from} (\texttt{reverified=True}) on \texttt{ForShor-Rust/v1.2.1}.
+
+\end{document}
