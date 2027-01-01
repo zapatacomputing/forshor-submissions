@@ -1,0 +1,34 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\title{ForShor Full-Board Composition ($Q = 4{,}413$): Ancilla-Free \texttt{quotient\_stream} with Direct Feedback Synthesis on 51-Band Shave}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{January 1, 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We present a single-PR \texttt{compose} submission for the lowest-qubit tier of the ForShor full board ($n = 2048$, $w = 2347$, $m = 4096$, $\delta = 10^{-2}$). It cites the published 51-band ancilla-free \texttt{shave} PhaseProduct entry \texttt{587b563518c93f3119358101d04fcb3e6b0d9c2b} (PR~\#639), keeps the ancilla-free qubit count $Q = 4{,}413$, and uses \texttt{direct} grid synthesis for the semiclassical readout feedback rotations. Under the ForShor-Rust~v1.2.1 verifier the design reaches $Q = 4{,}413$ and $T = 21{,}645{,}965{,}295{,}437.73$, which is $15{,}465.83\;T$ below the published lowest-$Q$ leader, PR~\#654 ($21{,}645{,}965{,}310{,}903.56$).
+\end{abstract}
+\section{Design}
+\begin{itemize}
+  \item \textbf{Multiplier and readout:} ancilla-free \texttt{quotient\_stream} with semiclassical readout (\texttt{power\_order = descending}), phase leaf \texttt{\{form: rotations, method: direct\}} for the product sites, \texttt{ross\_selinger} for the approximate QFT roles \texttt{data} and \texttt{work}, and \texttt{synthesis.feedback = direct} for the $4{,}095$ feedback rotations. None of these choices adds ancilla qubits, so $Q$ stays $4{,}413$.
+  \item \textbf{Error ledger:} \texttt{pool\_ppb = 4{,}845{,}071} with \texttt{shares\_ppb} \texttt{step1 = 1{,}801{,}358}, \texttt{step2 = 1{,}094{,}747}, \texttt{step5 = 1{,}824{,}579}, \texttt{data = 58{,}754}, \texttt{work = 65{,}631}, \texttt{feedback = 1}. The Fourier bounds are \texttt{data = 46977225362e-15} and \texttt{work = 107951650906e-15}.
+  \item \textbf{PhaseProduct node:} the cited 51-band \texttt{shave} entry is used without node options, so the published panel carries the full band ladder.
+  \item \textbf{Local optimum:} a sweep of all pairwise share transfers of $1$, $2$, $3$, $5$, $10$, $50$ and $200$~ppb and of \texttt{pool\_ppb} within $\pm 3$ found no design with lower $T$ at $Q = 4{,}413$.
+\end{itemize}
+\section{Verified Resource Summary}
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Entry & $Q$ & $T$ ($\delta = 10^{-2}$) \\
+\midrule
+Published lowest-$Q$ leader, PR \#654 & $4{,}413$ & $21{,}645{,}965{,}310{,}903.56$ \\
+\textbf{This submission (pqc-ruqa-sec)} & $\mathbf{4{,}413}$ & $\mathbf{21{,}645{,}965{,}295{,}437.73}$ \\
+\bottomrule
+\end{tabular}
+\caption{Lowest-qubit comparison under ForShor-Rust~v1.2.1. Relative to PR~\#654, $T$ is lower by $15{,}465.83$.}
+\end{table}
+\section{Verification}
+Two independent \texttt{intake\_rust.py --verify-only} runs with the official ForShor-Rust~v1.2.1 binary returned identical bills ($Q = 4{,}413$, $T = 21{,}645{,}965{,}295{,}437.73$, assurance grade S5) and the same digest. The publication request built locally by \texttt{publish\_from} passes the results-contract check that the panel levels follow the ladder.
+\end{document}
