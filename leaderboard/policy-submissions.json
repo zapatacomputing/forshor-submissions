@@ -11005,6 +11005,26 @@
    "boards": [
     "full"
    ]
+  },
+  {
+   "policy_id": "1965a172305f09d6ce06ecd51472bf28cf2c16b0",
+   "digest": "78426809a00f871b2718c6885e28c164aaee34fa900b26882ff22242dba6dd89",
+   "mode": "PhaseProduct",
+   "board": "full",
+   "sha256": "4c311285338fafc29ecd1008526c9b6fcd56837a57b793290446a4cb23d1f9d8",
+   "path": "results/policy-submissions/1965a172305f09d6ce06ecd51472bf28cf2c16b0",
+   "sourceFormat": "policy.json",
+   "forshorRustVersion": "1.2.1",
+   "source": {
+    "repository": "zapatacomputing/forshor-submissions",
+    "pr_number": 695,
+    "github_login": "alexgalda-m",
+    "run_id": "53089896466",
+    "created_at": "2027-01-01T04:42:44Z"
+   },
+   "boards": [
+    "full"
+   ]
   }
  ]
 }
